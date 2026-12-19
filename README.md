@@ -288,7 +288,7 @@ Production routing is configured in the root `vercel.json`: Vercel serves the SP
 - **Gaming Setup (`/setup`)** — confirmed racing-simulation interest and MOZA as a brand interest only. No equipment ownership, model, specification or photograph is claimed.
 - **Contact (`/contact`)** — pathways for general questions, gaming content, store enquiries, privacy/account requests and problem reports. TikTok is the only confirmed public profile; there is no email, phone number, form or fake submission flow.
 
-All six dedicated pages use page-specific document titles and descriptions. The shared `SiteLayout` supplies the existing navigation and responsive footer. The footer now has exactly four sections: the original `logo.png` JT emblem with a JUT GAMING wordmark and tagline; the verified TikTok social tile; `SUPPORT & LEGAL` with its six existing routes; and copyright. The previous contact banner, Explore list and WhatsApp teaser are removed. Only TikTok is linked; YouTube, Instagram and X are omitted because no official profile URLs are verified. The `jut shot.png` branding asset remains in the site navigation. The footer uses restrained CSS racing accents and mobile safe-area/navigation clearance. The five Stage 4 pages replace the earlier `PageFoundation` route content. The store route remains a foundation.
+All six dedicated pages use page-specific document titles and descriptions. The shared `SiteLayout` supplies the existing navigation and responsive footer. At the existing `md` breakpoint (768px), the exact pre-redesign desktop footer is restored with its contact banner, social row, branding, Explore and Support & Legal columns, and copyright. Below 768px, a separate compact footer shows only branding (`logo.png` JT emblem, wordmark and tagline), the verified TikTok social tile, the six existing Support & Legal routes, and copyright with a red bottom accent. Explore and its links are intentionally absent from the mobile footer. TikTok is the only verified profile linked in either variant; YouTube, Instagram and X are shown only as unavailable tiles on desktop and are omitted on mobile. The `jut shot.png` branding asset remains in the site navigation. The mobile footer reserves bottom safe-area/navigation clearance. The five Stage 4 pages replace the earlier `PageFoundation` route content. The store route remains a foundation.
 
 Legal and account/data information routes visibly state `DRAFT — NOT YET PUBLISHED`; they are not final policies or active request-submission systems.
 
@@ -1113,15 +1113,18 @@ The browser checks found and corrected responsive and interaction issues: the ho
 
 ### Premium cinematic footer verification
 
-**Executed:** 2026-12-19 against the local Vite server. Browser visual checks were transient; no screenshot files were saved.
+**Original mobile footer release:** 2026-12-19 against the local Vite server. This record describes the initial unified-footer release; the viewport-specific correction and latest checks follow.
 
-- Replaced the previous footer with exactly four sections: branding, social channels, Support & Legal, and copyright. Removed the contact banner, Explore list and its eight links, plus the WhatsApp teaser.
-- Inspected both `public/branding/logo.png` and `public/branding/jut shot.png`. The footer uses the original square `logo.png` JT emblem above the JUT GAMING wordmark and tagline; `jut shot.png` remains in the shared site navigation.
-- Confirmed TikTok is the only verified profile in the project. Its footer link uses `https://www.tiktok.com/@jutshotit`, `target="_blank"` and `rel="noopener noreferrer"`. YouTube, Instagram and X are omitted rather than shown as unverified accounts.
-- Click-tested all six Support & Legal links and confirmed their existing destinations. The support links remain in the requested two-column order.
-- Checked widths 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920px: four footer sections remained present, the branding image loaded, support links fit and no horizontal overflow occurred. The mobile navigation remained visible below 768px, hidden at/above 768px, and retained its hide-on-scroll/restore behavior.
-- Confirmed keyboard focus visibility on support links and reduced-motion transition suppression. On mobile, 72px of bottom clearance is reserved for the floating navigation and safe-area behavior; desktop clearance is 20px.
-- Browser listeners recorded no console errors or failed requests during the final clean route checks. Existing React Router future-flag messages remain warnings.
+- The initial footer used the `logo.png` JT emblem above a JUT GAMING wordmark and tagline, with a TikTok tile, Support & Legal links, and copyright.
+- The latest approved behavior keeps that compact design on mobile only and restores the exact pre-redesign desktop footer from Git history at 768px and wider.
+
+**Mobile/desktop footer correction:** 2026-12-19, local Vite browser QA. No screenshot files were saved.
+
+- Restored the desktop footer from the parent of commit `3e604fa` (before the unified footer redesign), including its contact banner, social row, branding, Explore and Support & Legal columns, copyright and desktop spacing. Its TikTok URL and all eight Explore and six Support & Legal destinations remain unchanged.
+- Kept the four-section compact design exclusively below 768px; the mobile footer omits Explore, unverified social platforms and the WhatsApp teaser. TikTok links to `https://www.tiktok.com/@jutshotit` in a new tab with `rel="noopener noreferrer"`.
+- Verified responsive rendering at 320, 390, 430, 768, 1024, 1280, 1440 and 1920px. Below 768px, only the mobile footer is displayed; at and above 768px, only the restored desktop footer is displayed. The 768px tablet breakpoint intentionally uses the desktop layout, matching the existing `md` navigation breakpoint.
+- No horizontal overflow; the mobile logo loads, six mobile Support & Legal links fit their two-column layout, and the footer ends after its accent with only the intentional safe-area/mobile-navigation clearance. Desktop Explore and support links remain present and use their pre-redesign destinations.
+- Click-tested all 14 desktop Explore and Support & Legal destinations and all six mobile Support & Legal destinations. Browser listeners reported no console errors, uncaught page errors or failed requests. Existing React Router future-flag messages remain informational warnings.
 - `npm.cmd run typecheck`, `npm.cmd run build` and `git diff --check`: passed.
 
 ---
