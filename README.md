@@ -236,6 +236,7 @@ Jut Gaming/
 ├── tsconfig.app.json
 ├── tsconfig.json
 ├── tsconfig.node.json
+├── vercel.json              # Vercel history fallback for React Router routes
 └── vite.config.ts
 ```
 
@@ -275,6 +276,8 @@ Current implementation files include:
 | `/info/account-data` | Account & Data Requests draft |
 | `/info/copyright` | Copyright / DMCA draft |
 | `*` | Dedicated 404 page |
+
+Production routing is configured in the root `vercel.json`: Vercel serves the SPA entry point for direct route requests so React Router can resolve URLs such as `/games` on first load and refresh. This is a hosting fallback; it does not add or change application routes.
 
 ### Dedicated page implementation
 
