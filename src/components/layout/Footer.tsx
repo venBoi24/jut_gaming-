@@ -30,7 +30,7 @@ function Copyright() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-[#0B0C10] px-5 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-12 sm:px-8 sm:pt-14 md:pb-10">
+    <footer className="hidden border-t border-white/10 bg-[#0B0C10] px-5 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-12 sm:px-8 sm:pt-14 md:block md:pb-10">
       <div className="mx-auto max-w-[1720px]">
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-[1fr_1.15fr_0.95fr]">
           <section

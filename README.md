@@ -285,7 +285,7 @@ Current implementation files include:
 - **Gaming Setup (`/setup`)** — confirmed racing-simulation interest and MOZA as a brand interest only. No equipment ownership, model, specification or photograph is claimed.
 - **Contact (`/contact`)** — pathways for general questions, gaming content, store enquiries, privacy/account requests and problem reports. TikTok is the only confirmed public profile; there is no email, phone number, form or fake submission flow.
 
-All six dedicated pages use page-specific document titles and descriptions. The shared `SiteLayout` supplies the existing navigation and footer; the five Stage 4 pages replace the earlier `PageFoundation` route content. The store route remains a foundation.
+All six dedicated pages use page-specific document titles and descriptions. The shared `SiteLayout` supplies the existing navigation and desktop/tablet footer; the footer is hidden on mobile, where the four-item bottom navigation remains available. The five Stage 4 pages replace the earlier `PageFoundation` route content. The store route remains a foundation.
 
 Legal and account/data information routes visibly state `DRAFT — NOT YET PUBLISHED`; they are not final policies or active request-submission systems.
 
