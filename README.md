@@ -288,7 +288,7 @@ Production routing is configured in the root `vercel.json`: Vercel serves the SP
 - **Gaming Setup (`/setup`)** — confirmed racing-simulation interest and MOZA as a brand interest only. No equipment ownership, model, specification or photograph is claimed.
 - **Contact (`/contact`)** — pathways for general questions, gaming content, store enquiries, privacy/account requests and problem reports. TikTok is the only confirmed public profile; there is no email, phone number, form or fake submission flow.
 
-All six dedicated pages use page-specific document titles and descriptions. The shared `SiteLayout` supplies the existing navigation and responsive footer; on mobile, the footer sits above the floating bottom navigation with safe-area spacing. The footer uses the `jut shot.png` brand asset, a CSS-only racing motif because no authentic setup photo is present, a verified TikTok link, clearly unlinked YouTube/Instagram/X tiles, and the existing Explore and Support/Legal routes. The five Stage 4 pages replace the earlier `PageFoundation` route content. The store route remains a foundation.
+All six dedicated pages use page-specific document titles and descriptions. The shared `SiteLayout` supplies the existing navigation and responsive footer. The footer now has exactly four sections: the original `logo.png` JT emblem with a JUT GAMING wordmark and tagline; the verified TikTok social tile; `SUPPORT & LEGAL` with its six existing routes; and copyright. The previous contact banner, Explore list and WhatsApp teaser are removed. Only TikTok is linked; YouTube, Instagram and X are omitted because no official profile URLs are verified. The `jut shot.png` branding asset remains in the site navigation. The footer uses restrained CSS racing accents and mobile safe-area/navigation clearance. The five Stage 4 pages replace the earlier `PageFoundation` route content. The store route remains a foundation.
 
 Legal and account/data information routes visibly state `DRAFT — NOT YET PUBLISHED`; they are not final policies or active request-submission systems.
 
@@ -1113,13 +1113,15 @@ The browser checks found and corrected responsive and interaction issues: the ho
 
 ### Premium cinematic footer verification
 
-**Executed:** 2026-12-19 against the local Vite server. Visual checks were transient and no screenshots were saved.
+**Executed:** 2026-12-19 against the local Vite server. Browser visual checks were transient; no screenshot files were saved.
 
-- Replaced the mobile-hidden footer with a responsive cinematic footer that keeps the existing Explore and Support/Legal routes, adds the verified TikTok contact CTA, and labels YouTube, Instagram and X as not linked. WhatsApp remains non-clickable and marked coming soon.
-- Inspected `public/branding/logo.png`, `public/branding/jut shot.png`, `public/images/` and `public/videos/`. The `jut shot.png` logo is used; there is no authentic racing/setup photo, so the right-side racing motif is CSS-only.
-- Checked all 15 route outcomes at 390px. Checked the homepage footer at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920px: no footer/heading overflow; the four social tiles fit. The mobile bottom navigation remained available below 768px and hidden at/above that breakpoint.
-- Confirmed both TikTok links use the verified profile with `target="_blank"` and `rel="noopener noreferrer"`; unverified social tiles are not links. Keyboard focus, reduced-motion transitions, mobile navigation hide-on-scroll/restore behavior and logo loading were checked.
-- Browser listeners reported no console errors or failed requests.
+- Replaced the previous footer with exactly four sections: branding, social channels, Support & Legal, and copyright. Removed the contact banner, Explore list and its eight links, plus the WhatsApp teaser.
+- Inspected both `public/branding/logo.png` and `public/branding/jut shot.png`. The footer uses the original square `logo.png` JT emblem above the JUT GAMING wordmark and tagline; `jut shot.png` remains in the shared site navigation.
+- Confirmed TikTok is the only verified profile in the project. Its footer link uses `https://www.tiktok.com/@jutshotit`, `target="_blank"` and `rel="noopener noreferrer"`. YouTube, Instagram and X are omitted rather than shown as unverified accounts.
+- Click-tested all six Support & Legal links and confirmed their existing destinations. The support links remain in the requested two-column order.
+- Checked widths 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920px: four footer sections remained present, the branding image loaded, support links fit and no horizontal overflow occurred. The mobile navigation remained visible below 768px, hidden at/above 768px, and retained its hide-on-scroll/restore behavior.
+- Confirmed keyboard focus visibility on support links and reduced-motion transition suppression. On mobile, 72px of bottom clearance is reserved for the floating navigation and safe-area behavior; desktop clearance is 20px.
+- Browser listeners recorded no console errors or failed requests during the final clean route checks. Existing React Router future-flag messages remain warnings.
 - `npm.cmd run typecheck`, `npm.cmd run build` and `git diff --check`: passed.
 
 ---
