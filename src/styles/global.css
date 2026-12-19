@@ -170,8 +170,8 @@ a:focus-visible,
 
 .site-footer--desktop {
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(52, 112, 126, 0.18), transparent 58%),
-    #0a222b;
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.025), transparent 58%),
+    var(--color-ink);
 }
 
 .site-footer--desktop::before {
@@ -182,7 +182,7 @@ a:focus-visible,
   min-width: 0;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 1rem;
-  background: linear-gradient(145deg, rgba(20, 52, 63, 0.96), rgba(15, 42, 52, 0.96));
+  background: linear-gradient(145deg, rgba(21, 21, 30, 0.98), rgba(17, 18, 24, 0.98));
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
 }
 
