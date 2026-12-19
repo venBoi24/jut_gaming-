@@ -6,7 +6,7 @@
 **Local Project Path:** `C:\Users\COLLINS\Desktop\Jut Gaming`<br>
 **Active Development Branch:** `development`<br>
 **Production Branch:** `main`<br>
-**Current Status:** Stages 1–4.6 are implemented locally, with Stage 4 browser and responsive QA completed on 2026-12-19. Production release remains pending final release approval.
+**Current Status:** Stages 1–4.6 are merged into `main` and deployed at [jutgaming.vercel.app](https://jutgaming.vercel.app). The Global Skeleton Loading System is implemented and validated; its verification is recorded in Sections 21 and 24.
 
 This README is the authoritative project master guide for JUT GAMING. Follow it before major implementation work.
 
@@ -246,7 +246,7 @@ Current implementation files include:
 - `src/App.tsx` — React Router route declarations.
 - `src/layouts/SiteLayout.tsx` — shared navigation, route outlet, focus-on-route-change, reduced-motion-aware hash scrolling and footer layout.
 - `src/components/layout/Navigation.tsx` and `Footer.tsx` — shared desktop/mobile navigation and site footer.
-- `src/components/ui/SectionHeading.tsx` and `Reveal.tsx` — shared heading and reduced-motion-aware reveal components.
+- `src/components/ui/SectionHeading.tsx`, `Reveal.tsx` and `PageSkeleton.tsx` — shared headings, reduced-motion-aware reveals and reusable route-loading skeletons.
 - `src/hooks/usePageMetadata.ts` — per-page document title and description management.
 - `src/lib/gsap.ts` — GSAP/ScrollTrigger setup used by the homepage.
 - `src/pages/` — homepage, dedicated portfolio pages, contact support, legal drafts and 404 page.
@@ -880,6 +880,14 @@ Do not add fake SEO claims or structured data. Use accurate creator and website 
 
 **Current implementation:** `usePageMetadata` sets a page-specific `<title>` and meta description for About, Games, Gameplay, Maps & Mods, Setup, Contact and `/info/contact`. Open Graph metadata and performance analytics are not implemented.
 
+### Global skeleton loading
+
+All page modules are lazy-loaded in `src/App.tsx`. Their Suspense boundary is inside `SiteLayout`, so route loading preserves the shared navigation and footer instead of replacing the whole application with a generic loading message.
+
+`src/components/ui/PageSkeleton.tsx` provides `SkeletonBlock`, `SkeletonText`, `SkeletonCircle`, `SkeletonImage`, `SkeletonCard`, `SkeletonGrid` and `PageSkeleton`. Route-specific compositions cover the homepage, About, Games, Gameplay, Maps & Mods, Gaming Setup, the existing Store foundation, Contact, Contact Support, each legal/account information route, and the 404 page. Skeleton shapes use the existing dark surfaces, responsive content widths and media ratios; they're decorative, non-focusable and hidden from assistive technology while a contextual live status and `aria-busy` communicate loading. A restrained CSS shimmer stops under `prefers-reduced-motion`.
+
+These skeletons appear only while a lazy route module is pending. The current pages have no remote content/data fetches or lazy-loaded page images, so there are no separate product, gameplay, map or setup data-loading states. The Store route remains a foundation and its skeleton does not invent products or prices. Local branding images continue to render as normal content.
+
 ---
 
 ## 22. Git and Deployment Policy
@@ -896,15 +904,15 @@ Mandatory rules:
 1. Always inspect the current branch.
 2. Work on `development`.
 3. Never create another repository.
-4. Never commit without explicit user approval.
-5. Never push without explicit user approval.
-6. Never merge into `main` without explicit approval.
-7. Never deploy without explicit approval.
-8. Preserve existing user changes.
-9. Do not discard uncommitted work.
+4. For every approved and completed website task, review the complete diff, run required checks, and commit the reviewed changes on `development`.
+5. Fetch remote branches and confirm `main` has no unexpected changes or unsafe divergence before merging.
+6. Merge `development` into `main` with a normal merge; stop if conflicts or unexpected changes occur.
+7. Push `main` and verify the Vercel Production deployment reaches `Ready` before reporting release success.
+8. Stop and report if checks fail or deployment fails; never bypass branch protection or force-push.
+9. Preserve existing user changes and do not discard uncommitted work.
 10. Do not expose credentials.
 11. Do not rewrite Git history.
-12. Do not perform destructive Git commands without approval.
+12. Do not perform destructive Git commands.
 
 ---
 
@@ -956,17 +964,18 @@ Do not claim that tests passed unless they were executed.
 
 | Stage | Status | Scope |
 |---|---|---|
-| Stage 1 — Routing & Shared Layout | Complete locally | React Router paths, shared site layout, footer and 404 route |
-| Stage 2 — Desktop & Mobile Navigation | Complete locally | Route-aware desktop nav; mobile header, four-item glass nav and drawer |
-| Stage 3 — Homepage Redesign | Complete locally | Cinematic homepage using verified creator information and branded fallbacks |
-| Stage 3A — Full-width Desktop Refinement | Complete locally | Responsive desktop content width up to the shared 1720px maximum |
-| Stage 3B — Footer & Support/Legal Foundations | Complete locally | Shared footer, contact support route and clearly marked legal drafts |
-| Stage 4.1 — About JUT | Complete locally; browser QA verified | Verified creator interests, TikTok link and route links |
-| Stage 4.2 — Games | Complete locally; browser QA verified | ETS2, Ghost Recon Breakpoint and GTA V profiles |
-| Stage 4.3 — Gameplay | Complete locally; browser QA verified | Data-driven local-video gallery and honest no-footage state |
-| Stage 4.4 — Maps & Mods | Complete locally; browser QA verified | Map interests, mod categories and unverified compatibility notes |
-| Stage 4.5 — Gaming Setup | Complete locally; browser QA verified | Racing-simulation interest and unverified equipment inventory framework |
-| Stage 4.6 — Contact | Complete locally; browser QA verified | Contact pathways and verified TikTok profile; no fake form |
+| Stage 1 — Routing & Shared Layout | Complete; merged to `main` | React Router paths, shared site layout, footer and 404 route |
+| Stage 2 — Desktop & Mobile Navigation | Complete; merged to `main` | Route-aware desktop nav; mobile header, four-item glass nav and drawer |
+| Stage 3 — Homepage Redesign | Complete; merged to `main` | Cinematic homepage using verified creator information and branded fallbacks |
+| Stage 3A — Full-width Desktop Refinement | Complete; merged to `main` | Responsive desktop content width up to the shared 1720px maximum |
+| Stage 3B — Footer & Support/Legal Foundations | Complete; merged to `main` | Shared footer, contact support route and clearly marked legal drafts |
+| Stage 4.1 — About JUT | Complete; merged to `main`; browser QA verified | Verified creator interests, TikTok link and route links |
+| Stage 4.2 — Games | Complete; merged to `main`; browser QA verified | ETS2, Ghost Recon Breakpoint and GTA V profiles |
+| Stage 4.3 — Gameplay | Complete; merged to `main`; browser QA verified | Data-driven local-video gallery and honest no-footage state |
+| Stage 4.4 — Maps & Mods | Complete; merged to `main`; browser QA verified | Map interests, mod categories and unverified compatibility notes |
+| Stage 4.5 — Gaming Setup | Complete; merged to `main`; browser QA verified | Racing-simulation interest and unverified equipment inventory framework |
+| Stage 4.6 — Contact | Complete; merged to `main`; browser QA verified | Contact pathways and verified TikTok profile; no fake form |
+| Global Skeleton Loading System | Implemented and browser-validated | Context-aware route fallbacks, shared layout preservation and reduced-motion support |
 
 ### Phase 1 — Project Foundation
 
@@ -988,7 +997,7 @@ Branch: `development`
 
 ### Phase 2 — Homepage Foundation
 
-**Status: IMPLEMENTED LOCALLY**
+**Status: IMPLEMENTED — RELEASED TO MAIN**
 
 Implemented:
 
@@ -1014,11 +1023,11 @@ Relevant files:
 
 The homepage currently uses a branded fallback because authentic JUT gameplay footage is not present in the inspected media inventory.
 
-No Phase 2 commit or push has been performed. Phase 2 work must not be discarded.
+Phase 2 is included in the Stage 1–4 release merged to `main`; it has no separate Phase 2-only release commit. Phase 2 work must not be discarded.
 
 ### Phase 3 — Visual Review and Homepage Refinement
 
-**Status: COMPLETED LOCALLY**
+**Status: COMPLETED — RELEASED TO MAIN**
 
 - Homepage redesign and full-width desktop refinement are implemented.
 - Homepage visual sections use verified information and branded fallbacks where media is absent.
@@ -1062,11 +1071,11 @@ Ordering workflow remains pending approval.
 
 ### Phase 9 — Quality Assurance and Launch
 
-**Status: PENDING**
+**Status: Stage 4 QA and production release complete; broader review remains pending**
 
 - Stage 4 route, responsive, navigation and link QA is recorded below.
-- Full production security, performance and release review remain pending.
-- Production commit, merge, push and deployment require explicit release instructions.
+- The Stage 1–4 implementation was merged into `main`, pushed to GitHub and deployed by Vercel at [jutgaming.vercel.app](https://jutgaming.vercel.app).
+- Full production security and performance review remain pending. Approved and completed website tasks follow the default release workflow in Section 22; report production success only after Vercel status is verified.
 
 ### Stage 4 verification record
 
@@ -1084,6 +1093,20 @@ Ordering workflow remains pending approval.
 - `git diff --check`: passed.
 
 The browser checks found and corrected responsive and interaction issues: the homepage hero heading overlapped its visual at medium desktop widths; the legal-draft heading, homepage “Maps and modifications” heading and Maps & Mods compatibility heading overflowed at narrow widths; and Contact support links did not scroll to their hash targets after client-side navigation. The mobile drawer was also updated to keep keyboard focus within its modal and reliably close after Escape or route selection.
+
+### Global skeleton loading verification
+
+**Executed:** 2026-12-19 in the browser against the local Vite server. No screenshots were captured.
+
+- Audited the route tree and found one shared Suspense boundary around all routes, including the shared layout; all route components are lazy-loaded. No application data-fetch loading states or `loading="lazy"` page images are currently implemented.
+- Observed the contextual page skeleton while fresh lazy routes loaded. The shared navigation and footer remained available; route skeletons exposed an accessible status, marked their content busy, and disappeared when the route rendered. Contact support hash navigation was checked after lazy loading.
+- Checked all 15 route outcomes, including the catch-all 404, at 320, 360, 390, 430, 768, 1024, 1280, 1366, 1440, 1600 and 1920px: 165 route/viewport combinations. Every route rendered its heading and shared navigation/footer; no horizontal overflow or broken images were found. No skeleton remained after route loading completed.
+- Browser listeners reported zero console errors, uncaught page errors or failed requests. Existing React Router v7 future-flag warnings remain informational.
+- Emulated reduced motion: the skeleton shimmer pseudo-element reported `animation-name: none`; with no preference it reported `skeleton-shimmer` at 1.7 seconds. An About-to-Setup client-side transition recorded no Layout Shift entries.
+- A network-throttled run was not completed. The local site currently has no remote data/image loading paths; route skeletons cover lazy JavaScript module loading only.
+- `npm.cmd run typecheck`: passed.
+- `npm.cmd run build`: passed.
+- `git diff --check`: passed.
 
 ---
 
@@ -1139,10 +1162,7 @@ The Coding Agent must follow this master guide.
 - Report blockers honestly.
 - Ask before destructive changes.
 - Ask before database changes.
-- Ask before commits.
-- Ask before pushes.
-- Ask before merging.
-- Ask before deployment.
+- Follow the default release workflow in Section 22 for approved, completed website changes.
 
 ### Prohibited Behavior
 
@@ -1158,9 +1178,9 @@ The Coding Agent must follow this master guide.
 - Do not introduce unapproved payment systems.
 - Do not replace the existing project architecture.
 - Do not delete user data.
-- Do not automatically push to production.
+- Do not release untested or broken changes, bypass branch protection, or force-push.
 
-If a task conflicts with this guide, stop and ask for clarification.
+If a task conflicts with this guide, stop and ask for clarification. Stop before release if required checks fail, `main` has unexpected divergence, a merge conflict occurs, or Vercel reports a failed deployment.
 
 ---
 

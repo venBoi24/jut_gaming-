@@ -1,15 +1,16 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { useLocation } from 'react-router-dom'
-import { useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Footer } from '../components/layout/Footer'
 import { Navigation } from '../components/layout/Navigation'
+import { PageSkeleton } from '../components/ui/PageSkeleton'
 
 export function SiteLayout() {
   const location = useLocation()
   const reduceMotion = useReducedMotion()
   const mainRef = useRef<HTMLElement>(null)
   const previousPathRef = useRef(location.pathname)
+  const [routeLoading, setRouteLoading] = useState(false)
 
   useEffect(() => {
     if (previousPathRef.current === location.pathname) return
@@ -19,7 +20,7 @@ export function SiteLayout() {
   }, [location.pathname])
 
   useEffect(() => {
-    if (!location.hash) return
+    if (!location.hash || routeLoading) return
 
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({
@@ -29,7 +30,7 @@ export function SiteLayout() {
     })
 
     return () => window.cancelAnimationFrame(frame)
-  }, [location.hash, location.pathname, reduceMotion])
+  }, [location.hash, location.pathname, reduceMotion, routeLoading])
 
   return (
     <div className="min-h-screen bg-ink text-white">
@@ -43,7 +44,16 @@ export function SiteLayout() {
         transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         className="pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0"
       >
-        <Outlet />
+        <Suspense
+          fallback={
+            <PageSkeleton
+              pathname={location.pathname}
+              onLoadingChange={setRouteLoading}
+            />
+          }
+        >
+          <Outlet />
+        </Suspense>
       </motion.main>
       <Footer />
     </div>
