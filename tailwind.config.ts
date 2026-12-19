@@ -7,8 +7,10 @@ export default {
       colors: {
         ink: '#0b0b10',
         panel: '#15151e',
-        acid: '#b8ff65',
-        ember: '#ff6b35',
+        brand: '#ee3e37',
+        white: '#fafaf8',
+        silver: '#b9bdc4',
+        cyan: '#39c7ff',
       },
       fontFamily: {
         display: ['"Arial Black"', 'Impact', 'sans-serif'],
