@@ -1,4 +1,11 @@
-import { ExternalLink, MessageCircle } from 'lucide-react'
+import {
+  ExternalLink,
+  Instagram,
+  MessageCircle,
+  Music2,
+  X as XIcon,
+  Youtube,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 const exploreLinks = [
@@ -21,117 +28,145 @@ const supportLinks = [
   { label: 'Copyright / DMCA', to: '/info/copyright' },
 ]
 
-const footerLinkClass =
-  'flex min-h-11 items-center rounded-lg px-3 text-sm text-white/65 transition-colors hover:bg-white/[0.04] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand'
+const unavailableSocials = [
+  { label: 'YouTube', Icon: Youtube },
+  { label: 'Instagram', Icon: Instagram },
+  { label: 'X', Icon: XIcon },
+]
 
-function Copyright() {
-  return <p className="text-xs leading-5 text-white/40">© {new Date().getFullYear()} JUT GAMING. All rights reserved.</p>
-}
+const footerLinkClass =
+  'flex min-h-11 items-center rounded-lg px-3 text-xs font-medium text-white/55 transition-colors hover:bg-white/[0.04] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:text-sm'
 
 export function Footer() {
   return (
-    <footer className="hidden border-t border-white/10 bg-[#0B0C10] px-5 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-12 sm:px-8 sm:pt-14 md:block md:pb-10">
-      <div className="mx-auto max-w-[1720px]">
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-[1fr_1.15fr_0.95fr]">
-          <section
-            aria-labelledby="footer-brand-heading"
-            className="rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-7"
+    <footer className="site-footer relative isolate overflow-hidden border-t border-white/10">
+      <section
+        aria-labelledby="footer-contact-heading"
+        className="site-footer__contact border-b border-white/10 px-5 py-12 sm:px-8 sm:py-16 lg:py-20"
+      >
+        <div className="site-footer__visual" aria-hidden="true">
+          <span />
+          <span />
+        </div>
+        <div className="relative z-10 mx-auto max-w-[1720px]">
+          <p className="mb-5 text-[10px] font-black uppercase tracking-[0.24em] text-brand sm:text-xs">
+            07 / CONTACT
+          </p>
+          <h2
+            id="footer-contact-heading"
+            className="display-type max-w-[15ch] text-[clamp(1.75rem,8.2vw,4.75rem)] uppercase leading-[0.9] tracking-[-0.045em] text-white"
           >
-            <img
-              src="/branding/jut shot.png"
-              alt="JUT Shot It logo"
-              className="mb-5 h-14 w-auto object-contain object-left"
-            />
-            <h2
-              id="footer-brand-heading"
-              className="text-sm font-black uppercase tracking-[0.18em] text-white"
-            >
-              JUT GAMING
-            </h2>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-white/55">
-              A gaming creator portfolio, gameplay showcase and gaming equipment platform.
-            </p>
-            <div className="mt-8 hidden md:block">
-              <Copyright />
-            </div>
-          </section>
+            FOLLOW THE
+            <br />
+            NEXT HIGHLIGHT.
+          </h2>
+          <div className="mt-5 h-px w-20 bg-brand" aria-hidden="true" />
+          <a
+            href="https://www.tiktok.com/@jutshotit"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open JUT GAMING on TikTok (opens in a new tab)"
+            className="mt-6 inline-flex min-h-12 items-center gap-3 border-b border-brand/80 pb-2 text-xs font-black uppercase tracking-[0.16em] text-white transition-colors hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:text-sm"
+          >
+            <span>OPEN TIKTOK</span>
+            <ExternalLink size={17} aria-hidden="true" />
+          </a>
+        </div>
+      </section>
 
-          <section
-            aria-labelledby="footer-explore-heading"
-            className="rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-7"
+      <div className="relative mx-auto max-w-[1720px] px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-9 sm:px-8 sm:pt-12 md:pb-10">
+        <section aria-labelledby="footer-social-heading" className="text-center">
+          <h2
+            id="footer-social-heading"
+            className="mb-4 text-[10px] font-black uppercase tracking-[0.24em] text-white/50 sm:text-xs"
           >
-            <h2
-              id="footer-explore-heading"
-              className="mb-4 text-xs font-black uppercase tracking-[0.2em] text-white"
-            >
-              Explore
-            </h2>
-            <nav aria-label="Footer explore">
-              <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
-                {exploreLinks.map((link) => (
-                  <li key={link.to}>
-                    <Link to={link.to} className={footerLinkClass}>
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </section>
-
-          <section
-            aria-labelledby="footer-community-heading"
-            className="rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-7"
-          >
-            <h2
-              id="footer-community-heading"
-              className="text-xs font-black uppercase tracking-[0.2em] text-white"
-            >
-              Community Channels
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-white/50">
-              Follow JUT GAMING through verified community channels.
-            </p>
-            <div className="mt-5 grid gap-2">
+            SOCIAL CHANNELS
+          </h2>
+          <ul className="mx-auto grid max-w-md grid-cols-4 gap-2">
+            <li>
               <a
                 href="https://www.tiktok.com/@jutshotit"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Visit JUT GAMING on TikTok (opens in a new tab)"
-                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-4 text-sm font-semibold text-white/75 transition-colors hover:border-brand/40 hover:bg-brand/[0.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                aria-label="Visit verified JUT GAMING TikTok profile (opens in a new tab)"
+                className="group flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl border border-brand/35 bg-brand/[0.08] text-brand transition-colors hover:border-brand/70 hover:bg-brand/[0.14] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
-                <span>TikTok</span>
-                <ExternalLink size={16} aria-hidden="true" />
+                <Music2 size={21} aria-hidden="true" />
+                <span className="text-[9px] font-black uppercase tracking-[0.1em]">TikTok</span>
               </a>
-              <div
-                role="group"
-                aria-label="WhatsApp Community, coming soon"
-                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.015] px-4 text-sm text-white/45"
-              >
-                <span className="flex items-center gap-3">
-                  <MessageCircle size={17} aria-hidden="true" />
-                  WhatsApp Community
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/35">
-                  Coming soon
-                </span>
-              </div>
-            </div>
-          </section>
-        </div>
+            </li>
+            {unavailableSocials.map(({ label, Icon }) => (
+              <li key={label}>
+                <div
+                  role="img"
+                  aria-label={`${label}: not linked; no verified JUT GAMING profile`}
+                  className="flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.025] text-white/35"
+                >
+                  <Icon size={20} aria-hidden="true" />
+                  <span className="text-[8px] font-bold uppercase tracking-[0.08em]">
+                    Not linked
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-white/35">
+            <MessageCircle size={14} aria-hidden="true" />
+            WhatsApp Community · Coming soon
+          </p>
+        </section>
 
         <section
-          aria-labelledby="footer-support-heading"
-          className="mt-3 rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-7"
+          aria-labelledby="footer-brand-heading"
+          className="mt-9 border-y border-white/10 py-8 text-center sm:py-10"
         >
+          <img
+            src="/branding/jut shot.png"
+            alt="JUT GAMING logo"
+            width="2426"
+            height="2312"
+            className="mx-auto h-24 w-24 object-contain sm:h-28 sm:w-28"
+          />
           <h2
-            id="footer-support-heading"
-            className="mb-4 text-xs font-black uppercase tracking-[0.2em] text-white"
+            id="footer-brand-heading"
+            className="display-type mt-3 text-2xl uppercase tracking-[0.1em] text-white sm:text-3xl"
           >
-            Support &amp; Legal
+            JUT GAMING
           </h2>
-          <nav aria-label="Support and legal">
-            <ul className="grid grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-3 2xl:grid-cols-6">
+          <p className="mt-3 text-[9px] font-bold uppercase tracking-[0.16em] text-white/45 sm:text-[10px] sm:tracking-[0.24em]">
+            RACING <span className="text-brand">•</span> SIMULATION{' '}
+            <span className="text-brand">•</span> GAMEPLAY <span className="text-brand">•</span>{' '}
+            SETUP
+          </p>
+        </section>
+
+        <div className="mt-8 grid gap-8 sm:grid-cols-2 sm:gap-10">
+          <nav aria-labelledby="footer-explore-heading">
+            <h2
+              id="footer-explore-heading"
+              className="mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/65"
+            >
+              Explore
+            </h2>
+            <ul className="grid grid-cols-2 gap-x-1 gap-y-1">
+              {exploreLinks.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className={footerLinkClass}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-labelledby="footer-support-heading">
+            <h2
+              id="footer-support-heading"
+              className="mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/65"
+            >
+              Support &amp; Legal
+            </h2>
+            <ul className="grid grid-cols-2 gap-x-1 gap-y-1 sm:grid-cols-1 lg:grid-cols-2">
               {supportLinks.map((link) => (
                 <li key={link.to}>
                   <Link to={link.to} className={footerLinkClass}>
@@ -141,10 +176,13 @@ export function Footer() {
               ))}
             </ul>
           </nav>
-        </section>
+        </div>
 
-        <div className="mt-6 border-t border-white/10 pt-5 md:hidden">
-          <Copyright />
+        <div className="mt-8 border-t border-white/10 pt-5 text-center">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-white/40 sm:text-[10px] sm:tracking-[0.18em]">
+            © 2026 JUT GAMING. ALL RIGHTS RESERVED.
+          </p>
+          <div className="mx-auto mt-5 h-0.5 w-16 -skew-x-[35deg] bg-brand" aria-hidden="true" />
         </div>
       </div>
     </footer>
