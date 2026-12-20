@@ -8,6 +8,15 @@
   ],
   "headers": [
     {
+      "source": "/images/(.*\\.jfif)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
       "source": "/images/(.*)",
       "headers": [
         {

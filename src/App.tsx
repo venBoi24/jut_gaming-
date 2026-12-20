@@ -5,6 +5,9 @@ import { SiteLayout } from './layouts/SiteLayout'
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })))
 const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })))
 const GamesPage = lazy(() => import('./pages/GamesPage').then((module) => ({ default: module.GamesPage })))
+const GameDetailPage = lazy(() =>
+  import('./pages/GameDetailPage').then((module) => ({ default: module.GameDetailPage })),
+)
 const GameplayPage = lazy(() =>
   import('./pages/GameplayPage').then((module) => ({ default: module.GameplayPage })),
 )
@@ -33,6 +36,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/games" element={<GamesPage />} />
+        <Route path="/games/:slug" element={<GameDetailPage />} />
         <Route path="/gameplay" element={<GameplayPage />} />
         <Route path="/maps-mods" element={<MapsModsPage />} />
         <Route path="/setup" element={<SetupPage />} />

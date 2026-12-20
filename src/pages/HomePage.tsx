@@ -14,30 +14,11 @@ import {
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { gsap } from '../lib/gsap'
+import { GameCard } from '../components/games/GameCard'
 import { Reveal } from '../components/ui/Reveal'
 import { SectionHeading } from '../components/ui/SectionHeading'
+import { gameProfiles } from '../data/games'
 import { homeHeroMedia } from '../data/heroMedia'
-
-const games = [
-  {
-    title: 'Euro Truck Simulator 2',
-    short: 'ETS2',
-    category: 'Truck simulation',
-    number: '01',
-  },
-  {
-    title: 'Ghost Recon Breakpoint',
-    short: 'GRB',
-    category: 'Tactical action',
-    number: '02',
-  },
-  {
-    title: 'Grand Theft Auto V',
-    short: 'GTA V',
-    category: 'Open world',
-    number: '03',
-  },
-]
 
 const gameplayPlaceholders = [
   { number: '01', game: 'Verified clip pending' },
@@ -193,12 +174,6 @@ export function HomePage() {
                 image.setAttribute('fetchpriority', 'high')
                 image.src = homeHeroMedia.src
               }}
-              onError={(event) => {
-                const image = event.currentTarget
-                if (image.dataset.fallbackApplied) return
-                image.dataset.fallbackApplied = 'true'
-                image.src = homeHeroMedia.fallbackSrc
-              }}
               className="racing-stage__image"
             />
             <span className="racing-stage__label">Temporary concept image</span>
@@ -265,44 +240,39 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="games" className="border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
+      <section id="games" className="scroll-mt-24 border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
           <Reveal>
-            <SectionHeading
-              eyebrow="02 / Games"
-              title="The worlds JUT plays"
-              copy="A curated portfolio of confirmed gaming interests."
-            />
+            <div className="mb-10 max-w-3xl md:mb-14">
+              <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
+                MY GAMES
+              </p>
+              <h2 className="display-type text-[clamp(1.75rem,8vw,3rem)] uppercase leading-[0.92] sm:text-5xl lg:text-6xl">
+                THE WORLDS JUT PLAYS
+              </h2>
+              <p className="mt-5 max-w-3xl text-sm leading-7 text-white/60 sm:text-base sm:leading-8">
+                Gaming is more than just playing for JUT. It&apos;s about exploring new worlds,
+                taking on challenges, discovering incredible experiences and enjoying every moment
+                behind the screen.
+              </p>
+              <p className="mt-3 max-w-3xl text-xs leading-6 text-white/45 sm:text-sm">
+                From long-haul trucking and tactical missions to open-world adventures, these are
+                some of the games that keep me coming back.
+              </p>
+            </div>
           </Reveal>
 
-          <div className="border-t border-white/10">
-            {games.map((game, index) => (
-              <Reveal key={game.title} delay={index * 0.06}>
-                <Link
-                  to="/games"
-                  className="group grid min-h-32 items-center gap-4 border-b border-white/10 py-6 transition hover:border-brand/35 sm:grid-cols-[72px_1fr_160px] sm:py-8"
-                >
-                  <span className="text-xs font-bold tracking-[0.18em] text-brand">{game.number}</span>
-                  <div>
-                    <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/35">
-                      {game.category}
-                    </p>
-                    <h3 className="display-type text-2xl uppercase sm:text-3xl lg:text-4xl">{game.title}</h3>
-                  </div>
-                  <div className="flex h-16 items-center justify-between sm:justify-end">
-                    <span className="display-type text-4xl text-white/[0.11] transition duration-300 group-hover:text-brand/75 sm:text-6xl">
-                      {game.short}
-                    </span>
-                    <ArrowRight
-                      size={18}
-                      className="ml-5 text-white/25 transition group-hover:-translate-x-1 group-hover:text-brand"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </Link>
+          <div className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {gameProfiles.map((game, index) => (
+              <Reveal key={game.slug} delay={index * 0.05} className="h-full">
+                <GameCard game={game} />
               </Reveal>
             ))}
           </div>
+          <p className="mt-6 max-w-3xl text-[10px] leading-5 text-white/40">
+            Publisher artwork is not embedded until its reuse permission is confirmed. Open a
+            profile for official sources, platform details and PC requirements.
+          </p>
         </div>
       </section>
 

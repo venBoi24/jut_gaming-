@@ -248,6 +248,8 @@ Current implementation files include:
 - `src/layouts/SiteLayout.tsx` — shared navigation, route outlet, focus-on-route-change, reduced-motion-aware hash scrolling and footer layout.
 - `src/components/layout/Navigation.tsx` and `Footer.tsx` — shared desktop/mobile navigation and site footer.
 - `src/components/ui/SectionHeading.tsx`, `Reveal.tsx` and `PageSkeleton.tsx` — shared headings, reduced-motion-aware reveals and reusable route-loading skeletons.
+- `src/components/games/` — reusable game artwork slot and clickable game card.
+- `src/data/games.ts` — centralized game profiles, verified platform/store links, requirements and replaceable media fields.
 - `src/hooks/usePageMetadata.ts` — per-page document title and description management.
 - `src/lib/gsap.ts` — GSAP/ScrollTrigger setup used by the homepage.
 - `src/pages/` — homepage, dedicated portfolio pages, contact support, legal drafts and 404 page.
@@ -263,7 +265,10 @@ Current implementation files include:
 |---|---|
 | `/` | Homepage |
 | `/about` | About JUT creator page |
-| `/games` | Dedicated profiles for ETS2, Ghost Recon Breakpoint and GTA V |
+| `/games` | Responsive three-game portfolio cards |
+| `/games/euro-truck-simulator-2` | ETS2 editorial game profile |
+| `/games/ghost-recon-breakpoint` | Ghost Recon Breakpoint editorial game profile |
+| `/games/grand-theft-auto-v` | GTA V editorial game profile |
 | `/gameplay` | Verified JUT gameplay gallery with an explicit no-footage state |
 | `/maps-mods` | ETS2 map interests, mod categories and compatibility guidance |
 | `/setup` | Racing-simulation interests and an unverified equipment inventory framework |
@@ -282,7 +287,8 @@ Production routing is configured in the root `vercel.json`: Vercel serves the SP
 ### Dedicated page implementation
 
 - **About JUT (`/about`)** — creator introduction, three verified gaming interests, racing/setup interest, verified TikTok profile and closing route links.
-- **Games (`/games`)** — editorial profiles for Euro Truck Simulator 2, Tom Clancy's Ghost Recon Breakpoint and Grand Theft Auto V, with links to related gameplay and ETS2 map content.
+- **Games (`/games`)** — responsive cards for Euro Truck Simulator 2, Tom Clancy's Ghost Recon Breakpoint and Grand Theft Auto V. Each card routes to a shared data-driven detail template with verified platforms, stores, editions, PC requirements and official media links.
+- **Game details (`/games/:slug`)** — reusable editorial profile for game overview, JUT's creator-focused framing, game information, platform availability, edition-specific PC requirements, gameplay-media status and verified add-on/mod sources. Real publisher artwork is not embedded until its reuse permission is confirmed.
 - **Gameplay (`/gameplay`)** — native-controls video gallery structure for future local clips. The current media folder has no videos, so the page explains that no JUT footage is available and does not substitute trailers.
 - **Maps & Mods (`/maps-mods`)** — Eldorado, EAA, Brazil map expansions and ProMods interests; all compatibility is marked unverified, no files are distributed, and no external project URL is shown unless it can be verified.
 - **Gaming Setup (`/setup`)** — confirmed racing-simulation interest and MOZA as a brand interest only. No equipment ownership, model, specification or photograph is claimed.
@@ -296,9 +302,6 @@ Legal and account/data information routes visibly state `DRAFT — NOT YET PUBLI
 
 | Route | Description |
 |---|---|
-| `/games/ets2` | Euro Truck Simulator 2 |
-| `/games/ghost-recon-breakpoint` | Ghost Recon Breakpoint |
-| `/games/gta-v` | Grand Theft Auto V |
 | `/ets2-maps` | ETS2 Maps |
 | `/ets2-mods` | ETS2 Mods |
 | `/store/racing` | Racing equipment |
@@ -306,7 +309,7 @@ Legal and account/data information routes visibly state `DRAFT — NOT YET PUBLI
 | `/store/product/:slug` | Product details |
 | `/games-for-purchase` | Games available for purchase |
 
-These are future proposals. Inspect existing routes before adding them and avoid duplicates.
+These are future proposals. The three game detail routes above are implemented; inspect existing routes before adding other routes and avoid duplicates.
 
 ### Desktop Navigation
 
@@ -435,6 +438,14 @@ Potential content:
 - Selected videos
 
 Only add genuinely available content. Additional games require confirmation.
+
+### Current portfolio implementation
+
+The homepage and `/games` use reusable cards backed by `src/data/games.ts`; `/games/:slug` renders the matching shared detail template. Platform and store availability are taken from the linked publisher/store listings and are edition-specific. PC system requirements are shown only for the corresponding OS and edition, with source links beside each panel. GTA V Legacy and Enhanced are kept separate; the original GTA V launch date remains marked unverified because the publisher page reviewed did not confirm it.
+
+The gameplay gallery contains only authentic local JUT clips. Until clips are supplied, the page displays an honest “coming soon” state and links to publisher media without embedding it as JUT gameplay. ETS2 links to its Steam Workshop but does not endorse individual mods or claim version compatibility; compatibility and dependencies must be verified on each author’s source page. Ghost Recon and GTA link only to official store editions/add-ons; no unverified mod catalog is presented.
+
+Game-art and factual research, platform/requirements sources and licensing decisions are recorded in [`docs/games/GAME_MEDIA_SOURCES.md`](./docs/games/GAME_MEDIA_SOURCES.md). No publisher artwork is used until its website reuse permission is established.
 
 ---
 
@@ -679,6 +690,10 @@ Only JUT's own authentic gameplay may be represented as JUT's content. Never mis
 - Respect copyright and licensing.
 - Preserve attribution information.
 - If usage permission is unclear, do not publish the image.
+
+### Game Media Research
+
+`docs/games/GAME_MEDIA_SOURCES.md` records the official publisher/store pages researched for the initial three-game portfolio, verified platform and PC-requirement sources, and the current artwork-rights status. Official artwork is visible on publisher/store pages, but no reuse grant for this website was established during research; no game artwork was downloaded, hosted, hotlinked or represented as licensed. The reusable `GameArtwork` component accepts an approved local image and descriptive alt text when permission is documented. Until then, it renders a clearly labeled rights-pending state rather than a substitute game cover.
 
 ### Asset Organization
 
@@ -980,6 +995,7 @@ Do not claim that tests passed unless they were executed.
 | Stage 4.4 — Maps & Mods | Complete; merged to `main`; browser QA verified | Map interests, mod categories and unverified compatibility notes |
 | Stage 4.5 — Gaming Setup | Complete; merged to `main`; browser QA verified | Racing-simulation interest and unverified equipment inventory framework |
 | Stage 4.6 — Contact | Complete; merged to `main`; browser QA verified | Contact pathways and verified TikTok profile; no fake form |
+| Stage 4.7 — Games Portfolio | Implemented locally; artwork approval pending | Responsive game cards, three shared-template detail routes, verified store/platform facts, edition-specific PC requirements and rights-pending artwork slots |
 | Global Skeleton Loading System | Implemented and browser-validated | Context-aware route fallbacks, shared layout preservation and reduced-motion support |
 | Glass Navigation & Cinematic Homepage Refinement | Implemented locally; browser QA pending | Desktop/mobile glass navigation, five-item mobile bottom bar, 50/50 cinematic racing hero with diagonal seam, four-item feature bar and Google Font loading |
 
@@ -1151,7 +1167,7 @@ The browser checks found and corrected responsive and interaction issues: the ho
 - Authentic hero gameplay video
 - Authentic gameplay highlights
 - Confirmed ETS2 map screenshots
-- Confirmed game artwork
+- Publisher game artwork with verified reuse permission or user-provided licensed alternatives; see `docs/games/GAME_MEDIA_SOURCES.md`
 - Authentic setup photographs
 - Confirmed product photographs
 - Confirmed product names

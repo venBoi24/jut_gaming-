@@ -17,6 +17,27 @@ export function usePageMetadata(title: string, description: string) {
     document.title = title
     descriptionElement.content = description
 
+    const metaProperties = [
+      { property: 'og:title', content: title },
+      { property: 'og:description', content: description },
+      { property: 'og:type', content: 'website' },
+    ]
+    const previousProperties = metaProperties.map(({ property, content }) => {
+      const element = document.querySelector<HTMLMetaElement>(
+        `meta[property="${property}"]`,
+      )
+      const previousContent = element?.content
+      const metaElement = element ?? document.createElement('meta')
+
+      if (!element) {
+        metaElement.setAttribute('property', property)
+        document.head.appendChild(metaElement)
+      }
+
+      metaElement.content = content
+      return { element: metaElement, existed: Boolean(element), previousContent }
+    })
+
     return () => {
       document.title = previousTitle
       if (existingDescription && previousDescription !== undefined) {
@@ -24,6 +45,13 @@ export function usePageMetadata(title: string, description: string) {
       } else {
         descriptionElement.remove()
       }
+      previousProperties.forEach(({ element, existed, previousContent }) => {
+        if (existed && previousContent !== undefined) {
+          element.content = previousContent
+        } else {
+          element.remove()
+        }
+      })
     }
   }, [title, description])
 }

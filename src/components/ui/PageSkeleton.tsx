@@ -291,23 +291,33 @@ function AboutSkeleton() {
 function GamesSkeleton() {
   return (
     <>
-      <SkeletonHero media="square" />
-      <section className="px-5 py-20 sm:px-8 md:py-28">
+      <SkeletonHero />
+      <section className="bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
         <div className="mx-auto space-y-12 max-w-[1720px]">
-          {[0, 1, 2].map((row) => (
-            <div key={row} className="grid items-center gap-8 lg:grid-cols-2">
-              <SkeletonImage aspect="landscape" className={row % 2 ? 'lg:order-2' : ''} />
-              <div>
-                <SkeletonBlock className="mb-4 h-3 w-36" />
-                <SkeletonBlock className="h-9 w-full max-w-lg sm:h-14" />
-                <SkeletonText lines={3} className="mt-6 max-w-2xl" />
-                <SkeletonBlock className="mt-7 h-10 w-40" />
-              </div>
-            </div>
-          ))}
+          <SkeletonSectionHeading />
+          <SkeletonGrid count={3} columns="three" media="wide" />
         </div>
       </section>
-      <SkeletonClosing />
+    </>
+  )
+}
+
+function GameDetailSkeleton() {
+  return (
+    <>
+      <SkeletonHero media="wide" mobileMedia />
+      <section className="px-5 py-14 sm:px-8 md:py-20">
+        <div className="mx-auto max-w-[1720px]">
+          <SkeletonSectionHeading />
+          <SkeletonGrid count={2} columns="two" media="none" />
+        </div>
+      </section>
+      <section className="bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
+        <div className="mx-auto max-w-[1720px]">
+          <SkeletonSectionHeading />
+          <SkeletonGrid count={2} columns="two" media="none" />
+        </div>
+      </section>
     </>
   )
 }
@@ -484,6 +494,9 @@ export function PageSkeleton({ pathname, onLoadingChange }: PageSkeletonProps) {
   } else if (pathname === '/games') {
     pageLabel = 'Games'
     content = <GamesSkeleton />
+  } else if (pathname.startsWith('/games/')) {
+    pageLabel = 'Game details'
+    content = <GameDetailSkeleton />
   } else if (pathname === '/gameplay') {
     pageLabel = 'Gameplay'
     content = <GameplaySkeleton />
