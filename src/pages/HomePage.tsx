@@ -178,24 +178,31 @@ export function HomePage() {
             </motion.div>
           </div>
 
-          <motion.div
+          <div
             className="racing-stage relative mx-auto w-full max-w-[680px] lg:mx-0 lg:max-w-none"
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: reduceMotion ? 0 : 0.85, delay: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
             <img
-              src={homeHeroMedia.src}
               alt={homeHeroMedia.alt}
               width={homeHeroMedia.width}
               height={homeHeroMedia.height}
               loading="eager"
               decoding="async"
-              ref={(image) => image?.setAttribute('fetchpriority', 'high')}
+              ref={(image) => {
+                if (!image || image.dataset.heroSourceSet) return
+                image.dataset.heroSourceSet = 'true'
+                image.setAttribute('fetchpriority', 'high')
+                image.src = homeHeroMedia.src
+              }}
+              onError={(event) => {
+                const image = event.currentTarget
+                if (image.dataset.fallbackApplied) return
+                image.dataset.fallbackApplied = 'true'
+                image.src = homeHeroMedia.fallbackSrc
+              }}
               className="racing-stage__image"
             />
             <span className="racing-stage__label">Temporary concept image</span>
-          </motion.div>
+          </div>
         </div>
       </section>
 
