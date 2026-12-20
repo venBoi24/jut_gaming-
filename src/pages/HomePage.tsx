@@ -3,17 +3,20 @@ import {
   ArrowRight,
   ExternalLink,
   Gamepad2,
+  Gauge,
   Map,
   MonitorCog,
   Play,
   ShoppingBag,
   Truck,
+  Wrench,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { gsap } from '../lib/gsap'
 import { Reveal } from '../components/ui/Reveal'
 import { SectionHeading } from '../components/ui/SectionHeading'
+import { homeHeroMedia } from '../data/heroMedia'
 
 const games = [
   {
@@ -40,6 +43,33 @@ const gameplayPlaceholders = [
   { number: '01', game: 'Verified clip pending' },
   { number: '02', game: 'Verified clip pending' },
   { number: '03', game: 'Verified clip pending' },
+]
+
+const featureItems = [
+  {
+    title: 'Gameplays',
+    description: 'Real and immersive gameplay',
+    icon: Play,
+    to: '/gameplay',
+  },
+  {
+    title: 'Racing & Sims',
+    description: 'Driving, trucking and simulation',
+    icon: Gauge,
+    to: '/games',
+  },
+  {
+    title: 'Setup & Gear',
+    description: 'My gaming setup and workflow',
+    icon: Wrench,
+    to: '/setup',
+  },
+  {
+    title: 'Maps & Mods',
+    description: 'Useful mods, maps and tools',
+    icon: Map,
+    to: '/maps-mods',
+  },
 ]
 
 export function HomePage() {
@@ -77,24 +107,19 @@ export function HomePage() {
     <div ref={pageRef} className="overflow-hidden">
       <section
         id="top"
-        className="hero-fallback relative isolate min-h-[680px] overflow-hidden px-5 pt-20 sm:px-8 lg:min-h-[820px]"
+        className="hero-cinematic relative isolate overflow-hidden px-5 pt-24 sm:px-8 md:pt-28 lg:px-0 lg:pt-20"
       >
-        <div className="absolute inset-0" aria-hidden="true">
-          <div className="absolute left-[58%] top-[-18%] h-[580px] w-[580px] rounded-full border border-white/[0.045]" />
-          <div className="absolute left-[64%] top-[-7%] h-[390px] w-[390px] rounded-full border border-brand/20" />
-          <div className="absolute inset-y-0 right-0 w-[46%] bg-[linear-gradient(135deg,transparent_10%,rgba(238,62,55,0.055)_100%)]" />
-        </div>
-
-        <div className="relative z-10 mx-auto grid min-h-[600px] w-full max-w-[1720px] items-center gap-8 py-16 lg:min-h-[740px] lg:grid-cols-[1.18fr_0.82fr] lg:py-20">
-          <div className="min-w-0">
+        <div className="hero-cinematic__grid absolute inset-0" aria-hidden="true" />
+        <div className="hero-split__layout relative z-10 mx-auto grid w-full grid-cols-1 items-center gap-8 py-10 md:py-14 lg:grid-cols-2 lg:gap-0 lg:py-0">
+          <div className="hero-split__copy mx-auto w-full max-w-[860px] min-w-0 px-5 sm:px-8 lg:pl-10 lg:pr-8 xl:pl-16 2xl:pl-20">
             <motion.p
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reduceMotion ? 0 : 0.5 }}
-              className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.28em] text-white/55 sm:text-xs"
+              className="mb-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.28em] text-white/55 sm:text-xs"
             >
               <span className="h-px w-10 bg-brand" />
-              JUT Gaming
+              Welcome to
             </motion.p>
 
             <motion.h1
@@ -105,19 +130,29 @@ export function HomePage() {
                 delay: reduceMotion ? 0 : 0.08,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="display-type max-w-[800px] text-[clamp(2.75rem,8.5vw,8rem)] uppercase leading-[0.84] tracking-[-0.055em]"
+              className="display-type max-w-[800px] text-[clamp(3.25rem,7.5vw,8rem)] uppercase leading-[0.82] tracking-[-0.045em]"
             >
-              Gaming,
-              <span className="block text-brand">captured.</span>
+              JUT GAMING
             </motion.h1>
+
+            <motion.p
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.55, delay: reduceMotion ? 0 : 0.16 }}
+              className="mt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-brand sm:text-xs"
+            >
+              RACING <span className="px-1 text-white/35">•</span> SIMULATION{' '}
+              <span className="px-1 text-white/35">•</span> GAMEPLAY{' '}
+              <span className="px-1 text-white/35">•</span> SETUP
+            </motion.p>
 
             <motion.p
               initial={reduceMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reduceMotion ? 0 : 0.55, delay: reduceMotion ? 0 : 0.24 }}
-              className="mt-7 max-w-xl text-base leading-7 text-white/65 sm:text-lg"
+              className="mt-6 max-w-xl text-base leading-7 text-white/68 sm:text-lg"
             >
-              JUT's gaming world: driving, tactical action, open-world moments and the setup behind the play.
+              A creator hub for gameplay, sims, racing and my gaming setup. Real gameplay, honest setups and the games I enjoy.
             </motion.p>
 
             <motion.div
@@ -127,47 +162,74 @@ export function HomePage() {
               className="mt-8 flex flex-col gap-3 sm:flex-row"
             >
               <Link
-                to="/games"
-                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand px-6 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:bg-[#ff514a]"
-              >
-                Explore games
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <Link
                 to="/gameplay"
-                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-white/20 px-6 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:border-white/50"
+                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand px-6 text-sm font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#ff514a] focus-visible:outline-brand"
               >
                 <Play size={16} fill="currentColor" aria-hidden="true" />
-                Gameplay
+                Watch Latest
+              </Link>
+              <Link
+                to="/games"
+                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-white/20 bg-black/10 px-6 text-sm font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-md transition hover:border-white/50"
+              >
+                Explore Games
+                <ArrowRight size={17} aria-hidden="true" />
               </Link>
             </motion.div>
           </div>
 
           <motion.div
-            className="hero-brand-mark relative mx-auto flex aspect-square w-full max-w-[280px] items-center justify-center sm:max-w-[390px] lg:mx-0 lg:ml-auto lg:max-w-[460px] 2xl:max-w-[520px]"
-            aria-label="JUT Gaming brand emblem"
+            className="racing-stage relative mx-auto w-full max-w-[680px] lg:mx-0 lg:max-w-none"
             initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: reduceMotion ? 0 : 0.85, delay: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
-            <motion.div
-              className="relative aspect-square h-[76%] w-[76%] overflow-hidden rounded-full"
-              style={{ borderRadius: '50%', willChange: reduceMotion ? 'auto' : 'transform' }}
-              animate={reduceMotion ? undefined : { rotate: 360 }}
-              transition={
-                reduceMotion
-                  ? undefined
-                  : { duration: 18, ease: 'linear', repeat: Number.POSITIVE_INFINITY }
-              }
-            >
-              <img
-                src="/branding/logo.png"
-                alt="JUT Gaming emblem"
-                className="h-full w-full rounded-full object-cover"
-                style={{ borderRadius: '50%' }}
-              />
-            </motion.div>
+            <img
+              src={homeHeroMedia.src}
+              alt={homeHeroMedia.alt}
+              width={homeHeroMedia.width}
+              height={homeHeroMedia.height}
+              loading="eager"
+              decoding="async"
+              ref={(image) => image?.setAttribute('fetchpriority', 'high')}
+              className="racing-stage__image"
+            />
+            <span className="racing-stage__label">Temporary concept image</span>
           </motion.div>
+        </div>
+      </section>
+
+      <section className="relative z-20 px-5 sm:px-8" aria-label="JUT Gaming highlights">
+        <div className="feature-glass mx-auto mt-8 grid max-w-[1720px] grid-cols-2 overflow-hidden rounded-[1.5rem] md:mt-8 md:grid-cols-4">
+          {featureItems.map((item, index) => {
+            const Icon = item.icon
+            return (
+              <Link
+                key={item.title}
+                to={item.to}
+                className={`group flex min-h-[118px] items-center gap-3 px-4 py-5 transition hover:bg-white/[0.035] sm:px-6 md:min-h-[128px] ${
+                  index % 2 === 1 ? 'border-l border-white/[0.07]' : ''
+                } ${index > 1 ? 'border-t border-white/[0.07] md:border-t-0' : ''} ${
+                  index > 0 ? 'md:border-l md:border-white/[0.07]' : ''
+                }`}
+              >
+                <Icon
+                  size={24}
+                  strokeWidth={1.8}
+                  className="shrink-0 text-brand transition group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <h2 className="font-semibold text-xs uppercase leading-5 tracking-[0.08em] text-white sm:text-sm">
+                    {item.title}
+                  </h2>
+                  <p className="mt-1 text-[10px] leading-4 text-white/45 sm:text-xs">
+                    {item.description}
+                  </p>
+                </div>
+              </Link>
+            )
+          })}
         </div>
       </section>
 

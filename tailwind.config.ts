@@ -13,7 +13,8 @@ export default {
         cyan: '#39c7ff',
       },
       fontFamily: {
-        display: ['"Arial Black"', 'Impact', 'sans-serif'],
+        display: ['"Barlow Condensed"', '"Arial Black"', 'Impact', 'sans-serif'],
+        montserrat: ['Montserrat', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
     },

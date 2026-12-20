@@ -318,7 +318,7 @@ The current route-aware top navigation contains Home, About, Games, Gameplay, Ma
 - The hamburger opens a drawer with all primary and secondary routes.
 - Escape closes the drawer; opening it moves focus to the first link, keyboard focus stays within the modal drawer, and closing restores focus to the trigger.
 - Selecting a drawer route closes the drawer immediately.
-- The floating glass bottom navigation contains exactly Home, Games, Gameplay and Store.
+- The floating glass bottom navigation contains exactly Home, Games, Gameplay, Setup and Store.
 - The active route expands to show its label; the bar hides on downward scroll and returns on upward scroll.
 - Safe-area insets, accessible labels, keyboard focus and reduced-motion behavior are supported.
 
@@ -343,7 +343,9 @@ Required elements:
 - Cinematic transitions
 - Responsive layout
 
-Use authentic JUT gameplay. Do not fabricate JUT gameplay or present unrelated gameplay as JUT's own content. If authentic hero footage is unavailable, use a branded dark fallback.
+Use authentic JUT gameplay. Do not fabricate JUT gameplay or present unrelated gameplay as JUT's own content. Any temporary generated concept image must be explicitly labeled and must not be presented as a photograph of JUT's actual setup.
+
+The current hero uses a balanced desktop split: creator copy on the left and the configured temporary racing concept image on the right, with a restrained diagonal red seam. Tablet and mobile layouts stack the image after the introductory content. The image source and intrinsic dimensions are centralized in `src/data/heroMedia.ts` for straightforward replacement with approved authentic media.
 
 The hero must not force visitors to wait through a long intro.
 
@@ -669,7 +671,7 @@ Only JUT's own authentic gameplay may be represented as JUT's content. Never mis
 
 ### Image Rules
 
-- Do not use AI-generated images.
+- Do not use generated images as representations of JUT's actual gameplay, setup or products. Any explicitly approved temporary generated concept imagery must be visibly identified as concept art.
 - Do not fabricate gameplay screenshots.
 - Do not fabricate product images.
 - Do not use unrelated stock images as authentic content.
@@ -719,7 +721,7 @@ Maintain an attribution record containing:
 - Usage permission
 - Date obtained
 
-**Inspected current inventory:** `public/branding/logo.png` and `public/branding/jut shot.png` are present. `public/images/` and `public/videos/` contain only `.gitkeep`. Stage 4 pages therefore use original CSS/SVG brand motifs and typographic fallbacks, not fabricated game art, mod screenshots, gameplay clips or equipment photos.
+**Inspected current inventory:** `public/branding/logo.png` and `public/branding/jut shot.png` are present. `public/images/` contains the temporary generated concept `Cinematic Red-Lit Sim Racing Setup.png`; `public/videos/` contains only `.gitkeep`. The homepage hero loads the concept through `src/data/heroMedia.ts`, labels it as temporary, and does not present it as authentic JUT equipment or gameplay. No authentic gameplay video, highlight clips, map screenshots, game artwork or setup photographs are available.
 
 ---
 
@@ -968,7 +970,7 @@ Do not claim that tests passed unless they were executed.
 | Stage | Status | Scope |
 |---|---|---|
 | Stage 1 — Routing & Shared Layout | Complete; merged to `main` | React Router paths, shared site layout, footer and 404 route |
-| Stage 2 — Desktop & Mobile Navigation | Complete; merged to `main` | Route-aware desktop nav; mobile header, four-item glass nav and drawer |
+| Stage 2 — Desktop & Mobile Navigation | Complete; merged to `main` | Route-aware desktop nav; mobile header, five-item glass nav and drawer |
 | Stage 3 — Homepage Redesign | Complete; merged to `main` | Cinematic homepage using verified creator information and branded fallbacks |
 | Stage 3A — Full-width Desktop Refinement | Complete; merged to `main` | Responsive desktop content width up to the shared 1720px maximum |
 | Stage 3B — Footer & Support/Legal Foundations | Complete; merged to `main` | Shared footer, contact support route and clearly marked legal drafts |
@@ -979,6 +981,7 @@ Do not claim that tests passed unless they were executed.
 | Stage 4.5 — Gaming Setup | Complete; merged to `main`; browser QA verified | Racing-simulation interest and unverified equipment inventory framework |
 | Stage 4.6 — Contact | Complete; merged to `main`; browser QA verified | Contact pathways and verified TikTok profile; no fake form |
 | Global Skeleton Loading System | Implemented and browser-validated | Context-aware route fallbacks, shared layout preservation and reduced-motion support |
+| Glass Navigation & Cinematic Homepage Refinement | Implemented locally; browser QA pending | Desktop/mobile glass navigation, five-item mobile bottom bar, 50/50 cinematic racing hero with diagonal seam, four-item feature bar and Google Font loading |
 
 ### Phase 1 — Project Foundation
 
@@ -1024,7 +1027,7 @@ Relevant files:
 - `src/styles/global.css`
 - `tailwind.config.ts`
 
-The homepage currently uses a branded fallback because authentic JUT gameplay footage is not present in the inspected media inventory.
+The homepage uses the clearly labeled temporary racing concept image in `public/images/Cinematic Red-Lit Sim Racing Setup.png`, configured in `src/data/heroMedia.ts`. It is not authentic JUT setup photography or gameplay footage.
 
 Phase 2 is included in the Stage 1–4 release merged to `main`; it has no separate Phase 2-only release commit. Phase 2 work must not be discarded.
 
@@ -1087,7 +1090,7 @@ Ordering workflow remains pending approval.
 - Loaded all 13 requested routes (`/`, `/about`, `/games`, `/gameplay`, `/maps-mods`, `/setup`, `/contact`, `/info/contact`, `/info/privacy`, `/info/terms`, `/info/cookies`, `/info/account-data` and `/info/copyright`) at 320, 360, 390, 430, 768, 1024, 1280, 1366, 1440, 1600 and 1920px: 143 route/viewport checks. Every route returned successfully and rendered an H1; no horizontal page overflow, heading extending beyond the viewport, or broken `<img>` was found. `/store` was additionally smoke-tested at desktop width as the existing foundation route.
 - Checked desktop hero copy/artwork placement on the homepage and six dedicated pages at 1024, 1280, 1366, 1440, 1600 and 1920px: 42 combinations, with no detected overlap.
 - Checked local navigation targets across the routes, including eight in-page/contact support fragment links: every route and fragment target exists, and the contact support links scroll their target into view.
-- Confirmed the desktop navigation renders its route links. At mobile width, confirmed the four-item bottom navigation, route activation, drawer open, first-link focus, Tab/Shift+Tab focus wrapping, Escape close and focus restoration, and drawer close after route selection. Scrolling down hides the mobile header and bottom navigation; scrolling up restores both.
+- Confirmed the desktop navigation renders its route links. At mobile width, confirmed the bottom navigation route activation, drawer open, first-link focus, Tab/Shift+Tab focus wrapping, Escape close and focus restoration, and drawer close after route selection. Scrolling down hides the mobile header and bottom navigation; scrolling up restores both.
 - Verified the Contact page's TikTok links point to `https://www.tiktok.com/@jutshotit` and open with `rel="noopener noreferrer"`. WhatsApp is not an anchor, and the Contact page has no submission form.
 - Emulated reduced motion and confirmed the homepage logo remains static. The reveal/navigation and hash-scroll code paths respect reduced-motion preferences.
 - Browser run reported zero console errors, uncaught page errors, failed HTTP responses, or broken image assets. React Router v7 future-flag notices were present; reduced-motion emulation also produced the Framer Motion reduced-motion informational warning.
@@ -1140,7 +1143,7 @@ The browser checks found and corrected responsive and interaction issues: the ho
 
 ### Inspected media directories
 
-- `public/images/` — contains only `.gitkeep`; no confirmed media files
+- `public/images/Cinematic Red-Lit Sim Racing Setup.png` — temporary generated racing setup concept, visibly labeled in the homepage hero; not authentic JUT equipment photography or gameplay
 - `public/videos/` — contains only `.gitkeep`; no confirmed media files
 
 ### Missing or unconfirmed assets

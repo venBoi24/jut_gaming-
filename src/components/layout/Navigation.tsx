@@ -5,6 +5,7 @@ import {
   Menu,
   Play,
   Store,
+  Wrench,
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -25,6 +26,7 @@ const mobileLinks = [
   { label: 'Home', to: '/', icon: Home, exact: true },
   { label: 'Games', to: '/games', icon: Gamepad2, exact: false },
   { label: 'Gameplay', to: '/gameplay', icon: Play, exact: false },
+  { label: 'Setup', to: '/setup', icon: Wrench, exact: false },
   { label: 'Store', to: '/store', icon: Store, exact: false },
 ]
 
@@ -145,23 +147,34 @@ export function Navigation() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 hidden border-b border-white/10 bg-ink/90 backdrop-blur md:block">
+      <header className="fixed inset-x-0 top-0 z-50 hidden px-4 pt-4 lg:px-8 lg:pt-5 md:block">
         <nav
-          className="mx-auto flex h-[72px] max-w-[1720px] items-center justify-between px-4 lg:h-20 lg:px-8"
+          className="mx-auto flex h-16 max-w-[1720px] items-center justify-between"
           aria-label="Primary navigation"
         >
-          <Link to="/" aria-label="JUT Gaming home" className="flex shrink-0 items-center">
-            <img src="/branding/jut shot.png" alt="JUT Shot It" className="h-10 w-auto lg:h-12" />
+          <Link
+            to="/"
+            aria-label="JUT Gaming home"
+            className="flex h-14 shrink-0 items-center rounded-2xl px-1"
+          >
+            <img
+              src="/branding/jut shot.png"
+              alt="JUT Shot It"
+              className="h-12 w-auto object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.35)] lg:h-14"
+            />
           </Link>
 
-          <div className="flex items-center">
+          <div
+            className="desktop-glass-nav flex h-12 items-center rounded-full px-1.5"
+            style={{ isolation: 'isolate' }}
+          >
             {desktopLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 end={link.to === '/'}
                 className={({ isActive }) =>
-                  `relative px-2 py-3 text-[9px] font-bold uppercase tracking-[0.1em] transition lg:px-3 lg:text-xs lg:tracking-[0.14em] ${
+                  `relative flex h-9 items-center whitespace-nowrap px-2 text-[9px] font-semibold uppercase tracking-[0.08em] transition md:px-2 lg:px-3 lg:text-[10px] lg:tracking-[0.12em] xl:px-3.5 xl:text-[11px] ${
                     isActive ? 'text-brand' : 'text-white/65 hover:text-white'
                   }`
                 }
@@ -172,7 +185,7 @@ export function Navigation() {
                     {isActive && (
                       <motion.span
                         layoutId="desktop-active-route"
-                        className="absolute inset-x-2 bottom-1 h-px bg-brand lg:inset-x-3"
+                        className="absolute inset-x-2 bottom-0 h-px bg-brand lg:inset-x-3"
                       />
                     )}
                   </>
@@ -279,7 +292,7 @@ export function Navigation() {
       <nav
         aria-label="Mobile navigation"
         aria-hidden={mobileNavHidden}
-        className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-4 right-4 z-[100] mx-auto flex w-auto max-w-[390px] items-center justify-evenly gap-1 rounded-full px-2 py-2 md:hidden ${
+        className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-[100] mx-auto flex h-[68px] w-[calc(100%-1.5rem)] max-w-[390px] items-center justify-evenly gap-0.5 rounded-[1.35rem] px-1.5 md:hidden ${
           mobileNavHidden
             ? 'pointer-events-none translate-y-[110px] opacity-0'
             : 'pointer-events-auto translate-y-0 opacity-100'
@@ -303,27 +316,21 @@ export function Navigation() {
               aria-label={link.label}
               tabIndex={mobileNavHidden ? -1 : 0}
               className={({ isActive }) =>
-                `flex h-11 min-w-11 flex-1 items-center justify-center overflow-hidden rounded-full transition-colors ${
+                `relative flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[1rem] px-0.5 text-[9px] font-bold transition-colors ${
                   isActive ? 'bg-brand/15 text-brand' : 'text-white/58 hover:bg-white/8 hover:text-white'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <Icon size={19} strokeWidth={2} aria-hidden="true" />
-                  <motion.span
-                    initial={false}
-                    animate={{
-                      width: isActive ? 'auto' : 0,
-                      maxWidth: isActive ? 76 : 0,
-                      opacity: isActive ? 1 : 0,
-                      marginLeft: isActive ? 7 : 0,
-                    }}
-                    transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden whitespace-nowrap text-xs font-bold"
-                  >
-                    {link.label}
-                  </motion.span>
+                  {isActive && (
+                    <span
+                      className="absolute top-0 h-[2px] w-5 rounded-full bg-brand"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                  <span className="max-w-full truncate">{link.label}</span>
                   {isActive && <span className="sr-only">, current page</span>}
                 </>
               )}
