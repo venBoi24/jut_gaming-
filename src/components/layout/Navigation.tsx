@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   Gamepad2,
   Home,
@@ -46,6 +46,8 @@ const menuLinks = [
 export function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [mobileNavHidden, setMobileNavHidden] = useState(false)
+  const mobileHeaderRef = useRef<HTMLElement>(null)
+  const mobileNavigationRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const drawerRef = useRef<HTMLElement>(null)
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null)
@@ -90,7 +92,11 @@ export function Navigation() {
 
         if (currentScrollY < 24) {
           setMobileNavHidden(false)
-        } else if (delta > 8) {
+        } else if (
+          delta > 8 &&
+          !mobileHeaderRef.current?.contains(document.activeElement) &&
+          !mobileNavigationRef.current?.contains(document.activeElement)
+        ) {
           setMobileNavHidden(true)
         } else if (delta < -8) {
           setMobileNavHidden(false)
@@ -111,6 +117,22 @@ export function Navigation() {
     if (!menuOpen) return
 
     firstMenuLinkRef.current?.focus()
+    const background = [
+      mobileHeaderRef.current,
+      mobileNavigationRef.current,
+      document.querySelector('main'),
+      document.querySelector('footer'),
+    ].filter((element): element is HTMLElement => element instanceof HTMLElement)
+    const previousInert = background.map((element) => element.inert)
+    const previousOverflow = document.body.style.overflow
+    background.forEach((element) => { element.inert = true })
+    document.body.style.overflow = 'hidden'
+
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const handleBreakpoint = () => {
+      if (desktop.matches) setMenuOpen(false)
+    }
+    desktop.addEventListener('change', handleBreakpoint)
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -144,7 +166,12 @@ export function Navigation() {
     }
 
     document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      desktop.removeEventListener('change', handleBreakpoint)
+      background.forEach((element, index) => { element.inert = previousInert[index] })
+      document.body.style.overflow = previousOverflow
+    }
   }, [menuOpen])
 
   return (
@@ -165,7 +192,7 @@ export function Navigation() {
           </Link>
 
           <div
-            className="desktop-glass-nav flex h-12 items-center rounded-full px-1.5"
+            className="desktop-glass-nav flex h-11 items-center rounded-full px-1.5"
             style={{ isolation: 'isolate' }}
           >
             {desktopLinks.map((link) => (
@@ -197,13 +224,14 @@ export function Navigation() {
       </header>
 
       <motion.header
+        ref={mobileHeaderRef}
         className="fixed inset-x-0 top-0 z-50 px-4 pt-[calc(0.65rem+env(safe-area-inset-top))] md:hidden"
         aria-label="Mobile header"
         aria-hidden={mobileNavHidden}
         animate={{ y: mobileNavHidden ? -110 : 0, opacity: mobileNavHidden ? 0 : 1 }}
         transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="mx-auto flex h-[64px] max-w-[390px] items-center justify-between rounded-[1.1rem] border border-white/12 bg-[#101116]/88 px-3 shadow-[0_14px_40px_rgba(0,0,0,0.38)] backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-[360px] items-center justify-between rounded-full border border-white/12 bg-[#101116]/75 px-2 shadow-[0_12px_36px_rgba(0,0,0,0.32)] backdrop-blur-xl">
           <Link
             to="/"
             aria-label="JUT Gaming home"
@@ -211,7 +239,7 @@ export function Navigation() {
             tabIndex={mobileNavHidden ? -1 : 0}
           >
             <BrandLogo
-              className="h-14 w-auto max-w-[118px] object-contain"
+              className="h-12 w-auto max-w-[118px] object-contain"
             />
           </Link>
           <motion.button
@@ -223,7 +251,7 @@ export function Navigation() {
             tabIndex={mobileNavHidden ? -1 : 0}
             onClick={() => (menuOpen ? closeMenu(true) : setMenuOpen(true))}
             whileTap={reduceMotion ? undefined : { scale: 0.92 }}
-            className={`grid h-11 w-11 place-items-center rounded-xl border transition ${
+            className={`grid h-11 w-11 place-items-center rounded-full border transition ${
               menuOpen
                 ? 'border-brand/70 bg-brand/15 text-brand'
                 : 'border-white/12 bg-white/[0.035] text-white/75 hover:border-brand/55 hover:bg-brand/10 hover:text-brand'
@@ -234,60 +262,72 @@ export function Navigation() {
         </div>
       </motion.header>
 
-      {menuOpen && (
-        <motion.button
-          type="button"
-          aria-label="Close menu"
-          className="fixed inset-0 z-[55] cursor-default bg-black/45 backdrop-blur-[2px] md:hidden"
-          initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          onClick={() => closeMenu(true)}
-        />
-      )}
-      {menuOpen && (
-        <motion.aside
-          ref={drawerRef}
-          id="mobile-menu-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="More JUT Gaming navigation"
-          className="fixed left-4 right-4 top-[calc(5.15rem+env(safe-area-inset-top))] z-[65] mx-auto max-w-sm rounded-[1.25rem] border border-white/12 bg-[#101116]/95 p-3 shadow-[0_18px_55px_rgba(0,0,0,0.45)] backdrop-blur-xl md:hidden"
-          initial={reduceMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: reduceMotion ? 0 : 0.18 }}
-        >
-          <div className="mb-2 flex items-center justify-between px-2">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/55">More</p>
-            <button
-              type="button"
-              onClick={() => closeMenu(true)}
-              className="grid h-11 w-11 place-items-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
-              aria-label="Close menu"
-            >
-              <X size={19} />
-            </button>
-          </div>
-          <div className="grid gap-1">
-            {menuLinks.map((link, index) => (
-              <NavLink
-                ref={index === 0 ? firstMenuLinkRef : undefined}
-                key={link.to}
-                to={link.to}
-                onClick={() => closeMenu(false)}
-                className={({ isActive }) =>
-                  `flex min-h-12 items-center justify-between rounded-xl px-4 text-sm font-bold uppercase tracking-[0.12em] transition ${
-                    isActive ? 'bg-brand/10 text-brand' : 'text-white/75 hover:bg-white/5 hover:text-white'
-                  }`
-                }
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.button
+            key="menu-backdrop"
+            type="button"
+            aria-label="Close menu"
+            className="fixed inset-0 z-[105] cursor-default bg-black/25 md:hidden"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.18 }}
+            onClick={() => closeMenu(true)}
+          />
+        )}
+        {menuOpen && (
+          <motion.aside
+            key="menu-drawer"
+            ref={drawerRef}
+            id="mobile-menu-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="More JUT Gaming navigation"
+            className="fixed right-4 top-[calc(4.75rem+env(safe-area-inset-top))] z-[110] overflow-y-auto rounded-[1.5rem] border border-white/12 bg-[#101116]/70 p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.35)] backdrop-blur-xl md:hidden"
+            style={{
+              width: 'min(270px, max(220px, 65vw), calc(100vw - 2rem))',
+              maxHeight: 'min(75dvh, calc(100dvh - 10.25rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)))',
+            }}
+            initial={reduceMotion ? false : { opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: reduceMotion ? 0 : 0.18 }}
+          >
+            <div className="flex items-center justify-between px-2">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/55">More</p>
+              <button
+                type="button"
+                onClick={() => closeMenu(true)}
+                className="grid h-11 w-11 place-items-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+                aria-label="Close menu"
               >
-                {link.label}
-              </NavLink>
-            ))}
-          </div>
-        </motion.aside>
-      )}
+                <X size={19} />
+              </button>
+            </div>
+            <div className="grid">
+              {menuLinks.map((link, index) => (
+                <NavLink
+                  ref={index === 0 ? firstMenuLinkRef : undefined}
+                  key={link.to}
+                  to={link.to}
+                  onClick={() => closeMenu(false)}
+                  className={({ isActive }) =>
+                    `flex min-h-11 items-center rounded-xl px-3 text-xs font-bold uppercase tracking-[0.12em] transition ${
+                      isActive ? 'bg-brand/10 text-brand' : 'text-white/75 hover:bg-white/5 hover:text-white'
+                    }`
+                  }
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
 
       <nav
+        ref={mobileNavigationRef}
         aria-label="Mobile navigation"
         aria-hidden={mobileNavHidden}
         className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-[100] mx-auto flex h-[68px] w-[calc(100%-1.5rem)] max-w-[390px] items-center justify-evenly gap-0.5 rounded-[1.35rem] px-1.5 md:hidden ${
@@ -322,8 +362,11 @@ export function Navigation() {
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <span
-                      className="absolute top-0 h-[2px] w-5 rounded-full bg-brand"
+                    <motion.span
+                      layoutId="mobile-active-route"
+                      initial={false}
+                      transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute bottom-0 h-[2px] w-5 rounded-full bg-brand"
                       aria-hidden="true"
                     />
                   )}

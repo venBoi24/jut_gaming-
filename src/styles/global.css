@@ -95,6 +95,48 @@ a:focus-visible,
   font-family: Montserrat, Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
+.mobile-truck-hero {
+  background: #0b0b10;
+}
+
+.mobile-truck-hero__visual {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1086 / 1448;
+}
+
+.mobile-truck-hero__visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.mobile-truck-hero__visual::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 11, 16, 0.18), transparent 28%, rgba(11, 11, 16, 0.2) 58%, #0b0b10 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.mobile-truck-hero__content {
+  padding-top: clamp(17rem, 83vw, 22rem);
+}
+
+@media (max-width: 767px) and (max-height: 640px) {
+  .mobile-truck-hero__content {
+    padding-top: clamp(11.5rem, 57vw, 17rem);
+  }
+}
+
+@media (max-width: 767px) and (min-height: 641px) and (max-height: 700px) {
+  .mobile-truck-hero__content {
+    padding-top: min(clamp(17rem, 83vw, 22rem), calc(100dvh - 24.25rem));
+  }
+}
+
 .hero-cinematic {
   background: linear-gradient(115deg, #050604 0%, #0b0c10 58%, #15151e 100%);
 }

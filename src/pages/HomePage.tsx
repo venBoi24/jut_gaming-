@@ -14,7 +14,7 @@ import { Link } from 'react-router-dom'
 import { GameCard } from '../components/games/GameCard'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { gameProfiles } from '../data/games'
-import { homeHeroMedia } from '../data/heroMedia'
+import { homeHeroMedia, mobileHomeHeroMedia } from '../data/heroMedia'
 
 const gameplayPlaceholders = [
   { number: '01', game: 'Verified clip pending' },
@@ -51,10 +51,56 @@ const featureItems = [
 
 export function HomePage() {
   return (
-    <div className="overflow-hidden">
+    <div id="top" className="overflow-hidden">
+      <section className="mobile-truck-hero relative isolate overflow-hidden md:hidden">
+        <div className="mobile-truck-hero__visual">
+          <picture>
+            <source media="(max-width: 767px)" srcSet={mobileHomeHeroMedia.src} />
+            <img
+              alt={mobileHomeHeroMedia.alt}
+              width={mobileHomeHeroMedia.width}
+              height={mobileHomeHeroMedia.height}
+              loading="eager"
+              decoding="async"
+              data-reveal="none"
+              ref={(image) => image?.setAttribute('fetchpriority', 'high')}
+            />
+          </picture>
+        </div>
+        <div className="mobile-truck-hero__content relative z-10 mx-auto max-w-lg px-5 pb-10">
+          <p data-reveal="up" className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand">
+            Gameplay <span className="text-white/60">•</span> Setup <span className="text-white/60">•</span> Mods
+          </p>
+          <h1 data-reveal="up" className="display-type mt-3 text-[clamp(3.75rem,15vw,5.25rem)] uppercase leading-[0.86] tracking-[-0.045em]">
+            JUT GAMING
+          </h1>
+          <p data-reveal="up" className="mt-4 text-[11px] font-bold uppercase leading-5 tracking-[0.09em] text-white/85">
+            Sim Racing <span className="text-brand">•</span> Open World <span className="text-brand">•</span> Tactical Action
+          </p>
+          <p data-reveal="up" className="mt-4 max-w-md text-sm leading-6 text-white/75">
+            Gameplay, setups, mods and real gaming experiences from ETS2, Ghost Recon Breakpoint and GTA V.
+          </p>
+          <div data-reveal-stagger className="mt-6 grid grid-cols-2 gap-2">
+            <Link
+              to="/gameplay"
+              className="inline-flex min-h-12 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-brand px-1 text-[9px] font-bold uppercase tracking-[0.05em] text-white transition hover:bg-[#ff514a] sm:text-[10px]"
+            >
+              <Play size={14} fill="currentColor" aria-hidden="true" />
+              Watch Gameplay
+            </Link>
+            <Link
+              to="/games"
+              className="inline-flex min-h-12 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-white/30 bg-black/20 px-1 text-[9px] font-bold uppercase tracking-[0.05em] text-white backdrop-blur-md transition hover:border-white/60 sm:text-[10px]"
+            >
+              Explore Games
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section
-        id="top"
-        className="hero-cinematic relative isolate overflow-hidden px-5 pt-24 sm:px-8 md:pt-28 lg:px-0 lg:pt-20"
+        className="hero-cinematic relative isolate hidden overflow-hidden px-5 pt-24 sm:px-8 md:block md:pt-28 lg:px-0 lg:pt-20"
       >
         <div className="hero-cinematic__grid absolute inset-0" aria-hidden="true" />
         <div className="hero-split__layout relative z-10 mx-auto grid w-full grid-cols-1 items-center gap-8 py-10 md:py-14 lg:grid-cols-2 lg:gap-0 lg:py-0">
@@ -109,20 +155,18 @@ export function HomePage() {
           <div
             className="racing-stage relative mx-auto w-full max-w-[680px] lg:mx-0 lg:max-w-none"
           >
-            <img
-              alt={homeHeroMedia.alt}
-              width={homeHeroMedia.width}
-              height={homeHeroMedia.height}
-              loading="eager"
-              decoding="async"
-              ref={(image) => {
-                if (!image || image.dataset.heroSourceSet) return
-                image.dataset.heroSourceSet = 'true'
-                image.setAttribute('fetchpriority', 'high')
-                image.src = homeHeroMedia.src
-              }}
-              className="racing-stage__image"
-            />
+            <picture>
+              <source media="(min-width: 768px)" srcSet={homeHeroMedia.src} />
+              <img
+                alt={homeHeroMedia.alt}
+                width={homeHeroMedia.width}
+                height={homeHeroMedia.height}
+                loading="eager"
+                decoding="async"
+                ref={(image) => image?.setAttribute('fetchpriority', 'high')}
+                className="racing-stage__image"
+              />
+            </picture>
             <span className="racing-stage__label">Temporary concept image</span>
           </div>
         </div>

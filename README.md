@@ -320,8 +320,9 @@ The current route-aware top navigation contains Home, About, Games, Gameplay, Ma
 ### Mobile Navigation
 
 - A compact branded top header keeps the JUT logo left and hamburger right.
-- The hamburger opens a drawer with all primary and secondary routes.
+- The hamburger opens a compact upper-right glass drawer with all primary routes. Its width is 65vw, constrained to 220–270px and the available viewport; its scrollable height is limited to 75dvh and clears the bottom navigation. At 768px and above, the existing horizontal navigation remains in use.
 - Escape closes the drawer; opening it moves focus to the first link, keyboard focus stays within the modal drawer, and closing restores focus to the trigger.
+- While the drawer is open, background controls are inert and page scrolling is locked.
 - Selecting a drawer route closes the drawer immediately.
 - The floating glass bottom navigation contains exactly Home, Games, Gameplay, Setup and Store.
 - The active route expands to show its label; the bar hides on downward scroll and returns on upward scroll.
@@ -350,7 +351,7 @@ Required elements:
 
 Use authentic JUT gameplay. Do not fabricate JUT gameplay or present unrelated gameplay as JUT's own content. Any temporary generated concept image must be explicitly labeled and must not be presented as a photograph of JUT's actual setup.
 
-The current hero uses a balanced desktop split: creator copy on the left and the configured temporary racing concept image on the right, with a restrained diagonal red seam. Tablet and mobile layouts stack the image after the introductory content. The image source and intrinsic dimensions are centralized in `src/data/heroMedia.ts` for straightforward replacement with approved authentic media.
+The current hero uses a balanced desktop split: creator copy on the left and the configured temporary racing concept image on the right, with a restrained diagonal red seam. Tablet layouts stack that image after the introductory content. Below 768px, a separate truck concept forms the backdrop to the mobile introduction. Both generated concepts are described in their alt text and are not authentic JUT gameplay or equipment photographs. Their sources and intrinsic dimensions are centralized in `src/data/heroMedia.ts` for straightforward replacement with approved authentic media.
 
 The hero must not force visitors to wait through a long intro.
 
@@ -738,7 +739,7 @@ Maintain an attribution record containing:
 - Usage permission
 - Date obtained
 
-**Inspected current inventory:** `public/branding/logo.png` and `public/branding/jut shot.png` are present. `public/images/` contains the supplied game images and the temporary generated concept `Cinematic Red-Lit Sim Racing Setup.png`; `public/videos/` contains only `.gitkeep`. The homepage hero loads the concept through `src/data/heroMedia.ts`, labels it as temporary, and does not present it as authentic JUT equipment or gameplay. No authentic gameplay video, highlight clips, map screenshots or setup photographs are available.
+**Inspected current inventory:** `public/branding/logo.png` and `public/branding/jut shot.png` are present. `public/images/` contains the supplied game images and the generated concepts `Cinematic Red-Lit Sim Racing Setup.png` and `Black Scania Truck at Sunset.png`; `public/videos/` contains only `.gitkeep`. The homepage hero loads the concepts through `src/data/heroMedia.ts`, describes them in alt text, and does not present them as authentic JUT equipment or gameplay. No authentic gameplay video, highlight clips, map screenshots or setup photographs are available.
 
 ---
 
