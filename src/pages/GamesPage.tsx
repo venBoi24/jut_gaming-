@@ -52,7 +52,7 @@ export function GamesPage() {
       <section id="game-cards" className="scroll-mt-24 bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
         <div className="mx-auto max-w-[1720px]">
           <div>
-            <div data-scroll-story className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
+            <div className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
                   Three interests. One creator.

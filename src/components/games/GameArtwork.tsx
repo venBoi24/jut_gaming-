@@ -11,7 +11,7 @@ export function GameArtwork({ game, className = '', priority = false }: GameArtw
   if (game.artwork) {
     return (
       <div className={`relative overflow-hidden bg-[#101116] ${className}`}>
-        <div data-scroll-media className="absolute inset-0">
+        <div className="absolute inset-0">
           <img
             src={game.artwork.src}
             alt={game.artwork.alt}

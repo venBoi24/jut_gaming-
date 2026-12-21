@@ -247,11 +247,12 @@ Current implementation files include:
 - `src/App.tsx` — React Router route declarations.
 - `src/layouts/SiteLayout.tsx` — shared navigation, route outlet, focus-on-route-change, reduced-motion-aware hash scrolling and footer layout.
 - `src/components/layout/Navigation.tsx` and `Footer.tsx` — shared desktop/mobile navigation and site footer.
-- `src/components/ui/SectionHeading.tsx`, `Reveal.tsx` and `PageSkeleton.tsx` — shared headings, reduced-motion-aware reveals and reusable route-loading skeletons.
+- `src/components/ui/SectionHeading.tsx` and `PageSkeleton.tsx` — shared headings and reusable route-loading skeletons.
+- `src/components/layout/ScrollScenes.tsx` — route-scoped, reversible scroll reveals with reduced-motion and keyboard-focus support.
 - `src/components/games/` — reusable game artwork slot and clickable game card.
 - `src/data/games.ts` — centralized game profiles, verified platform/store links, requirements and replaceable media fields.
 - `src/hooks/usePageMetadata.ts` — per-page document title and description management.
-- `src/lib/gsap.ts` — GSAP/ScrollTrigger setup used by the homepage.
+- `src/lib/gsap.ts` — shared GSAP/ScrollTrigger setup.
 - `src/pages/` — homepage, dedicated portfolio pages, contact support, legal drafts and 404 page.
 - `src/styles/global.css` — shared palette, typography, focus treatment and reduced-motion CSS.
 
@@ -744,7 +745,7 @@ Maintain an attribution record containing:
 
 Use the installed GSAP, ScrollTrigger and Framer Motion.
 
-**Current implementation:** the homepage uses GSAP/ScrollTrigger where appropriate; Stage 4 page entrances and reveals use Framer Motion. The shared `Reveal` component disables its entrance movement and delay when reduced motion is requested. No gameplay video is autoplayed; local clips, when added, use native controls.
+**Current implementation:** route-scoped GSAP/ScrollTrigger reveals play and reverse as content crosses viewport boundaries, with shorter movements on mobile and no reveals when reduced motion is requested. Scrolling remains native; triggers and listeners are cleaned up on route changes. No gameplay video is autoplayed; local clips, when added, use native controls.
 
 ### Hero Motion
 

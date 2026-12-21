@@ -8,6 +8,7 @@ export function GameCard({ game }: { game: GameProfile }) {
 
   return (
     <Link
+      data-reveal-card
       to={`/games/${game.slug}`}
       className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b0c10] transition-colors duration-300 hover:border-brand/55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
       aria-label={`View game profile: ${game.title}`}

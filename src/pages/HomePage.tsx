@@ -190,7 +190,7 @@ export function HomePage() {
       <section id="games" className="scroll-mt-24 border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
           <div>
-            <div data-scroll-story className="mb-10 max-w-3xl md:mb-14">
+            <div className="mb-10 max-w-3xl md:mb-14">
               <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
                 MY GAMES
               </p>
@@ -238,7 +238,7 @@ export function HomePage() {
               <div key={item.number}>
                 <article className="group">
                   <div className="relative aspect-[9/16] overflow-hidden border border-white/10 bg-[#101116] sm:aspect-[4/5] md:aspect-[4/5]">
-                    <div data-scroll-backdrop className="absolute inset-0 bg-[linear-gradient(145deg,rgba(238,62,55,0.15),transparent_38%,rgba(250,250,248,0.035))]" />
+                    <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(238,62,55,0.15),transparent_38%,rgba(250,250,248,0.035))]" />
                     <div className="absolute inset-0 grid place-items-center">
                       <div className="grid h-16 w-16 place-items-center rounded-full border border-white/15 bg-ink/70 text-white/45">
                         <Play size={20} fill="currentColor" aria-hidden="true" />
@@ -337,7 +337,7 @@ export function HomePage() {
 
             <div>
               <div className="relative aspect-[16/10] overflow-hidden border border-white/10 bg-panel">
-                <div data-scroll-backdrop className="absolute inset-0 bg-[radial-gradient(circle_at_70%_45%,rgba(238,62,55,0.12),transparent_28%)]" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_45%,rgba(238,62,55,0.12),transparent_28%)]" />
                 <div className="absolute inset-0 grid place-items-center">
                   <div className="text-center">
                     <Gamepad2 className="mx-auto mb-5 text-brand" size={38} aria-hidden="true" />

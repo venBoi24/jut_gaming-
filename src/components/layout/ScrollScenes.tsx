@@ -18,94 +18,72 @@ export function ScrollScenes({ rootRef }: ScrollScenesProps) {
       {
         mobile: '(max-width: 767px)',
         desktop: '(min-width: 768px)',
-        tall: '(min-height: 480px)',
         motion: '(prefers-reduced-motion: no-preference)',
       },
       (context) => {
         if (!context.conditions?.motion) return
         const mobile = Boolean(context.conditions.mobile)
+        const cards = new Set<HTMLElement>()
 
-        root.querySelectorAll<HTMLElement>('h1, h2').forEach((heading) => {
-          if (heading.closest('.hero-cinematic, [data-scroll-story]')) return
-          gsap.fromTo(heading, { y: mobile ? 4 : 8 }, {
-            y: mobile ? -4 : -8,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: heading,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          })
+        root.querySelectorAll<HTMLElement>('section article, section [data-reveal-card]').forEach((card) => {
+          const parent = card.parentElement
+          cards.add(parent?.childElementCount === 1 && parent.parentElement?.classList.contains('grid') ? parent : card)
         })
 
-        root.querySelectorAll<HTMLElement>('[data-scroll-media]').forEach((layer) => {
-          const frame = layer.parentElement
-          if (!frame) return
-          const timeline = gsap.timeline({
-            scrollTrigger: {
-              trigger: frame,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: true,
-              invalidateOnRefresh: true,
+        const targets = new Set<HTMLElement>(cards)
+        root.querySelectorAll<HTMLElement>('section h1, section h2, section h3, section p, section figure, section img').forEach((element) => {
+          if (element.closest('article, [data-reveal-card], [aria-hidden="true"]')) return
+          if (element.tagName === 'IMG' && element.closest('figure')) return
+          targets.add(element)
+        })
+
+        const animations: Array<{ element: HTMLElement; tween: gsap.core.Tween }> = []
+        targets.forEach((element) => {
+          if (!element.getClientRects().length) return
+
+          const isImage = element.tagName === 'IMG' || element.tagName === 'FIGURE'
+          const siblings = element.parentElement
+            ? Array.from(element.parentElement.children).filter((sibling) =>
+              sibling instanceof HTMLElement && targets.has(sibling),
+            )
+            : []
+          const delay = Math.min(Math.max(siblings.indexOf(element), 0), 2) * (mobile ? 0.035 : 0.065)
+          const tween = gsap.fromTo(
+            element,
+            { opacity: 0, y: mobile ? 12 : 20, ...(isImage ? { scale: 1.025, clipPath: 'inset(0 3% 0 0)' } : {}) },
+            {
+              opacity: 1,
+              y: 0,
+              ...(isImage ? { scale: 1, clipPath: 'inset(0 0% 0 0)' } : {}),
+              duration: mobile ? 0.38 : 0.5,
+              delay,
+              ease: 'power2.out',
+              paused: true,
             },
-          })
-          timeline.fromTo(layer,
-            { yPercent: mobile ? -1 : -2, scale: mobile ? 1.025 : 1.05 },
-            { yPercent: mobile ? 1 : 2, scale: mobile ? 1.025 : 1.05, ease: 'none', duration: 1 },
-            0,
           )
-          timeline.fromTo(layer,
-            { clipPath: `inset(0 ${mobile ? 2 : 4}% 0 0)` },
-            { clipPath: 'inset(0 0% 0 0)', ease: 'none', duration: 0.35 },
-            0,
-          )
-        })
-
-        root.querySelectorAll<HTMLElement>('section.hero-fallback > div[aria-hidden="true"] > div').forEach((layer, index) => {
-          const section = layer.closest('section')
-          if (!section) return
-          gsap.fromTo(layer, { y: 0 }, {
-            y: (index % 2 === 0 ? -1 : 1) * (mobile ? 12 : 28),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: true,
-            },
-          })
-        })
-
-        root.querySelectorAll<HTMLElement>('[data-scroll-backdrop]').forEach((layer) => {
-          const frame = layer.parentElement
-          if (!frame) return
-          gsap.fromTo(layer, { yPercent: -1, scale: 1.04 }, {
-            yPercent: 1,
-            scale: 1.04,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: frame,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: true,
-            },
-          })
-        })
-
-        root.querySelectorAll<HTMLElement>('[data-scroll-story]').forEach((story) => {
-          if (!context.conditions?.tall) return
-          if (story.getBoundingClientRect().height > window.innerHeight - 170) return
+          animations.push({ element, tween })
           ScrollTrigger.create({
-            trigger: story,
-            pin: true,
-            start: 'top 110px',
-            end: `+=${mobile ? 80 : 160}`,
-            invalidateOnRefresh: true,
+            trigger: element,
+            start: 'top 95%',
+            end: 'bottom top',
+            onEnter: () => tween.play(),
+            onLeave: () => tween.reverse(),
+            onEnterBack: () => tween.play(),
+            onLeaveBack: () => tween.reverse(),
           })
         })
+
+        const revealFocusedContent = (event: FocusEvent) => {
+          if (!(event.target instanceof Element)) return
+          const focused = event.target
+          animations.forEach(({ element, tween }) => {
+            if (element.contains(focused) || focused.contains(element)) {
+              tween.progress(1).pause()
+            }
+          })
+        }
+        root.addEventListener('focusin', revealFocusedContent)
+        return () => root.removeEventListener('focusin', revealFocusedContent)
       },
     )
 
