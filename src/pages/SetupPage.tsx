@@ -1,7 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Gauge, MonitorCog, Settings2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Reveal } from '../components/ui/Reveal'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 
 const confirmedInterests = [
@@ -34,7 +32,6 @@ const equipmentFields = [
 ]
 
 export function SetupPage() {
-  const reduceMotion = useReducedMotion()
 
   usePageMetadata(
     'Gaming Setup | JUT GAMING',
@@ -50,36 +47,27 @@ export function SetupPage() {
         </div>
         <div className="relative mx-auto grid min-h-[600px] w-full max-w-[1720px] items-center gap-10 pb-16 pt-8 lg:min-h-[660px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
           <div className="max-w-4xl">
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.45 }}
+            <p
               className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-white/55 sm:text-xs"
             >
               <span className="h-px w-10 bg-brand" aria-hidden="true" />
               JUT GAMING / Driving &amp; setup
-            </motion.p>
-            <motion.h1
-              initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.65, delay: reduceMotion ? 0 : 0.06 }}
+            </p>
+            <h1
               className="display-type max-w-4xl text-[clamp(2.6rem,8.5vw,7.2rem)] uppercase leading-[0.86] tracking-[-0.05em]"
             >
               The drive
               <span className="mt-2 block text-brand">is part of it.</span>
-            </motion.h1>
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : 0.18 }}
+            </h1>
+            <p
               className="mt-7 max-w-2xl text-base leading-7 text-white/65 sm:text-lg sm:leading-8"
             >
               Racing simulation is a confirmed interest for JUT GAMING. MOZA is a hardware brand
               interest only; no specific device, model or ownership is claimed here.
-            </motion.p>
+            </p>
           </div>
 
-          <Reveal className="relative mx-auto hidden aspect-square w-full max-w-[410px] items-center justify-center overflow-hidden rounded-full border border-white/10 bg-[#101116] lg:flex">
+          <div className="relative mx-auto hidden aspect-square w-full max-w-[410px] items-center justify-center overflow-hidden rounded-full border border-white/10 bg-[#101116] lg:flex">
             <div className="absolute inset-[8%] rounded-full border border-brand/20" aria-hidden="true" />
             <div className="absolute inset-[20%] rounded-full border border-white/10" aria-hidden="true" />
             <div className="absolute inset-[32%] rounded-full border border-dashed border-white/15" aria-hidden="true" />
@@ -93,13 +81,13 @@ export function SetupPage() {
             <p className="absolute bottom-[13%] text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
               Interest / not inventory
             </p>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section aria-labelledby="setup-interest-heading" className="px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
-          <Reveal>
+          <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
               01 / Confirmed interests
             </p>
@@ -114,13 +102,13 @@ export function SetupPage() {
               photographs were supplied, so the visual treatment is an original brand illustration
               rather than a depiction of JUT&apos;s actual desk or hardware.
             </p>
-          </Reveal>
+          </div>
 
           <div className="mt-12 grid gap-3 md:grid-cols-3">
-            {confirmedInterests.map((item, index) => {
+            {confirmedInterests.map((item) => {
               const Icon = item.icon
               return (
-                <Reveal key={item.label} delay={index * 0.05}>
+                <div key={item.label}>
                   <article className="h-full rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-7">
                     <div className="flex items-center justify-between gap-4">
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
@@ -135,7 +123,7 @@ export function SetupPage() {
                       {item.note}
                     </p>
                   </article>
-                </Reveal>
+                </div>
               )
             })}
           </div>
@@ -144,7 +132,7 @@ export function SetupPage() {
 
       <section className="border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-          <Reveal>
+          <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
               02 / Equipment record
             </p>
@@ -155,9 +143,9 @@ export function SetupPage() {
               Model names, ownership and technical specifications have not been confirmed. These
               fields are shown only to make future verified updates easy to organize.
             </p>
-          </Reveal>
+          </div>
 
-          <Reveal delay={0.06}>
+          <div>
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink">
               {equipmentFields.map((field, index) => (
                 <div
@@ -173,12 +161,12 @@ export function SetupPage() {
                 </div>
               ))}
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section className="px-5 py-20 sm:px-8 md:py-28">
-        <Reveal className="mx-auto max-w-[1720px] rounded-2xl border border-brand/20 bg-[linear-gradient(120deg,rgba(238,62,55,0.08),rgba(16,17,22,0.8)_48%,rgba(11,12,16,0.95))] p-6 sm:p-10 lg:p-14">
+        <div className="mx-auto max-w-[1720px] rounded-2xl border border-brand/20 bg-[linear-gradient(120deg,rgba(238,62,55,0.08),rgba(16,17,22,0.8)_48%,rgba(11,12,16,0.95))] p-6 sm:p-10 lg:p-14">
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
             Follow the play
           </p>
@@ -207,7 +195,7 @@ export function SetupPage() {
               </Link>
             </div>
           </div>
-        </Reveal>
+        </div>
       </section>
     </div>
   )

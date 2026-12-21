@@ -1,7 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Check, MapPinned, Route } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Reveal } from '../components/ui/Reveal'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 
 const mapProjects = [
@@ -50,7 +48,6 @@ const verificationItems = [
 ]
 
 export function MapsModsPage() {
-  const reduceMotion = useReducedMotion()
 
   usePageMetadata(
     'ETS2 Maps & Mods | JUT GAMING',
@@ -66,33 +63,24 @@ export function MapsModsPage() {
         </div>
         <div className="relative mx-auto grid min-h-[600px] w-full max-w-[1720px] items-center gap-10 pb-16 pt-8 lg:min-h-[660px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
           <div className="max-w-4xl">
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.45 }}
+            <p
               className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-white/55 sm:text-xs"
             >
               <span className="h-px w-10 bg-brand" aria-hidden="true" />
               Euro Truck Simulator 2 / Route notes
-            </motion.p>
-            <motion.h1
-              initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.65, delay: reduceMotion ? 0 : 0.06 }}
+            </p>
+            <h1
               className="display-type max-w-4xl text-[clamp(2.6rem,8.5vw,7.2rem)] uppercase leading-[0.86] tracking-[-0.05em]"
             >
               Routes beyond
               <span className="mt-2 block text-brand">the map.</span>
-            </motion.h1>
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : 0.18 }}
+            </h1>
+            <p
               className="mt-7 max-w-2xl text-base leading-7 text-white/65 sm:text-lg sm:leading-8"
             >
               An editorial guide to ETS2 map and mod interests. The entries below are not claims
               of installation, endorsement or compatibility.
-            </motion.p>
+            </p>
             <div className="mt-7 inline-flex items-start gap-3 rounded-xl border border-brand/25 bg-brand/[0.06] p-4 text-xs leading-6 text-white/60">
               <MapPinned size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
               <span>
@@ -102,7 +90,7 @@ export function MapsModsPage() {
             </div>
           </div>
 
-          <Reveal className="relative mx-auto hidden aspect-[4/3] w-full max-w-[600px] items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#101116] lg:flex">
+          <div className="relative mx-auto hidden aspect-[4/3] w-full max-w-[600px] items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#101116] lg:flex">
             <div
               className="absolute inset-0 opacity-35 [background-image:linear-gradient(rgba(255,255,255,0.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.055)_1px,transparent_1px)] [background-size:48px_48px]"
               aria-hidden="true"
@@ -127,13 +115,13 @@ export function MapsModsPage() {
             <p className="absolute bottom-5 left-5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
               Branded route motif / not map data
             </p>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section aria-labelledby="maps-in-focus-heading" className="px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
-          <Reveal>
+          <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
               01 / Map interests
             </p>
@@ -147,11 +135,11 @@ export function MapsModsPage() {
               These names are a starting index, not a mod list. Verify each project&apos;s current
               release, author, requirements and compatibility before use.
             </p>
-          </Reveal>
+          </div>
 
           <div className="mt-12 grid gap-3 md:grid-cols-2">
-            {mapProjects.map((project, index) => (
-              <Reveal key={project.name} delay={index * 0.04}>
+            {mapProjects.map((project) => (
+              <div key={project.name}>
                 <article
                   className={`relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${project.accent} p-6 sm:min-h-[290px] sm:p-8`}
                 >
@@ -180,7 +168,7 @@ export function MapsModsPage() {
                     </span>
                   </div>
                 </article>
-              </Reveal>
+              </div>
             ))}
           </div>
         </div>
@@ -188,7 +176,7 @@ export function MapsModsPage() {
 
       <section className="border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto grid max-w-[1720px] gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-          <Reveal>
+          <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
               02 / Beyond map expansions
             </p>
@@ -199,11 +187,11 @@ export function MapsModsPage() {
               The categories below describe areas a future verified catalogue could cover. No
               specific mod is installed, recommended or linked here.
             </p>
-          </Reveal>
+          </div>
 
           <div className="grid gap-2 sm:grid-cols-2">
             {modCategories.map((category, index) => (
-              <Reveal key={category.title} delay={index * 0.04}>
+              <div key={category.title}>
                 <article className="h-full rounded-xl border border-white/10 bg-ink p-5 sm:p-6">
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">
                     Category / 0{index + 1}
@@ -216,7 +204,7 @@ export function MapsModsPage() {
                     No verified entries yet
                   </p>
                 </article>
-              </Reveal>
+              </div>
             ))}
           </div>
         </div>
@@ -224,7 +212,7 @@ export function MapsModsPage() {
 
       <section aria-labelledby="compatibility-heading" className="px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-          <Reveal>
+          <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
               03 / Before installing
             </p>
@@ -238,8 +226,8 @@ export function MapsModsPage() {
               ETS2 updates and mod dependencies change. This site has not tested the projects
               listed above against a specific game version.
             </p>
-          </Reveal>
-          <Reveal delay={0.06}>
+          </div>
+          <div>
             <ul className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#101116] px-5 sm:px-7">
               {verificationItems.map((item) => (
                 <li key={item} className="flex gap-4 py-5 text-sm leading-6 text-white/60">
@@ -248,12 +236,12 @@ export function MapsModsPage() {
                 </li>
               ))}
             </ul>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section className="border-t border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
-        <Reveal className="mx-auto flex max-w-[1720px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-[1720px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-brand">
               Keep exploring
@@ -279,7 +267,7 @@ export function MapsModsPage() {
               Gameplay <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
-        </Reveal>
+        </div>
       </section>
     </div>
   )

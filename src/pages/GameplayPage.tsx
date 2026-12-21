@@ -1,7 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Clapperboard, ExternalLink, Gamepad2, Play } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Reveal } from '../components/ui/Reveal'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 
 interface GameplayVideo {
@@ -17,7 +15,6 @@ interface GameplayVideo {
 const gameplayVideos: GameplayVideo[] = []
 
 export function GameplayPage() {
-  const reduceMotion = useReducedMotion()
 
   usePageMetadata(
     'Gameplay | JUT GAMING',
@@ -33,33 +30,24 @@ export function GameplayPage() {
         </div>
         <div className="relative mx-auto grid min-h-[600px] w-full max-w-[1720px] items-center gap-10 pb-16 pt-8 lg:min-h-[660px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
           <div className="max-w-4xl">
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.45 }}
+            <p
               className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-white/55 sm:text-xs"
             >
               <span className="h-px w-10 bg-brand" aria-hidden="true" />
               JUT GAMING / Gameplay archive
-            </motion.p>
-            <motion.h1
-              initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.65, delay: reduceMotion ? 0 : 0.06 }}
+            </p>
+            <h1
               className="display-type max-w-4xl text-[clamp(2.7rem,9vw,7.5rem)] uppercase leading-[0.86] tracking-[-0.05em]"
             >
               Play,
               <span className="mt-2 block text-brand">as captured.</span>
-            </motion.h1>
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : 0.18 }}
+            </h1>
+            <p
               className="mt-7 max-w-2xl text-base leading-7 text-white/65 sm:text-lg sm:leading-8"
             >
               A home for genuine JUT gameplay clips across the games featured on this site.
               Promotional trailers and unrelated footage are kept out of this archive.
-            </motion.p>
+            </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#gameplay-library"
@@ -76,7 +64,7 @@ export function GameplayPage() {
             </div>
           </div>
 
-          <Reveal className="relative mx-auto hidden aspect-video w-full max-w-[620px] items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#101116] lg:flex">
+          <div className="relative mx-auto hidden aspect-video w-full max-w-[620px] items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#101116] lg:flex">
             <div
               className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:44px_44px]"
               aria-hidden="true"
@@ -87,7 +75,7 @@ export function GameplayPage() {
             <p className="absolute bottom-5 left-5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
               Archive / Verified clips only
             </p>
-          </Reveal>
+          </div>
         </div>
       </section>
 
@@ -97,7 +85,7 @@ export function GameplayPage() {
         className="scroll-mt-24 px-5 py-20 sm:px-8 md:py-28"
       >
         <div className="mx-auto max-w-[1720px]">
-          <Reveal>
+          <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
               JUT footage / Local media
             </p>
@@ -112,7 +100,7 @@ export function GameplayPage() {
               available. No game trailer, placeholder clip, title, date or description is presented
               as creator footage.
             </p>
-          </Reveal>
+          </div>
 
           {gameplayVideos.length > 0 ? (
             <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -143,7 +131,7 @@ export function GameplayPage() {
               ))}
             </div>
           ) : (
-            <Reveal>
+            <div>
               <div className="relative mt-12 overflow-hidden rounded-2xl border border-white/10 bg-[#101116] p-6 sm:p-10 lg:p-14">
                 <div
                   className="pointer-events-none absolute inset-y-0 right-0 hidden w-2/5 bg-[radial-gradient(circle_at_60%_50%,rgba(238,62,55,0.12),transparent_60%)] md:block"
@@ -168,13 +156,13 @@ export function GameplayPage() {
                   </p>
                 </div>
               </div>
-            </Reveal>
+            </div>
           )}
         </div>
       </section>
 
       <section className="border-y border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
-        <Reveal className="mx-auto flex max-w-[1720px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-[1720px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-brand">
               Follow the creator
@@ -196,7 +184,7 @@ export function GameplayPage() {
           >
             TikTok / @jutshotit <ExternalLink size={15} aria-hidden="true" />
           </a>
-        </Reveal>
+        </div>
       </section>
     </div>
   )

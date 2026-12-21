@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight,
   ExternalLink,
@@ -11,11 +10,8 @@ import {
   Truck,
   Wrench,
 } from 'lucide-react'
-import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { gsap } from '../lib/gsap'
 import { GameCard } from '../components/games/GameCard'
-import { Reveal } from '../components/ui/Reveal'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { gameProfiles } from '../data/games'
 import { homeHeroMedia } from '../data/heroMedia'
@@ -54,38 +50,8 @@ const featureItems = [
 ]
 
 export function HomePage() {
-  const pageRef = useRef<HTMLDivElement>(null)
-  const reduceMotion = useReducedMotion()
-
-  useEffect(() => {
-    if (!pageRef.current || reduceMotion) return
-
-    const context = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((element) => {
-        gsap.fromTo(
-          element,
-          { opacity: 0, y: 28 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.75,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: element,
-              start: 'top 88%',
-              once: true,
-            },
-          },
-        )
-      })
-
-    }, pageRef)
-
-    return () => context.revert()
-  }, [reduceMotion])
-
   return (
-    <div ref={pageRef} className="overflow-hidden">
+    <div className="overflow-hidden">
       <section
         id="top"
         className="hero-cinematic relative isolate overflow-hidden px-5 pt-24 sm:px-8 md:pt-28 lg:px-0 lg:pt-20"
@@ -93,53 +59,34 @@ export function HomePage() {
         <div className="hero-cinematic__grid absolute inset-0" aria-hidden="true" />
         <div className="hero-split__layout relative z-10 mx-auto grid w-full grid-cols-1 items-center gap-8 py-10 md:py-14 lg:grid-cols-2 lg:gap-0 lg:py-0">
           <div className="hero-split__copy mx-auto w-full max-w-[860px] min-w-0 px-5 sm:px-8 lg:pl-10 lg:pr-8 xl:pl-16 2xl:pl-20">
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.5 }}
+            <p
               className="mb-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.28em] text-white/55 sm:text-xs"
             >
               <span className="h-px w-10 bg-brand" />
               Welcome to
-            </motion.p>
+            </p>
 
-            <motion.h1
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: reduceMotion ? 0 : 0.75,
-                delay: reduceMotion ? 0 : 0.08,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+            <h1
               className="display-type max-w-[800px] text-[clamp(3.25rem,7.5vw,8rem)] uppercase leading-[0.82] tracking-[-0.045em]"
             >
               JUT GAMING
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.55, delay: reduceMotion ? 0 : 0.16 }}
+            <p
               className="mt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-brand sm:text-xs"
             >
               RACING <span className="px-1 text-white/35">•</span> SIMULATION{' '}
               <span className="px-1 text-white/35">•</span> GAMEPLAY{' '}
               <span className="px-1 text-white/35">•</span> SETUP
-            </motion.p>
+            </p>
 
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.55, delay: reduceMotion ? 0 : 0.24 }}
+            <p
               className="mt-6 max-w-xl text-base leading-7 text-white/68 sm:text-lg"
             >
               A creator hub for gameplay, sims, racing and my gaming setup. Real gameplay, honest setups and the games I enjoy.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: reduceMotion ? 0 : 0.55, delay: reduceMotion ? 0 : 0.38 }}
+            <div
               className="mt-8 flex flex-col gap-3 sm:flex-row"
             >
               <Link
@@ -156,7 +103,7 @@ export function HomePage() {
                 Explore Games
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>
-            </motion.div>
+            </div>
           </div>
 
           <div
@@ -216,7 +163,7 @@ export function HomePage() {
       </section>
 
       <section id="about" className="px-5 py-20 sm:px-8 md:py-28">
-        <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[0.65fr_1.35fr]" data-reveal>
+        <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[0.65fr_1.35fr]">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand">01 / About JUT</p>
           </div>
@@ -242,8 +189,8 @@ export function HomePage() {
 
       <section id="games" className="scroll-mt-24 border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
-          <Reveal>
-            <div className="mb-10 max-w-3xl md:mb-14">
+          <div>
+            <div data-scroll-story className="mb-10 max-w-3xl md:mb-14">
               <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
                 MY GAMES
               </p>
@@ -260,13 +207,13 @@ export function HomePage() {
                 some of the games that keep me coming back.
               </p>
             </div>
-          </Reveal>
+          </div>
 
           <div className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {gameProfiles.map((game, index) => (
-              <Reveal key={game.slug} delay={index * 0.05} className="h-full">
+            {gameProfiles.map((game) => (
+              <div key={game.slug} className="h-full">
                 <GameCard game={game} />
-              </Reveal>
+              </div>
             ))}
           </div>
           <p className="mt-6 max-w-3xl text-[10px] leading-5 text-white/40">
@@ -278,20 +225,20 @@ export function HomePage() {
 
       <section id="highlights" className="px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
-          <Reveal>
+          <div>
             <SectionHeading
               eyebrow="03 / Gameplay"
               title="Selected highlights"
               copy="A reserved editorial space for authentic JUT gameplay."
             />
-          </Reveal>
+          </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            {gameplayPlaceholders.map((item, index) => (
-              <Reveal key={item.number} delay={index * 0.08}>
+            {gameplayPlaceholders.map((item) => (
+              <div key={item.number}>
                 <article className="group">
                   <div className="relative aspect-[9/16] overflow-hidden border border-white/10 bg-[#101116] sm:aspect-[4/5] md:aspect-[4/5]">
-                    <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(238,62,55,0.15),transparent_38%,rgba(250,250,248,0.035))]" />
+                    <div data-scroll-backdrop className="absolute inset-0 bg-[linear-gradient(145deg,rgba(238,62,55,0.15),transparent_38%,rgba(250,250,248,0.035))]" />
                     <div className="absolute inset-0 grid place-items-center">
                       <div className="grid h-16 w-16 place-items-center rounded-full border border-white/15 bg-ink/70 text-white/45">
                         <Play size={20} fill="currentColor" aria-hidden="true" />
@@ -306,11 +253,11 @@ export function HomePage() {
                     Highlight {item.number}
                   </h3>
                 </article>
-              </Reveal>
+              </div>
             ))}
           </div>
 
-          <Reveal>
+          <div>
             <Link
               to="/gameplay"
               className="mt-8 inline-flex min-h-11 items-center gap-3 border-b border-brand/70 pb-2 text-xs font-bold uppercase tracking-[0.16em] transition hover:text-brand"
@@ -318,25 +265,25 @@ export function HomePage() {
               Open gameplay
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section id="maps-mods" className="border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
-          <Reveal>
+          <div>
             <SectionHeading
               eyebrow="04 / ETS2"
               title="Maps and modifications"
               copy="A future editorial collection for verified routes, compatible maps and authentic modifications."
             />
-          </Reveal>
+          </div>
 
-          <Reveal>
-            <div className="grid overflow-hidden border border-white/10 md:grid-cols-2">
+          <div className="grid overflow-hidden border border-white/10 md:grid-cols-2">
+            <div>
               <Link
                 to="/maps-mods"
-                className="group relative min-h-[280px] border-b border-white/10 p-7 transition hover:bg-brand/[0.035] sm:p-10 md:border-b-0 md:border-r"
+                className="group relative block min-h-[280px] border-b border-white/10 p-7 transition hover:bg-brand/[0.035] sm:p-10 md:border-b-0 md:border-r"
               >
                 <Map size={30} className="text-brand" aria-hidden="true" />
                 <div className="absolute bottom-7 left-7 right-7 sm:bottom-10 sm:left-10 sm:right-10">
@@ -347,9 +294,11 @@ export function HomePage() {
                   </p>
                 </div>
               </Link>
+            </div>
+            <div>
               <Link
                 to="/maps-mods"
-                className="group relative min-h-[280px] p-7 transition hover:bg-brand/[0.035] sm:p-10"
+                className="group relative block min-h-[280px] p-7 transition hover:bg-brand/[0.035] sm:p-10"
               >
                 <MonitorCog size={30} className="text-brand" aria-hidden="true" />
                 <div className="absolute bottom-7 left-7 right-7 sm:bottom-10 sm:left-10 sm:right-10">
@@ -361,14 +310,14 @@ export function HomePage() {
                 </div>
               </Link>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section id="setup" className="px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
           <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr]">
-            <Reveal>
+            <div>
               <SectionHeading
                 eyebrow="05 / Gaming Setup"
                 title="Built around the play"
@@ -384,11 +333,11 @@ export function HomePage() {
                 View setup
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
-            </Reveal>
+            </div>
 
-            <Reveal delay={0.08}>
+            <div>
               <div className="relative aspect-[16/10] overflow-hidden border border-white/10 bg-panel">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_45%,rgba(238,62,55,0.12),transparent_28%)]" />
+                <div data-scroll-backdrop className="absolute inset-0 bg-[radial-gradient(circle_at_70%_45%,rgba(238,62,55,0.12),transparent_28%)]" />
                 <div className="absolute inset-0 grid place-items-center">
                   <div className="text-center">
                     <Gamepad2 className="mx-auto mb-5 text-brand" size={38} aria-hidden="true" />
@@ -398,23 +347,22 @@ export function HomePage() {
                   </div>
                 </div>
               </div>
-            </Reveal>
+            </div>
           </div>
         </div>
       </section>
 
       <section id="store" className="border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
-          <Reveal>
+          <div>
             <SectionHeading
               eyebrow="06 / Gaming Store"
               title="Equipment for the next session"
               copy="A separate commercial preview for verified racing equipment and gaming accessories."
             />
-          </Reveal>
+          </div>
 
-          <Reveal>
-            <div className="grid gap-px border border-white/10 bg-white/10 md:grid-cols-3">
+          <div className="grid gap-px border border-white/10 bg-white/10 md:grid-cols-3">
               {[
                 { icon: Truck, label: 'Racing equipment', note: 'Models and prices pending' },
                 { icon: Gamepad2, label: 'Gaming accessories', note: 'Inventory pending' },
@@ -422,23 +370,23 @@ export function HomePage() {
               ].map((item) => {
                 const Icon = item.icon
                 return (
-                  <Link
-                    key={item.label}
-                    to="/store"
-                    className="group min-h-52 bg-ink p-6 transition hover:bg-brand/[0.035] sm:p-8"
-                  >
-                    <Icon size={26} className="text-brand" aria-hidden="true" />
-                    <p className="mt-14 text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">
-                      {item.note}
-                    </p>
-                    <h3 className="mt-3 text-sm font-bold uppercase tracking-[0.12em] text-white/80">{item.label}</h3>
-                  </Link>
+                  <div key={item.label} className="h-full">
+                    <Link
+                      to="/store"
+                      className="group block h-full min-h-52 bg-ink p-6 transition hover:bg-brand/[0.035] sm:p-8"
+                    >
+                      <Icon size={26} className="text-brand" aria-hidden="true" />
+                      <p className="mt-14 text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">
+                        {item.note}
+                      </p>
+                      <h3 className="mt-3 text-sm font-bold uppercase tracking-[0.12em] text-white/80">{item.label}</h3>
+                    </Link>
+                  </div>
                 )
               })}
-            </div>
-          </Reveal>
+          </div>
 
-          <Reveal>
+          <div>
             <Link
               to="/store"
               className="mt-8 inline-flex min-h-11 items-center gap-3 border-b border-brand/70 pb-2 text-xs font-bold uppercase tracking-[0.16em] transition hover:text-brand"
@@ -446,12 +394,12 @@ export function HomePage() {
               Open gaming store
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section id="contact" className="px-5 py-20 sm:px-8 md:py-28">
-        <Reveal>
+        <div>
           <div className="mx-auto flex max-w-[1720px] flex-col gap-8 border-t border-white/10 pt-12 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">07 / Contact</p>
@@ -469,7 +417,7 @@ export function HomePage() {
               <ExternalLink size={16} aria-hidden="true" />
             </a>
           </div>
-        </Reveal>
+        </div>
       </section>
     </div>
   )

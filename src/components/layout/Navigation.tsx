@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   Gamepad2,
   Home,
@@ -10,6 +10,9 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useReducedMotion } from '../../lib/motion'
+
+const navigationLogo = '/branding/JUT%20Gaming%20Logo.png'
 
 const desktopLinks = [
   { label: 'Home', to: '/' },
@@ -158,9 +161,11 @@ export function Navigation() {
             className="flex h-14 shrink-0 items-center rounded-2xl px-1"
           >
             <img
-              src="/branding/jut shot.png"
-              alt="JUT Shot It"
-              className="h-12 w-auto object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.35)] lg:h-14"
+              src={navigationLogo}
+              alt="JUT Gaming"
+              width="1254"
+              height="1254"
+              className="h-14 w-auto object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.35)] lg:h-16"
             />
           </Link>
 
@@ -211,9 +216,11 @@ export function Navigation() {
             tabIndex={mobileNavHidden ? -1 : 0}
           >
             <img
-              src="/branding/jut shot.png"
-              alt="JUT Shot It"
-              className="h-11 w-auto max-w-[118px] object-contain"
+              src={navigationLogo}
+              alt="JUT Gaming"
+              width="1254"
+              height="1254"
+              className="h-14 w-auto max-w-[118px] object-contain"
             />
           </Link>
           <motion.button

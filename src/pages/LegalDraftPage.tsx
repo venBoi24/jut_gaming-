@@ -39,26 +39,27 @@ export function LegalDraftPage({
         {sections.length > 0 && (
           <div className="mt-10 grid gap-3 lg:grid-cols-2">
             {sections.map((section) => (
-              <section
-                key={section.heading}
-                aria-labelledby={`draft-${section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                className="rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-7"
-              >
-                <h2
-                  id={`draft-${section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                  className="text-sm font-black uppercase tracking-[0.12em] text-white"
+              <div key={section.heading} className="h-full">
+                <section
+                  aria-labelledby={`draft-${section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                  className="h-full rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-7"
                 >
-                  {section.heading}
-                </h2>
-                <p className="mt-3 text-sm leading-6 text-white/55">{section.body}</p>
-                {section.items && (
-                  <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-white/55 marker:text-brand">
-                    {section.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                )}
-              </section>
+                  <h2
+                    id={`draft-${section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                    className="text-sm font-black uppercase tracking-[0.12em] text-white"
+                  >
+                    {section.heading}
+                  </h2>
+                  <p className="mt-3 text-sm leading-6 text-white/55">{section.body}</p>
+                  {section.items && (
+                    <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-white/55 marker:text-brand">
+                      {section.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </div>
             ))}
           </div>
         )}

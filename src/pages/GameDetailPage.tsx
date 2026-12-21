@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowRight, ExternalLink, Gamepad2, Play, ShieldCheck } from
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { GameArtwork } from '../components/games/GameArtwork'
 import { GameCard } from '../components/games/GameCard'
-import { Reveal } from '../components/ui/Reveal'
 import { gameProfiles, getGameProfile, type GameProfile, type GameRequirementTier } from '../data/games'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 import { NotFoundPage } from './NotFoundPage'
@@ -88,7 +87,9 @@ function RelatedGames({ game }: { game: GameProfile }) {
         <h2 className="display-type text-3xl uppercase sm:text-5xl">More worlds to play</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {related.map((entry) => (
-            <GameCard key={entry.slug} game={entry} />
+            <div key={entry.slug} className="h-full">
+              <GameCard game={entry} />
+            </div>
           ))}
         </div>
       </div>
@@ -162,7 +163,7 @@ export function GameDetailPage() {
       <section className="px-5 py-14 sm:px-8 md:py-20">
         <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
           <div className="grid content-start gap-8">
-            <Reveal>
+            <div>
               <div>
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
                   About the game
@@ -172,8 +173,8 @@ export function GameDetailPage() {
                   {game.about}
                 </p>
               </div>
-            </Reveal>
-            <Reveal delay={0.05}>
+            </div>
+            <div>
               <div className="rounded-2xl border border-brand/20 bg-[linear-gradient(135deg,rgba(238,62,55,0.08),rgba(21,21,30,0.5)_55%)] p-5 sm:p-7">
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
                   Why it is featured
@@ -186,16 +187,16 @@ export function GameDetailPage() {
                   playtime or recorded gameplay.
                 </p>
               </div>
-            </Reveal>
+            </div>
           </div>
-          <Reveal delay={0.08}>
+          <div>
             <div>
               <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
                 Game information
               </p>
               <GameInformation game={game} />
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 

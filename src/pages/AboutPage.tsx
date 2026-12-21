@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SectionHeading } from '../components/ui/SectionHeading'
@@ -33,18 +32,10 @@ const destinations = [
 ]
 
 export function AboutPage() {
-  const reduceMotion = useReducedMotion()
   usePageMetadata(
     'About JUT | JUT GAMING',
     'Meet JUT GAMING and explore its verified interests in Euro Truck Simulator 2, Ghost Recon Breakpoint, GTA V and racing simulation.',
   )
-
-  const revealProps = {
-    initial: reduceMotion ? false : { opacity: 0, y: 20 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.18 },
-    transition: { duration: reduceMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] as const },
-  }
 
   return (
     <div className="overflow-hidden">
@@ -57,44 +48,28 @@ export function AboutPage() {
 
         <div className="relative mx-auto grid min-h-[620px] w-full max-w-[1720px] items-center gap-8 pb-16 pt-6 sm:pt-8 md:grid-cols-[1.08fr_0.92fr] lg:min-h-[740px] lg:gap-12 lg:py-20">
           <div className="min-w-0">
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.45 }}
+            <p
               className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-white/55 sm:text-xs"
             >
               <span className="h-px w-10 bg-brand" aria-hidden="true" />
               JUT SHOT IT / CREATOR PROFILE
-            </motion.p>
+            </p>
 
-            <motion.h1
-              initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: reduceMotion ? 0 : 0.7,
-                delay: reduceMotion ? 0 : 0.06,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+            <h1
               className="display-type max-w-5xl text-[clamp(2.55rem,8.5vw,8rem)] uppercase leading-[0.85] tracking-[-0.055em]"
             >
               JUT GAMING
               <span className="mt-2 block text-brand">in focus.</span>
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.55, delay: reduceMotion ? 0 : 0.2 }}
+            <p
               className="mt-7 max-w-2xl text-base leading-7 text-white/65 sm:text-lg sm:leading-8"
             >
               Driving simulation, tactical action and open-world play — brought together under
               the JUT GAMING identity.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : 0.32 }}
+            <div
               className="mt-8 flex flex-col gap-3 sm:flex-row"
             >
               <Link
@@ -110,11 +85,10 @@ export function AboutPage() {
               >
                 Explore gameplay
               </Link>
-            </motion.div>
+            </div>
           </div>
 
-          <motion.figure
-            {...revealProps}
+          <figure
             className="order-first relative mx-auto flex aspect-square w-full max-w-[200px] items-center justify-center sm:max-w-[220px] md:order-none md:max-w-[390px] lg:ml-auto lg:max-w-[520px]"
             aria-label="JUT GAMING emblem"
           >
@@ -131,12 +105,11 @@ export function AboutPage() {
             <figcaption className="absolute bottom-[5%] right-0 rounded-full border border-white/10 bg-ink/80 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/55 backdrop-blur-sm">
               JUT SHOT IT
             </figcaption>
-          </motion.figure>
+          </figure>
         </div>
       </section>
 
-      <motion.section
-        {...revealProps}
+      <section
         className="px-5 py-20 sm:px-8 md:py-28"
         aria-labelledby="about-introduction-heading"
       >
@@ -159,28 +132,22 @@ export function AboutPage() {
             </p>
           </div>
         </div>
-      </motion.section>
+      </section>
 
       <section className="border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
-          <motion.div {...revealProps}>
+          <div>
             <SectionHeading
               eyebrow="02 / Gaming Identity"
               title="Three distinct worlds of play."
               copy="No approved game artwork or gameplay footage is currently present in the media folders, so these interests are presented through original JUT-branded typography instead."
             />
-          </motion.div>
+          </div>
 
           <div className="grid gap-3 md:grid-cols-3">
-            {gamingInterests.map((interest, index) => (
-              <motion.article
+            {gamingInterests.map((interest) => (
+              <article
                 key={interest.number}
-                {...revealProps}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.55,
-                  delay: reduceMotion ? 0 : index * 0.07,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
                 className="group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-ink p-5 sm:min-h-[340px] sm:p-7 lg:p-9"
               >
                 <div
@@ -200,14 +167,13 @@ export function AboutPage() {
                 <p className="relative mt-8 border-t border-white/10 pt-4 text-xs uppercase tracking-[0.1em] text-white/45">
                   {interest.detail}
                 </p>
-              </motion.article>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      <motion.section
-        {...revealProps}
+      <section
         className="px-5 py-20 sm:px-8 md:py-28"
         aria-labelledby="about-setup-heading"
       >
@@ -246,10 +212,9 @@ export function AboutPage() {
             ))}
           </div>
         </div>
-      </motion.section>
+      </section>
 
-      <motion.section
-        {...revealProps}
+      <section
         className="border-y border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20"
         aria-labelledby="about-community-heading"
       >
@@ -279,11 +244,10 @@ export function AboutPage() {
             <ExternalLink size={16} aria-hidden="true" />
           </a>
         </div>
-      </motion.section>
+      </section>
 
       <section className="px-5 py-20 sm:px-8 md:py-28">
-        <motion.div
-          {...revealProps}
+        <div
           className="mx-auto max-w-[1720px] rounded-2xl border border-white/10 bg-[linear-gradient(120deg,rgba(238,62,55,0.09),rgba(21,21,30,0.45)_42%,rgba(11,12,16,0.9))] p-6 sm:p-10 lg:p-14"
         >
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
@@ -315,7 +279,7 @@ export function AboutPage() {
               </ul>
             </nav>
           </div>
-        </motion.div>
+        </div>
       </section>
     </div>
   )

@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight,
   ExternalLink,
@@ -9,7 +8,6 @@ import {
   ShoppingBag,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Reveal } from '../components/ui/Reveal'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 
 const visitorPaths = [
@@ -51,7 +49,6 @@ const visitorPaths = [
 ]
 
 export function ContactPage() {
-  const reduceMotion = useReducedMotion()
 
   usePageMetadata(
     'Contact JUT GAMING',
@@ -67,33 +64,24 @@ export function ContactPage() {
         </div>
         <div className="relative mx-auto grid min-h-[560px] w-full max-w-[1720px] items-center gap-10 pb-16 pt-8 lg:min-h-[620px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
           <div className="max-w-4xl">
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.45 }}
+            <p
               className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-white/55 sm:text-xs"
             >
               <span className="h-px w-10 bg-brand" aria-hidden="true" />
               JUT GAMING / Contact
-            </motion.p>
-            <motion.h1
-              initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.65, delay: reduceMotion ? 0 : 0.06 }}
+            </p>
+            <h1
               className="display-type max-w-4xl text-[clamp(2.7rem,9vw,7.5rem)] uppercase leading-[0.86] tracking-[-0.05em]"
             >
               Start with
               <span className="mt-2 block text-brand">the right path.</span>
-            </motion.h1>
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : 0.18 }}
+            </h1>
+            <p
               className="mt-7 max-w-2xl text-base leading-7 text-white/65 sm:text-lg sm:leading-8"
             >
               Choose the closest topic below. The only verified public contact profile currently
               available is TikTok; messaging and replies are controlled by that platform.
-            </motion.p>
+            </p>
             <a
               href="https://www.tiktok.com/@jutshotit"
               target="_blank"
@@ -105,7 +93,7 @@ export function ContactPage() {
             </a>
           </div>
 
-          <Reveal className="relative mx-auto hidden aspect-square w-full max-w-[340px] items-center justify-center rounded-full border border-white/10 bg-[#101116]/70 lg:flex">
+          <div className="relative mx-auto hidden aspect-square w-full max-w-[340px] items-center justify-center rounded-full border border-white/10 bg-[#101116]/70 lg:flex">
             <div className="absolute inset-[12%] rounded-full border border-brand/20" aria-hidden="true" />
             <div className="absolute inset-[28%] rounded-full border border-white/10" aria-hidden="true" />
             <div className="relative rounded-full border border-white/10 bg-ink p-7 text-brand">
@@ -114,13 +102,13 @@ export function ContactPage() {
             <p className="absolute bottom-[13%] text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
               Verified contact only
             </p>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section aria-labelledby="contact-paths-heading" className="px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
-          <Reveal>
+          <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
               01 / Visitor pathways
             </p>
@@ -134,14 +122,14 @@ export function ContactPage() {
               These links lead to the relevant guidance. They do not submit information or create
               a support ticket.
             </p>
-          </Reveal>
+          </div>
 
           <div className="mt-12 grid gap-2 lg:grid-cols-[0.82fr_1.18fr]">
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-              {visitorPaths.map((path, index) => {
+              {visitorPaths.map((path) => {
                 const Icon = path.icon
                 return (
-                  <Reveal key={path.title} delay={index * 0.035}>
+                  <div key={path.title}>
                     <Link
                       to={path.to}
                       className="group flex min-h-20 items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#101116] px-4 py-4 transition-colors hover:border-brand/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand sm:px-5"
@@ -154,12 +142,12 @@ export function ContactPage() {
                       </span>
                       <ArrowRight size={15} className="shrink-0 text-white/35 group-hover:text-brand" aria-hidden="true" />
                     </Link>
-                  </Reveal>
+                  </div>
                 )
               })}
             </div>
 
-            <Reveal delay={0.06}>
+            <div>
               <aside className="h-full rounded-2xl border border-brand/20 bg-[linear-gradient(145deg,rgba(238,62,55,0.08),rgba(16,17,22,0.85)_50%,#101116)] p-6 sm:p-8 lg:p-10">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
                   Contact status
@@ -183,13 +171,13 @@ export function ContactPage() {
                   Full support guidance <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </aside>
-            </Reveal>
+            </div>
           </div>
         </div>
       </section>
 
       <section className="border-y border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
-        <Reveal className="mx-auto flex max-w-[1720px] flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-[1720px] flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-brand">
               Privacy and account data
@@ -216,7 +204,7 @@ export function ContactPage() {
               Account &amp; data status <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
-        </Reveal>
+        </div>
       </section>
     </div>
   )

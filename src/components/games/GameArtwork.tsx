@@ -11,16 +11,18 @@ export function GameArtwork({ game, className = '', priority = false }: GameArtw
   if (game.artwork) {
     return (
       <div className={`relative overflow-hidden bg-[#101116] ${className}`}>
-        <img
-          src={game.artwork.src}
-          alt={game.artwork.alt}
-          width={game.artwork.width}
-          height={game.artwork.height}
-          loading={priority ? 'eager' : 'lazy'}
-          {...(priority ? { fetchpriority: 'high' } : {})}
-          decoding="async"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
-        />
+        <div data-scroll-media className="absolute inset-0">
+          <img
+            src={game.artwork.src}
+            alt={game.artwork.alt}
+            width={game.artwork.width}
+            height={game.artwork.height}
+            loading={priority ? 'eager' : 'lazy'}
+            {...(priority ? { fetchpriority: 'high' } : {})}
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.025]"
+          />
+        </div>
       </div>
     )
   }

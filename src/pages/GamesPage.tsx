@@ -1,7 +1,6 @@
 import { ArrowRight, Play } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { GameCard } from '../components/games/GameCard'
-import { Reveal } from '../components/ui/Reveal'
 import { gameProfiles } from '../data/games'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 
@@ -52,8 +51,8 @@ export function GamesPage() {
 
       <section id="game-cards" className="scroll-mt-24 bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
         <div className="mx-auto max-w-[1720px]">
-          <Reveal>
-            <div className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div data-scroll-story className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
                   Three interests. One creator.
@@ -65,13 +64,13 @@ export function GamesPage() {
                 The art panels remain unfilled until reuse rights are confirmed.
               </p>
             </div>
-          </Reveal>
+          </div>
 
           <div className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {gameProfiles.map((game, index) => (
-              <Reveal key={game.slug} delay={index * 0.05} className="h-full">
+            {gameProfiles.map((game) => (
+              <div key={game.slug} className="h-full">
                 <GameCard game={game} />
-              </Reveal>
+              </div>
             ))}
           </div>
         </div>

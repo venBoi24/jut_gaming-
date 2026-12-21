@@ -88,25 +88,26 @@ export function ContactSupportPage() {
           {supportTopics.map((topic) => {
             const Icon = topic.icon
             return (
-              <article
-                key={topic.title}
-                id={topic.id}
-                className="scroll-mt-24 rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6"
-              >
-                <Icon size={21} className="text-brand" aria-hidden="true" />
-                <h2 className="mt-5 text-sm font-black uppercase tracking-[0.12em] text-white">
-                  {topic.title}
-                </h2>
-                <p className="mt-3 text-sm leading-6 text-white/55">{topic.description}</p>
-                {topic.title === 'Account & Privacy Requests' && (
-                  <Link
-                    to="/info/account-data"
-                    className="mt-5 inline-flex min-h-11 items-center gap-2 border-b border-brand/60 text-xs font-bold uppercase tracking-[0.12em] text-white/80 transition-colors hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
-                  >
-                    Account &amp; data request status
-                  </Link>
-                )}
-              </article>
+              <div key={topic.title} className="h-full">
+                <article
+                  id={topic.id}
+                  className="h-full scroll-mt-24 rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6"
+                >
+                  <Icon size={21} className="text-brand" aria-hidden="true" />
+                  <h2 className="mt-5 text-sm font-black uppercase tracking-[0.12em] text-white">
+                    {topic.title}
+                  </h2>
+                  <p className="mt-3 text-sm leading-6 text-white/55">{topic.description}</p>
+                  {topic.title === 'Account & Privacy Requests' && (
+                    <Link
+                      to="/info/account-data"
+                      className="mt-5 inline-flex min-h-11 items-center gap-2 border-b border-brand/60 text-xs font-bold uppercase tracking-[0.12em] text-white/80 transition-colors hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                    >
+                      Account &amp; data request status
+                    </Link>
+                  )}
+                </article>
+              </div>
             )
           })}
         </div>
