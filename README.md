@@ -248,6 +248,7 @@ Current implementation files include:
 - `src/layouts/SiteLayout.tsx` — shared navigation, route outlet, focus-on-route-change, reduced-motion-aware hash scrolling and footer layout.
 - `src/components/layout/Navigation.tsx` and `Footer.tsx` — shared desktop/mobile navigation and site footer.
 - `src/components/ui/SectionHeading.tsx` and `PageSkeleton.tsx` — shared headings and reusable route-loading skeletons.
+- `src/components/ui/BrandLogo.tsx` — shared navbar and About logo rendering; a presentation-only filter suppresses black pixels in the opaque approved asset.
 - `src/components/layout/ScrollScenes.tsx` — route-scoped, reversible scroll reveals with reduced-motion and keyboard-focus support.
 - `src/components/games/` — reusable game artwork slot and clickable game card.
 - `src/data/games.ts` — centralized game profiles, verified platform/store links, requirements and replaceable media fields.
@@ -737,7 +738,7 @@ Maintain an attribution record containing:
 - Usage permission
 - Date obtained
 
-**Inspected current inventory:** `public/branding/logo.png` and `public/branding/jut shot.png` are present. `public/images/` contains the temporary generated concept `Cinematic Red-Lit Sim Racing Setup.png`; `public/videos/` contains only `.gitkeep`. The homepage hero loads the concept through `src/data/heroMedia.ts`, labels it as temporary, and does not present it as authentic JUT equipment or gameplay. No authentic gameplay video, highlight clips, map screenshots, game artwork or setup photographs are available.
+**Inspected current inventory:** `public/branding/logo.png` and `public/branding/jut shot.png` are present. `public/images/` contains the supplied game images and the temporary generated concept `Cinematic Red-Lit Sim Racing Setup.png`; `public/videos/` contains only `.gitkeep`. The homepage hero loads the concept through `src/data/heroMedia.ts`, labels it as temporary, and does not present it as authentic JUT equipment or gameplay. No authentic gameplay video, highlight clips, map screenshots or setup photographs are available.
 
 ---
 
@@ -746,6 +747,25 @@ Maintain an attribution record containing:
 Use the installed GSAP, ScrollTrigger and Framer Motion.
 
 **Current implementation:** route-scoped GSAP/ScrollTrigger reveals play and reverse as content crosses viewport boundaries, with shorter movements on mobile and no reveals when reduced motion is requested. Scrolling remains native; triggers and listeners are cleaned up on route changes. No gameplay video is autoplayed; local clips, when added, use native controls.
+
+### Reusing scroll reveals
+
+`ScrollScenes` runs once in the shared site layout. Existing section headings, paragraphs, images, figures, articles and marked game cards retain their automatic reveals. Future content inside the layout can opt in without creating a ScrollTrigger:
+
+```tsx
+<section>
+  <h2 data-reveal="left">A new section</h2>
+  <div data-reveal-stagger>
+    <article data-reveal="image">First card</article>
+    <article data-reveal="scale">Second card</article>
+    <article data-reveal="up">Third card</article>
+  </div>
+</section>
+```
+
+`data-reveal` supports `up`, `left`, `right`, `image` (mask and subtle scale), and `scale`; use `none` to prevent independent reveals on an element and its descendants. An animated ancestor can still move or hide that subtree. `data-reveal-stagger` reveals its direct children with the existing short stagger; each child can choose a variant. Explicit targets can also be used outside sections, within the shared main content. Avoid adding separate reveal attributes to descendants unless a nested animation is intentional.
+
+The shared system observes added and removed content and changes to reveal attributes, so dynamically rendered content participates without route reloads. It cleans up each target when removed, and cleans up all observers and triggers on route changes or reduced-motion changes. Focused content is made visible immediately.
 
 ### Hero Motion
 

@@ -1,23 +1,29 @@
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { GameArtwork } from '../components/games/GameArtwork'
+import { BrandLogo } from '../components/ui/BrandLogo'
 import { SectionHeading } from '../components/ui/SectionHeading'
+import { getGameProfile } from '../data/games'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 
 const gamingInterests = [
   {
     number: '01',
+    slug: 'euro-truck-simulator-2',
     category: 'Simulation driving',
     title: 'Euro Truck\nSimulator 2',
     detail: 'A driving simulation interest.',
   },
   {
     number: '02',
+    slug: 'ghost-recon-breakpoint',
     category: 'Tactical action',
     title: 'Ghost Recon\nBreakpoint',
     detail: 'A tactical action interest.',
   },
   {
     number: '03',
+    slug: 'grand-theft-auto-v',
     category: 'Open world',
     title: 'Grand Theft\nAuto V',
     detail: 'An open-world gaming interest.',
@@ -89,22 +95,12 @@ export function AboutPage() {
           </div>
 
           <figure
-            className="order-first relative mx-auto flex aspect-square w-full max-w-[200px] items-center justify-center sm:max-w-[220px] md:order-none md:max-w-[390px] lg:ml-auto lg:max-w-[520px]"
-            aria-label="JUT GAMING emblem"
+            data-reveal="up"
+            className="order-first mx-auto w-full max-w-[260px] sm:max-w-[280px] md:order-none md:max-w-[440px] lg:ml-auto lg:max-w-[550px]"
           >
-            <div className="absolute inset-[4%] rounded-full border border-white/[0.07]" aria-hidden="true" />
-            <div className="absolute inset-[13%] rounded-full border border-brand/20" aria-hidden="true" />
-            <div className="relative aspect-square w-[76%] overflow-hidden rounded-full border border-white/10">
-              <img
-                src="/branding/logo.png"
-                alt="JUT Gaming emblem"
-                className="h-full w-full rounded-full object-cover"
-                style={{ borderRadius: '50%' }}
-              />
-            </div>
-            <figcaption className="absolute bottom-[5%] right-0 rounded-full border border-white/10 bg-ink/80 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/55 backdrop-blur-sm">
-              JUT SHOT IT
-            </figcaption>
+            <BrandLogo
+              className="block h-auto w-full object-contain"
+            />
           </figure>
         </div>
       </section>
@@ -140,35 +136,36 @@ export function AboutPage() {
             <SectionHeading
               eyebrow="02 / Gaming Identity"
               title="Three distinct worlds of play."
-              copy="No approved game artwork or gameplay footage is currently present in the media folders, so these interests are presented through original JUT-branded typography instead."
+              copy="Driving simulation, tactical action and open-world play come together in the JUT GAMING identity."
             />
           </div>
 
           <div className="grid gap-3 md:grid-cols-3">
-            {gamingInterests.map((interest) => (
-              <article
-                key={interest.number}
-                className="group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-ink p-5 sm:min-h-[340px] sm:p-7 lg:p-9"
-              >
-                <div
-                  className="pointer-events-none absolute -right-4 -top-8 select-none display-type text-[9rem] leading-none text-white/[0.035] transition-colors duration-500 group-hover:text-brand/[0.12] sm:text-[11rem]"
-                  aria-hidden="true"
+            {gamingInterests.map((interest) => {
+              const game = getGameProfile(interest.slug)
+              if (!game) throw new Error(`Missing game profile: ${interest.slug}`)
+
+              return (
+                <article
+                  key={interest.number}
+                  data-reveal="image"
+                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink p-5 sm:p-7 lg:p-9"
                 >
-                  {interest.number}
-                </div>
-                <div className="relative">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
-                    {interest.number} / {interest.category}
+                  <GameArtwork game={game} className="aspect-video w-full rounded-lg" />
+                  <div className="relative mt-6">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
+                      {interest.number} / {interest.category}
+                    </p>
+                    <h3 className="display-type mt-4 whitespace-pre-line text-3xl uppercase leading-[0.92] text-white md:text-[clamp(1.25rem,2.8vw,2.8rem)]">
+                      {interest.title}
+                    </h3>
+                  </div>
+                  <p className="relative mt-8 border-t border-white/10 pt-4 text-xs uppercase tracking-[0.1em] text-white/45">
+                    {interest.detail}
                   </p>
-                  <h3 className="display-type mt-12 whitespace-pre-line text-3xl uppercase leading-[0.92] text-white md:text-[clamp(1.25rem,2.8vw,2.8rem)]">
-                    {interest.title}
-                  </h3>
-                </div>
-                <p className="relative mt-8 border-t border-white/10 pt-4 text-xs uppercase tracking-[0.1em] text-white/45">
-                  {interest.detail}
-                </p>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         </div>
       </section>
