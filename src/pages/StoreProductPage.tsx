@@ -3,8 +3,9 @@ import { ArrowUpRight } from 'lucide-react'
 import { ProductCard } from '../components/store/ProductCard'
 import { ProductMedia } from '../components/store/ProductMedia'
 import { PlatformIndicators } from '../components/store/PlatformIndicators'
-import { wheelProducts, type ProductComponent } from '../data/store/catalogue'
+import { storeCategoryPath, wheelProducts, type ProductComponent } from '../data/store/catalogue'
 import { getPlatformInfo } from '../data/store/collectionData'
+import { peripheralProducts } from '../data/store/peripheralProducts'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 
 function ComponentList({ title, items, empty }: { title: string; items?: ProductComponent[]; empty: string }) {
@@ -30,7 +31,7 @@ function ComponentList({ title, items, empty }: { title: string; items?: Product
 
 export function StoreProductPage() {
   const { id } = useParams()
-  const product = wheelProducts.find((item) => item.id === id && item.publicationStatus === 'published')
+  const product = [...wheelProducts, ...peripheralProducts].find((item) => item.id === id && item.publicationStatus === 'published')
   usePageMetadata(
     product ? `${product.name} | JUT GAMING` : 'Product not found | JUT GAMING',
     product ? `Explore ${product.name} and its verified product details.` : 'This Store product is not available.',
@@ -40,7 +41,7 @@ export function StoreProductPage() {
       <section className="min-h-[60vh] px-5 pb-16 pt-32 sm:px-8">
         <div className="mx-auto max-w-7xl">
           <h1 className="display-type text-4xl uppercase">Product not found</h1>
-          <Link to="/store#gaming-wheels" className="mt-6 inline-flex min-h-11 items-center text-sm text-brand underline">Return to Gaming Wheels</Link>
+          <Link to="/store" className="mt-6 inline-flex min-h-11 items-center text-sm text-brand underline">Return to Store</Link>
         </div>
       </section>
     )
@@ -51,15 +52,24 @@ export function StoreProductPage() {
     .map((item) => ({ name: item.name, productId: item.id }))
   const backParams = new URLSearchParams({ brand: product.brand, category: product.category })
   const platformInfo = getPlatformInfo(product)
+  const peripheral = peripheralProducts.find((item) => item.id === product.id)
 
   return (
     <div className="overflow-hidden">
       <section className="bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-14 pt-28 sm:px-8 sm:pt-36 md:pt-10">
         <div className="mx-auto max-w-[1720px]">
           <nav aria-label="Breadcrumb" className="text-xs leading-6 text-white/55">
-            <Link to="/store#gaming-wheels" className="hover:text-brand">Gaming Wheels</Link>
+            <Link to="/store" className="hover:text-brand">Store</Link>
             {' / '}
-            <Link to={`/store?${backParams.toString()}#gaming-wheels`} className="hover:text-brand">{product.brand === 'MOZA' ? 'MOZA Racing' : product.brand} / {product.category}</Link>
+            {peripheral ? (
+              <Link to={storeCategoryPath(peripheral.category)} className="hover:text-brand">{peripheral.category}</Link>
+            ) : (
+              <>
+                <Link to="/store/gaming-wheels" className="hover:text-brand">Gaming Wheels</Link>
+                {' / '}
+                <Link to={`/store/gaming-wheels?${backParams.toString()}`} className="hover:text-brand">{product.brand === 'MOZA' ? 'MOZA Racing' : product.brand} / {product.category}</Link>
+              </>
+            )}
             {' / '}<span aria-current="page">{product.model}</span>
           </nav>
           <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
@@ -97,7 +107,7 @@ export function StoreProductPage() {
           </div>
         </div>
       </section>
-      <section className="bg-[#0b0c10] px-5 py-14 sm:px-8">
+      {!peripheral && <section className="bg-[#0b0c10] px-5 py-14 sm:px-8">
         <div className="mx-auto max-w-[1720px]">
           <div className="grid gap-4 md:grid-cols-2">
             <ComponentList
@@ -128,7 +138,7 @@ export function StoreProductPage() {
             <p className="mt-4 text-sm leading-6 text-white/65">{product.compatibility ?? 'Platform, connection, mounting and ecosystem limitations have not yet been verified.'}</p>
           </div>
         </div>
-      </section>
+      </section>}
     </div>
   )
 }

@@ -1,16 +1,124 @@
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { CollectionFilters, filterLabel } from '../components/store/CollectionFilters'
 import { ProductCard } from '../components/store/ProductCard'
-import { storeCategories, wheelCategories, wheelProducts } from '../data/store/catalogue'
+import { storeCategories, storeCategoryPath, wheelCategories, wheelProducts, type PeripheralCategory, type StoreCategory } from '../data/store/catalogue'
+import { peripheralProducts } from '../data/store/peripheralProducts'
 import { filterKeys, filterOptions, matchesFilters, readFilters, type FilterKey } from '../data/store/collectionFilters'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 import { useReducedMotion } from '../lib/motion'
+import { NotFoundPage } from './NotFoundPage'
 
 const pageSize = 12
+
+function CategoryNavigation({ current }: { current?: StoreCategory }) {
+  return (
+    <nav aria-label="Store categories">
+      <ul className="mt-6 flex flex-wrap gap-2">
+        {storeCategories.map((category) => (
+          <li key={category}>
+            <Link
+              to={storeCategoryPath(category)}
+              aria-current={current === category ? 'page' : undefined}
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-xs font-bold text-white transition-colors hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${current === category ? 'border-brand/60 bg-brand/10' : 'border-white/20'}`}
+            >
+              {category}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
 export function StorePage() {
-  usePageMetadata('Gaming Store | JUT GAMING', 'Explore MOZA and PXN sim racing equipment in the JUT GAMING Store catalogue.')
+  usePageMetadata('Gaming Store | JUT GAMING', 'Explore sim racing equipment and gaming peripherals in the JUT GAMING Store catalogue.')
+  const { hash, search } = useLocation()
+  const legacyCategory = storeCategories.find((item) => storeCategoryPath(item) === `/store/${hash.slice(1)}`)
+  const legacyParams = new URLSearchParams(search)
+  const legacyWheelQuery = !hash && (legacyParams.has('brand') || filterKeys.some((key) => legacyParams.has(key)))
+  if (legacyCategory) {
+    return <Navigate to={`${storeCategoryPath(legacyCategory)}${legacyCategory === 'Gaming Wheels' ? search : ''}`} replace />
+  }
+  if (legacyWheelQuery) return <Navigate to={`/store/gaming-wheels${search}`} replace />
+
+  const heroImage = wheelProducts.find((product) => product.id === 'moza-r16s-bundle' && product.publicationStatus === 'published')?.image
+  return (
+    <div className="overflow-x-clip">
+      <section className="relative isolate border-b border-white/10 bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36 md:pt-12">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_76%_35%,rgba(238,62,55,0.12),transparent_35%)]" />
+        <div className="relative mx-auto max-w-[1720px] lg:grid lg:grid-cols-[1fr_0.85fr] lg:items-center lg:gap-12">
+          <div>
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.24em] text-brand">JUT GAMING / Store</p>
+            <h1 className="display-type text-[clamp(2.8rem,8vw,7.5rem)] uppercase leading-[0.88] tracking-[-0.04em]">
+              Built for <span className="block text-white/55">the game.</span>
+            </h1>
+            <p className="mt-7 max-w-2xl text-sm leading-7 text-white/65 sm:text-lg">
+              Explore gaming equipment, starting with sim racing wheels and the gear around them.
+            </p>
+            <Link to="/store/gaming-wheels" className="mt-8 inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#ff514a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+              Explore gaming wheels
+            </Link>
+          </div>
+          {heroImage && <img src={heroImage.src} alt="" aria-hidden="true" className="hidden h-[340px] w-full object-contain lg:block xl:h-[400px]" />}
+        </div>
+      </section>
+      <section className="border-b border-white/10 bg-[#101116] px-5 py-10 sm:px-8">
+        <div className="mx-auto max-w-[1720px]">
+          <h2 className="display-type text-3xl uppercase sm:text-4xl">Store categories</h2>
+          <CategoryNavigation />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+export function StoreCategoryPage() {
+  const { category: slug } = useParams()
+  const category = storeCategories.find((item) => storeCategoryPath(item) === `/store/${slug}`)
+  usePageMetadata(
+    category ? `${category} | JUT GAMING` : 'Page Not Found | JUT GAMING',
+    category ? `Explore ${category} in the JUT GAMING Store catalogue.` : 'This Store category does not exist.',
+  )
+  if (!category) return <NotFoundPage />
+
+  return (
+    <div className="overflow-x-clip">
+      <div className="border-b border-white/10 bg-[#101116] px-5 pb-8 pt-28 sm:px-8 sm:pt-36 md:pt-12">
+        <div className="mx-auto max-w-[1720px]">
+          <nav aria-label="Breadcrumb" className="text-xs leading-6 text-white/55">
+            <Link to="/store" className="hover:text-brand">Store</Link>
+            {' / '}<span aria-current="page">{category}</span>
+          </nav>
+          <CategoryNavigation current={category} />
+        </div>
+      </div>
+      {category === 'Gaming Wheels' ? <WheelCollection /> : <PeripheralCollection category={category} />}
+    </div>
+  )
+}
+
+function PeripheralCollection({ category }: { category: PeripheralCategory }) {
+  const products = peripheralProducts.filter((product) => product.category === category && product.publicationStatus === 'published')
+  return (
+    <section className="bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
+      <div className="mx-auto max-w-[1720px]">
+        <div className="border-b border-white/10 pb-6">
+          <h1 className="display-type text-4xl uppercase sm:text-5xl">{category}</h1>
+          <p className="mt-4 max-w-3xl text-sm leading-6 text-white/55">Listings are a product guide, not confirmation of JUT stock or availability. Check manufacturer details before choosing your equipment.</p>
+        </div>
+        {products.length ? (
+          <div data-reveal-stagger="" className="mt-7 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {products.map((product) => <ProductCard key={product.id} product={product} />)}
+          </div>
+        ) : <p className="mt-7 text-sm text-white/60">No products are currently listed in this category.</p>}
+      </div>
+    </section>
+  )
+}
+
+function WheelCollection() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedBrand = searchParams.get('brand')
   const brand = requestedBrand === 'MOZA' || requestedBrand === 'PXN' ? requestedBrand : 'All brands'
@@ -25,7 +133,6 @@ export function StorePage() {
   const matchingProducts = brandProducts.filter((product) => matchesFilters(product, filters))
   if (sort === 'name-asc') matchingProducts.sort((a, b) => a.name.localeCompare(b.name))
   if (sort === 'name-desc') matchingProducts.sort((a, b) => b.name.localeCompare(a.name))
-  const heroImage = wheelProducts.find((product) => product.id === 'moza-r16s-bundle' && product.publicationStatus === 'published')?.image
   const query = searchParams.toString()
   useEffect(() => { setVisibleCount(pageSize) }, [query])
   const setValues = (key: FilterKey, values: string[]) => {
@@ -56,47 +163,11 @@ export function StorePage() {
 
   return (
     <div className="overflow-x-clip">
-      <section className="relative isolate border-b border-white/10 bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36 md:pt-12">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_76%_35%,rgba(238,62,55,0.12),transparent_35%)]" />
-        <div className="relative mx-auto max-w-[1720px] lg:grid lg:grid-cols-[1fr_0.85fr] lg:items-center lg:gap-12">
-          <div>
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.24em] text-brand">JUT GAMING / Store</p>
-            <h1 className="display-type text-[clamp(2.8rem,8vw,7.5rem)] uppercase leading-[0.88] tracking-[-0.04em]">
-              Built for <span className="block text-white/55">the game.</span>
-            </h1>
-            <p className="mt-7 max-w-2xl text-sm leading-7 text-white/65 sm:text-lg">
-              Explore gaming equipment, starting with sim racing wheels and the gear around them.
-            </p>
-            <a href="#gaming-wheels" className="mt-8 inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#ff514a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
-              Explore gaming wheels
-            </a>
-          </div>
-          {heroImage && <img src={heroImage.src} alt="" aria-hidden="true" className="hidden h-[340px] w-full object-contain lg:block xl:h-[400px]" />}
-        </div>
-      </section>
-
-      <section className="border-b border-white/10 bg-[#101116] px-5 py-10 sm:px-8">
-        <div className="mx-auto max-w-[1720px]">
-          <h2 className="display-type text-3xl uppercase sm:text-4xl">Store categories</h2>
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {storeCategories.map((category, index) => (
-              <li key={category}>
-                {index === 0 ? (
-                  <a href="#gaming-wheels" className="inline-flex min-h-11 items-center rounded-full border border-brand/60 bg-brand/10 px-4 text-xs font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{category}</a>
-                ) : (
-                  <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 px-4 text-xs text-white/50">{category} <span className="text-[9px] uppercase tracking-wider">Soon</span></span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       <section id="gaming-wheels" className="scroll-mt-24 bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
         <div className="mx-auto max-w-[1720px]">
           <div className="border-b border-white/10 pb-6">
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Phase 01 / Sim racing</p>
-            <h2 className="display-type text-4xl uppercase sm:text-5xl">Gaming wheels</h2>
+            <h1 className="display-type text-4xl uppercase sm:text-5xl">Gaming wheels</h1>
             <p className="mt-4 max-w-3xl text-sm leading-6 text-white/55">
               MOZA and PXN racing equipment in one place. Listings are a product guide, not a confirmation of JUT stock or availability.
               Confirm compatibility and included components with the manufacturer before choosing a setup.

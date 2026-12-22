@@ -17,6 +17,7 @@ const MapsModsPage = lazy(() =>
 const SetupPage = lazy(() => import('./pages/SetupPage').then((module) => ({ default: module.SetupPage })))
 const ContactPage = lazy(() => import('./pages/ContactPage').then((module) => ({ default: module.ContactPage })))
 const StorePage = lazy(() => import('./pages/StorePage').then((module) => ({ default: module.StorePage })))
+const StoreCategoryPage = lazy(() => import('./pages/StorePage').then((module) => ({ default: module.StoreCategoryPage })))
 const StoreProductPage = lazy(() => import('./pages/StoreProductPage').then((module) => ({ default: module.StoreProductPage })))
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
@@ -41,6 +42,7 @@ function App() {
         <Route path="/setup" element={<SetupPage />} />
         <Route path="/store" element={<StorePage />} />
         <Route path="/store/product/:id" element={<StoreProductPage />} />
+        <Route path="/store/:category" element={<StoreCategoryPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/info/contact" element={<ContactSupportPage />} />
         <Route

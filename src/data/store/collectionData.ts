@@ -17,6 +17,30 @@ const pxn = (model: string): PlatformInfo => ({
 
 // Console claims for standalone components do not imply that a complete setup is included.
 const verifiedPlatforms: Record<string, PlatformInfo> = {
+  'astro-a20': {
+    supported: ['PC', 'PlayStation'],
+    note: 'The pictured blue/white version is for PlayStation and PC/Mac. An additional transmitter is required for Xbox.',
+    source: 'https://www.logitechg.com/en-us/shop/p/a20-gen-2',
+  },
+  'hyperx-cloud-iii': {
+    supported: ['PC', 'PlayStation', 'Xbox'],
+    note: 'Also compatible with Nintendo Switch, Mac and mobile devices; connection requirements vary.',
+    source: 'https://row.hyperx.com/products/hyperx-cloud-iii-wired-gaming-headset',
+  },
+  'sony-dualsense-edge': {
+    supported: ['PC', 'PlayStation'],
+    note: 'PlayStation support is PS5. PC features vary by game and connection.',
+    source: 'https://www.playstation.com/en-us/accessories/dualsense-edge-wireless-controller/',
+  },
+  'razer-wolverine-v3-pro': {
+    supported: ['PC', 'Xbox'],
+    source: 'https://www.razer.com/console-controllers/razer-wolverine-v3-pro',
+  },
+  'xbox-wireless-controller-carbon-black': {
+    supported: ['PC', 'Xbox'],
+    note: 'Xbox also lists iOS and Android support; check device and game compatibility.',
+    source: 'https://www.xbox.com/en-US/accessories/controllers/xbox-wireless-controller',
+  },
   'pxn-v9-gen2': pxn('v9-gen2'),
   'pxn-v900-gen2': pxn('v900-gen2'),
   'pxn-v99': { ...pxn('v99'), note: 'PlayStation support is PS4 only; PS5 is not supported. Check game and connection requirements. PC X-input mode has no feedback.' },

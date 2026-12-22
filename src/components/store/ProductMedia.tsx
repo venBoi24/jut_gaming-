@@ -145,7 +145,7 @@ export function ProductMedia({ product, detail = false }: { product: StoreProduc
             loading={detail ? 'eager' : 'lazy'}
             decoding="async"
             onError={() => setFailedSrc(image.src)}
-            className={`h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.02] ${imagePadding}`}
+            className={`h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.02] ${imagePadding} ${product.mobileImageZoom ? 'max-md:scale-125 max-md:group-hover:scale-125' : ''}`}
           />
           <span aria-hidden="true" className="absolute bottom-3 right-3 rounded-full border border-white/15 bg-black/60 p-2 text-white/80 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"><Maximize2 size={16} /></span>
         </button>

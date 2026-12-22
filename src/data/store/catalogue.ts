@@ -24,8 +24,8 @@ type ProductImage = {
 export type StoreProduct = {
   id: string
   name: string
-  brand: 'MOZA' | 'PXN'
-  category: WheelCategory
+  brand: string
+  category: WheelCategory | PeripheralCategory
   model: string
   productType: string
   publicationStatus: 'published' | 'draft'
@@ -42,9 +42,12 @@ export type StoreProduct = {
   optionalAccessories?: ProductComponent[]
   requiredAccessories?: ProductComponent[]
   sellingPriceTZS?: number
+  mobileImageZoom?: boolean
   image?: ProductImage
   gallery?: ProductImage[]
 }
+
+export type WheelProduct = StoreProduct & { brand: 'MOZA' | 'PXN'; category: WheelCategory }
 
 function getWheelCategory(subcategory: string): WheelCategory {
   switch (subcategory) {
@@ -66,10 +69,16 @@ export const storeCategories = [
   'Gaming Keyboards',
   'Gaming Headsets',
   'Gaming Microphones',
-  'Mouse Pads',
   'Controllers',
   'Gaming Accessories',
 ] as const
+
+export type PeripheralCategory = Exclude<typeof storeCategories[number], 'Gaming Wheels'>
+export type StoreCategory = typeof storeCategories[number]
+
+export function storeCategoryPath(category: StoreCategory): string {
+  return `/store/${category.toLowerCase().replace(/ /g, '-')}`
+}
 
 type ProductDetails = Partial<Pick<StoreProduct, 'description' | 'specifications' | 'platforms' | 'compatibility' | 'includedComponents' | 'includedComponentsComplete' | 'compatibleComponents' | 'optionalAccessories' | 'requiredAccessories'>>
 
@@ -632,7 +641,7 @@ const verifiedBundleBoxExtras: Record<string, string[]> = {
   'moza-r9-vgs-bundle': ['Adapter', 'USB cable', 'Toolkit', 'User manual', 'Warranty card', 'MOZA sticker'],
 }
 
-const moza: StoreProduct[] = mozaProducts.map((product) => ({
+const moza: WheelProduct[] = mozaProducts.map((product) => ({
   ...product,
   brand: 'MOZA',
   category: getWheelCategory(product.subcategory),
@@ -818,7 +827,7 @@ const pxnEntries: PxnEntry[] = [
   { slug: 'a11', name: 'PXN A11 Foldable Racing Wheel Stand', subcategory: 'Mounts and Clamps' },
 ]
 
-const pxn: StoreProduct[] = pxnEntries.map(({ slug, source, specifications, ...product }) => ({
+const pxn: WheelProduct[] = pxnEntries.map(({ slug, source, specifications, ...product }) => ({
   ...product,
   id: `pxn-${slug}`,
   brand: 'PXN',
@@ -831,4 +840,4 @@ const pxn: StoreProduct[] = pxnEntries.map(({ slug, source, specifications, ...p
   ...ownerProductSettings[`pxn-${slug}`],
 }))
 
-export const wheelProducts: StoreProduct[] = [...moza, ...pxn]
+export const wheelProducts: WheelProduct[] = [...moza, ...pxn]

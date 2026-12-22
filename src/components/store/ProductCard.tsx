@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { StoreProduct } from '../../data/store/catalogue'
+import { storeCategories, type StoreProduct } from '../../data/store/catalogue'
 import { ProductMedia } from './ProductMedia'
 import { PlatformIndicators } from './PlatformIndicators'
 
@@ -11,6 +11,9 @@ export function ProductCard({ product, showDetailsLink = true }: { product: Stor
       <div className="flex flex-1 flex-col p-5 lg:p-6">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand">{product.brand} / {product.subcategory}</p>
         <h3 className="mt-3 text-lg font-bold leading-snug text-white">{product.name}</h3>
+        {showDetailsLink && product.description && storeCategories.some((category) => category === product.category) && (
+          <p className="mt-3 text-sm leading-6 text-white/60">{product.description}</p>
+        )}
         {product.lifecycleStatus && <p className="mt-2 text-xs leading-5 text-white/55">Catalogue status: {product.lifecycleStatus}</p>}
         {product.specifications.length > 0 ? (
           <ul className="mt-4 space-y-1 text-sm leading-6 text-white/65">
