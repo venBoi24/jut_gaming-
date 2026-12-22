@@ -1,0 +1,440 @@
+[
+  {
+    "id": "moza-cm2-dash",
+    "name": "MOZA CM2 HD Racing Dash",
+    "subcategory": "Digital Dashes",
+    "sourceUrl": "https://mozaracing.com/products/cm2-dash"
+  },
+  {
+    "id": "moza-hbp-handbrake",
+    "name": "MOZA HBP Handbrake",
+    "subcategory": "Handbrakes",
+    "sourceUrl": "https://mozaracing.com/products/hbp-handbrake"
+  },
+  {
+    "id": "moza-universal-mounting-plate",
+    "name": "MOZA Universal Mounting Plate",
+    "subcategory": "Mounts and Clamps",
+    "sourceUrl": "https://mozaracing.com/products/universal-mounting-plate"
+  },
+  {
+    "id": "moza-table-clamp",
+    "name": "Table Clamp",
+    "subcategory": "Mounts and Clamps",
+    "sourceUrl": "https://mozaracing.com/products/table-clamp"
+  },
+  {
+    "id": "moza-mbooster-extension-plate",
+    "name": "mBooster Base Extension Plate",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/mbooster-extension-plate"
+  },
+  {
+    "id": "moza-mbooster-base-plate",
+    "name": "mBooster Base Plate",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/mbooster-base-plate"
+  },
+  {
+    "id": "moza-crp2-inversion",
+    "name": "MOZA CRP2 Inversion Kit",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/crp2-inversion"
+  },
+  {
+    "id": "moza-crp2-clutch",
+    "name": "MOZA CRP2 Load Cell Clutch Pedal",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/crp2-clutch"
+  },
+  {
+    "id": "moza-phf-kit",
+    "name": "MOZA Pedal Haptic Feedback Kit",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/phf-kit"
+  },
+  {
+    "id": "moza-phf-module",
+    "name": "MOZA PHF Pedal Haptic Feedback Module",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/phf-module"
+  },
+  {
+    "id": "moza-srp-clutch",
+    "name": "MOZA SR-P Clutch Pedal",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/srp-clutch"
+  },
+  {
+    "id": "moza-srp-lite-clutch",
+    "name": "MOZA SR-P Lite Clutch Pedal",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/srp-lite-clutch"
+  },
+  {
+    "id": "moza-srp-lite2-brake-performance-kit",
+    "name": "MOZA SRP Lite2 Brake Performance Kit",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/srp-lite2-brake-performance-kit"
+  },
+  {
+    "id": "moza-srp-lite2-clutch-pedal",
+    "name": "MOZA SRP Lite2 Clutch Pedal",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/srp-lite2-clutch-pedal"
+  },
+  {
+    "id": "moza-srp-lite2-throttle-clutch-performance-kit",
+    "name": "MOZA SRP Lite2 Throttle/Clutch Performance kit",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/srp-lite2-throttle-clutch-performance-kit"
+  },
+  {
+    "id": "moza-srp2-clutch",
+    "name": "MOZA SRP2 Clutch Pedal",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/srp2-clutch"
+  },
+  {
+    "id": "moza-srp2-rear-support-bracket",
+    "name": "MOZA SRP2 Rear Support Bracket",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/srp2-rear-support-bracket"
+  },
+  {
+    "id": "moza-srp-lite-kit",
+    "name": "Performance Kit for SR-P Lite",
+    "subcategory": "Pedal Accessories",
+    "sourceUrl": "https://mozaracing.com/products/srp-lite-kit"
+  },
+  {
+    "id": "moza-crp2-pedals",
+    "name": "MOZA CRP2 Load Cell Pedals (Throttle+Brake)",
+    "subcategory": "Pedals",
+    "sourceUrl": "https://mozaracing.com/products/crp2-pedals"
+  },
+  {
+    "id": "moza-mbooster-active-pedal",
+    "name": "MOZA mBooster Active Pedal",
+    "subcategory": "Pedals",
+    "sourceUrl": "https://mozaracing.com/products/mbooster-active-pedal"
+  },
+  {
+    "id": "moza-mbooster-pedal-set",
+    "name": "MOZA mBooster Active Pedal Set (with CRP2 Throttle)",
+    "subcategory": "Pedals",
+    "sourceUrl": "https://mozaracing.com/products/mbooster-pedal-set"
+  },
+  {
+    "id": "moza-srp-pedals",
+    "name": "MOZA SR-P Pedals",
+    "subcategory": "Pedals",
+    "sourceUrl": "https://mozaracing.com/products/srp-pedals"
+  },
+  {
+    "id": "moza-srp2-pedals",
+    "name": "MOZA SRP2 Pedals",
+    "subcategory": "Pedals",
+    "sourceUrl": "https://mozaracing.com/products/srp2-pedals"
+  },
+  {
+    "id": "moza-multi-function-stalks",
+    "name": "Multi-function Stalks",
+    "subcategory": "Racing Controls and Accessories",
+    "sourceUrl": "https://mozaracing.com/products/multi-function-stalks"
+  },
+  {
+    "id": "moza-hgp-shifter",
+    "name": "MOZA HGP Shifter",
+    "subcategory": "Shifters",
+    "sourceUrl": "https://mozaracing.com/products/hgp-shifter"
+  },
+  {
+    "id": "moza-sgp-shifter",
+    "name": "MOZA SGP Sequential Shifter",
+    "subcategory": "Shifters",
+    "sourceUrl": "https://mozaracing.com/products/sgp-shifter"
+  },
+  {
+    "id": "moza-esx-formula-mod",
+    "name": "Formula Wheel Mod for ES, ES Lite & ESX",
+    "subcategory": "Steering Wheel Accessories",
+    "sourceUrl": "https://mozaracing.com/products/esx-formula-mod"
+  },
+  {
+    "id": "moza-esx-12inch-mod",
+    "name": "MOZA 12-inch Round Wheel Mod for ES Series",
+    "subcategory": "Steering Wheel Accessories",
+    "sourceUrl": "https://mozaracing.com/products/esx-12inch-mod"
+  },
+  {
+    "id": "moza-moza-qr",
+    "name": "MOZA 70mm Quick Release Adapter",
+    "subcategory": "Steering Wheel Accessories",
+    "sourceUrl": "https://mozaracing.com/products/moza-qr"
+  },
+  {
+    "id": "moza-paddles-add-on-kit",
+    "name": "MOZA Paddles Add-on Kit",
+    "subcategory": "Steering Wheel Accessories",
+    "sourceUrl": "https://mozaracing.com/products/paddles-add-on-kit"
+  },
+  {
+    "id": "moza-universal-hub",
+    "name": "MOZA Universal Hub Kit",
+    "subcategory": "Steering Wheel Accessories",
+    "sourceUrl": "https://mozaracing.com/products/universal-hub"
+  },
+  {
+    "id": "moza-lamborghini-essenza-scv12-wheel",
+    "name": "Essenza SCV12 Sim-Racing Steering Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/lamborghini-essenza-scv12-wheel"
+  },
+  {
+    "id": "moza-cs-pro-wheel",
+    "name": "MOZA CS Pro Steering Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/cs-pro-wheel"
+  },
+  {
+    "id": "moza-cs-v2p-wheel",
+    "name": "MOZA CS V2P Steering Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/cs-v2p-wheel"
+  },
+  {
+    "id": "moza-esx-steering-wheel",
+    "name": "MOZA ESX Steering Wheel for PC & Xbox",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/esx-steering-wheel"
+  },
+  {
+    "id": "moza-ford-gtd-wheel",
+    "name": "MOZA Ford Mustang GTD Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/ford-gtd-wheel"
+  },
+  {
+    "id": "moza-fsr2-formula-wheel",
+    "name": "MOZA FSR2 Formula Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/fsr2-formula-wheel"
+  },
+  {
+    "id": "moza-gs-v2p-gt-wheel",
+    "name": "MOZA GS V2P GT Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/gs-v2p-gt-wheel"
+  },
+  {
+    "id": "moza-ks-pro-wheel",
+    "name": "MOZA KS Pro Steering Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/ks-pro-wheel"
+  },
+  {
+    "id": "moza-ks-gt-wheel",
+    "name": "MOZA KS Steering Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/ks-gt-wheel"
+  },
+  {
+    "id": "moza-porsche-mission-r-wheel",
+    "name": "MOZA Porsche Mission R Steering Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/porsche-mission-r-wheel"
+  },
+  {
+    "id": "moza-rs-v2-wheel",
+    "name": "MOZA RS V2 Steering Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/rs-v2-wheel"
+  },
+  {
+    "id": "moza-vision-gs-wheel",
+    "name": "MOZA Vision GS Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/vision-gs-wheel"
+  },
+  {
+    "id": "moza-revuelto-sim-wheel",
+    "name": "Revuelto Sim-Racing Steering Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/revuelto-sim-wheel"
+  },
+  {
+    "id": "moza-r12-wheelbase",
+    "name": "MOZA R12 V2 Direct Drive Wheel Base",
+    "subcategory": "Wheel Bases",
+    "sourceUrl": "https://mozaracing.com/products/r12-wheelbase"
+  },
+  {
+    "id": "moza-r16-ultra",
+    "name": "MOZA R16 Ultra Direct Drive Wheel Base",
+    "subcategory": "Wheel Bases",
+    "sourceUrl": "https://mozaracing.com/products/r16-ultra"
+  },
+  {
+    "id": "moza-r16s-ultra",
+    "name": "MOZA R16S Ultra Direct Drive Wheel Base",
+    "subcategory": "Wheel Bases",
+    "sourceUrl": "https://mozaracing.com/products/r16s-ultra"
+  },
+  {
+    "id": "moza-r21-ultra",
+    "name": "MOZA R21 Ultra Direct Drive Wheel Base",
+    "subcategory": "Wheel Bases",
+    "sourceUrl": "https://mozaracing.com/products/r21-ultra"
+  },
+  {
+    "id": "moza-r25-ultra",
+    "name": "MOZA R25 Ultra True Torque Direct Drive Wheel Base",
+    "subcategory": "Wheel Bases",
+    "sourceUrl": "https://mozaracing.com/products/r25-ultra"
+  },
+  {
+    "id": "moza-r9-wheelbase",
+    "name": "MOZA R9 V3 Direct Drive Wheel Base",
+    "subcategory": "Wheel Bases",
+    "sourceUrl": "https://mozaracing.com/products/r9-wheelbase"
+  },
+  {
+    "id": "moza-r16s-bundle",
+    "name": "MOZA R16S Ultra Racing Simulator",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r16s-bundle"
+  },
+  {
+    "id": "moza-r3-racing-bundle-pc",
+    "name": "MOZA R3 Racing Wheel and Pedals for PC",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r3-racing-bundle-pc"
+  },
+  {
+    "id": "moza-r3-racing-bundle-xbox",
+    "name": "MOZA R3 Racing Wheel and Pedals for Xbox & PC",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r3-racing-bundle-xbox"
+  },
+  {
+    "id": "moza-r5-pro-bundle",
+    "name": "MOZA R5 Pro Racing Simulator",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r5-pro-bundle"
+  },
+  {
+    "id": "moza-r5s-pro",
+    "name": "MOZA R5S Pro Racing Simulator",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r5s-pro"
+  },
+  {
+    "id": "moza-r12-cs-bundle",
+    "name": "R12 V2 and CS V2P Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r12-cs-bundle"
+  },
+  {
+    "id": "moza-r12-fsr2-bundle",
+    "name": "R12 V2 and FSR2 Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r12-fsr2-bundle"
+  },
+  {
+    "id": "moza-r12-gs-bundle",
+    "name": "R12 V2 and GS V2P Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r12-gs-bundle"
+  },
+  {
+    "id": "moza-r12-ks-bundle",
+    "name": "R12 V2 and KS Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r12-ks-bundle"
+  },
+  {
+    "id": "moza-r12-rs-bundle",
+    "name": "R12 V2 and RS V2 Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r12-rs-bundle"
+  },
+  {
+    "id": "moza-r12-vgs-bundle",
+    "name": "R12 V2 and Vision GS Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r12-vgs-bundle"
+  },
+  {
+    "id": "moza-r21-ultra-fsr2-crp2-bundle",
+    "name": "R21 Ultra and FSR2 with CRP2 Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r21-ultra-fsr2-crp2-bundle"
+  },
+  {
+    "id": "moza-r25-ultra-fsr2-crp2-bundle",
+    "name": "R25 Ultra and FSR2 with CRP2 Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r25-ultra-fsr2-crp2-bundle"
+  },
+  {
+    "id": "moza-r25-ultra-gs-v2p-crp2-bundle",
+    "name": "R25 Ultra and GS V2P with CRP2 Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r25-ultra-gs-v2p-crp2-bundle"
+  },
+  {
+    "id": "moza-r25-ultra-rs-v2-crp2-bundle",
+    "name": "R25 Ultra and RS V2 with CRP2 Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r25-ultra-rs-v2-crp2-bundle"
+  },
+  {
+    "id": "moza-r9-cs-bundle",
+    "name": "R9 V3 and CS V2P Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r9-cs-bundle"
+  },
+  {
+    "id": "moza-r9-v3-and-cs-with-srp2-bundle",
+    "name": "R9 V3 and CS V2P with SRP2 Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r9-v3-and-cs-with-srp2-bundle"
+  },
+  {
+    "id": "moza-r9-fsr2-bundle",
+    "name": "R9 V3 and FSR2 Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r9-fsr2-bundle"
+  },
+  {
+    "id": "moza-r9-gs-bundle",
+    "name": "R9 V3 and GS V2P Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r9-gs-bundle"
+  },
+  {
+    "id": "moza-r9-ks-bundle",
+    "name": "R9 V3 and KS Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r9-ks-bundle"
+  },
+  {
+    "id": "moza-r9-v3-and-ks-with-srp2-bundle",
+    "name": "R9 V3 and KS with SRP2 Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r9-v3-and-ks-with-srp2-bundle"
+  },
+  {
+    "id": "moza-r9-rs-bundle",
+    "name": "R9 V3 and RS V2 Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r9-rs-bundle"
+  },
+  {
+    "id": "moza-r9-vgs-bundle",
+    "name": "R9 V3 and Vision GS Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r9-vgs-bundle"
+  }
+]

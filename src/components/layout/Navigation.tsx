@@ -54,6 +54,7 @@ export function Navigation() {
   const lastScrollYRef = useRef(0)
   const location = useLocation()
   const reduceMotion = useReducedMotion()
+  const isStore = location.pathname === '/store' || location.pathname.startsWith('/store/')
 
   const closeMenu = (restoreFocus = true) => {
     setMenuOpen(false)
@@ -176,7 +177,7 @@ export function Navigation() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 hidden px-4 pt-4 lg:px-8 lg:pt-5 md:block">
+      <header className={`inset-x-0 top-0 z-50 hidden px-4 pt-4 lg:px-8 lg:pt-5 md:block ${isStore ? 'sticky border-b border-white/10 bg-[#0b0c10] pb-3' : 'fixed'}`}>
         <nav
           className="mx-auto flex h-16 max-w-[1720px] items-center justify-between"
           aria-label="Primary navigation"

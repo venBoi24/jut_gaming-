@@ -16,9 +16,8 @@ const MapsModsPage = lazy(() =>
 )
 const SetupPage = lazy(() => import('./pages/SetupPage').then((module) => ({ default: module.SetupPage })))
 const ContactPage = lazy(() => import('./pages/ContactPage').then((module) => ({ default: module.ContactPage })))
-const PageFoundation = lazy(() =>
-  import('./pages/PageFoundation').then((module) => ({ default: module.PageFoundation })),
-)
+const StorePage = lazy(() => import('./pages/StorePage').then((module) => ({ default: module.StorePage })))
+const StoreProductPage = lazy(() => import('./pages/StoreProductPage').then((module) => ({ default: module.StoreProductPage })))
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
 )
@@ -40,16 +39,8 @@ function App() {
         <Route path="/gameplay" element={<GameplayPage />} />
         <Route path="/maps-mods" element={<MapsModsPage />} />
         <Route path="/setup" element={<SetupPage />} />
-        <Route
-          path="/store"
-          element={
-            <PageFoundation
-              eyebrow="Gaming Store"
-              title="Store"
-              description="Confirmed racing equipment and gaming accessories will be presented here with verified prices and availability."
-            />
-          }
-        />
+        <Route path="/store" element={<StorePage />} />
+        <Route path="/store/product/:id" element={<StoreProductPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/info/contact" element={<ContactSupportPage />} />
         <Route

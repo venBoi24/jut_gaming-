@@ -252,6 +252,7 @@ Current implementation files include:
 - `src/components/layout/ScrollScenes.tsx` — route-scoped, reversible scroll reveals with reduced-motion and keyboard-focus support.
 - `src/components/games/` — reusable game artwork slot and clickable game card.
 - `src/data/games.ts` — centralized game profiles, verified platform/store links, requirements and replaceable media fields.
+- `src/data/store/` and `src/components/store/` — racing catalogue data, filters and product cards with rights-gated image slots.
 - `src/hooks/usePageMetadata.ts` — per-page document title and description management.
 - `src/lib/gsap.ts` — shared GSAP/ScrollTrigger setup.
 - `src/pages/` — homepage, dedicated portfolio pages, contact support, legal drafts and 404 page.
@@ -274,7 +275,8 @@ Current implementation files include:
 | `/gameplay` | Verified JUT gameplay gallery with an explicit no-footage state |
 | `/maps-mods` | ETS2 map interests, mod categories and compatibility guidance |
 | `/setup` | Racing-simulation interests and an unverified equipment inventory framework |
-| `/store` | Gaming Store page foundation |
+| `/store` | Unified Store catalogue, starting with Gaming Wheels |
+| `/store/product/:id` | Shared product detail with verified components and compatibility |
 | `/contact` | Contact pathways and verified TikTok link; no form or inbox |
 | `/info/contact` | Contact / General Support |
 | `/info/privacy` | Privacy Policy draft |
@@ -294,9 +296,10 @@ Production routing is configured in the root `vercel.json`: Vercel serves the SP
 - **Gameplay (`/gameplay`)** — native-controls video gallery structure for future local clips. The current media folder has no videos, so the page explains that no JUT footage is available and does not substitute trailers.
 - **Maps & Mods (`/maps-mods`)** — Eldorado, EAA, Brazil map expansions and ProMods interests; all compatibility is marked unverified, no files are distributed, and no external project URL is shown unless it can be verified.
 - **Gaming Setup (`/setup`)** — confirmed racing-simulation interest and MOZA as a brand interest only. No equipment ownership, model, specification or photograph is claimed.
+- **Store (`/store`)** — Gaming Wheels catalogue browsable by brand, category and verified platform, with shared product details, owner-controlled prices, supplied images and placeholders where needed. MOZA relationships are limited to verified evidence; other categories are coming soon. The catalogue does not assert stock, and compatibility must be confirmed. See `docs/store/MOZA_FINAL_IMAGE_AUDIT.md` and `docs/store/PLATFORM_COMPATIBILITY_REPORT.md`.
 - **Contact (`/contact`)** — pathways for general questions, gaming content, store enquiries, privacy/account requests and problem reports. TikTok is the only confirmed public profile; there is no email, phone number, form or fake submission flow.
 
-All six dedicated pages use page-specific document titles and descriptions. The shared `SiteLayout` supplies the existing navigation and responsive footer. At the existing `md` breakpoint (768px), the desktop footer uses a three-panel, dark-charcoal card layout inspired by the broad visual direction of Steve Gaming's footer: JUT branding and copyright, Explore route chips with Support & Legal links, and Community Channels. Its background matches the site's existing `--color-ink` (`#0b0b10`), with panels using the site's charcoal surface palette. It uses JUT's own copy, destinations, and `jut shot.png` branding asset rather than another site's assets or content. At tablet widths from 768px to 1279px, the first two panels sit side by side and the Community Channels panel spans the row; at 1280px and wider, all three panels align in one row. Below 768px, a separate compact footer shows only branding (`logo.png` JT emblem, wordmark and tagline), the verified TikTok social tile, the six existing Support & Legal routes, and copyright with a red bottom accent. Explore and its links are intentionally absent from the mobile footer. TikTok is the only verified profile linked in either variant; YouTube, Instagram and X are shown only as unavailable, non-clickable rows on desktop and are omitted on mobile. The mobile footer reserves bottom safe-area/navigation clearance. The five Stage 4 pages replace the earlier `PageFoundation` route content. The store route remains a foundation.
+The dedicated pages use page-specific document titles and descriptions. The shared `SiteLayout` supplies the existing navigation and responsive footer. At the existing `md` breakpoint (768px), the desktop footer uses a three-panel, dark-charcoal card layout inspired by the broad visual direction of Steve Gaming's footer: JUT branding and copyright, Explore route chips with Support & Legal links, and Community Channels. Its background matches the site's existing `--color-ink` (`#0b0b10`), with panels using the site's charcoal surface palette. It uses JUT's own copy, destinations, and `jut shot.png` branding asset rather than another site's assets or content. At tablet widths from 768px to 1279px, the first two panels sit side by side and the Community Channels panel spans the row; at 1280px and wider, all three panels align in one row. Below 768px, a separate compact footer shows only branding (`logo.png` JT emblem, wordmark and tagline), the verified TikTok social tile, the six existing Support & Legal routes, and copyright with a red bottom accent. Explore and its links are intentionally absent from the mobile footer. TikTok is the only verified profile linked in either variant; YouTube, Instagram and X are shown only as unavailable, non-clickable rows on desktop and are omitted on mobile. The mobile footer reserves bottom safe-area/navigation clearance.
 
 Legal and account/data information routes visibly state `DRAFT — NOT YET PUBLISHED`; they are not final policies or active request-submission systems.
 
@@ -328,7 +331,7 @@ The current route-aware top navigation contains Home, About, Games, Gameplay, Ma
 - The active route expands to show its label; the bar hides on downward scroll and returns on upward scroll.
 - Safe-area insets, accessible labels, keyboard focus and reduced-motion behavior are supported.
 
-All links must navigate to actual pages. Stage 4 page links use the routes in the route table; the Store route remains a foundation page.
+All links must navigate to actual pages. Store categories without products are shown as coming soon, not as links to unfinished routes.
 
 ---
 
@@ -926,9 +929,9 @@ Do not add fake SEO claims or structured data. Use accurate creator and website 
 
 All page modules are lazy-loaded in `src/App.tsx`. Their Suspense boundary is inside `SiteLayout`, so route loading preserves the shared navigation and footer instead of replacing the whole application with a generic loading message.
 
-`src/components/ui/PageSkeleton.tsx` provides `SkeletonBlock`, `SkeletonText`, `SkeletonCircle`, `SkeletonImage`, `SkeletonCard`, `SkeletonGrid` and `PageSkeleton`. Route-specific compositions cover the homepage, About, Games, Gameplay, Maps & Mods, Gaming Setup, the existing Store foundation, Contact, Contact Support, each legal/account information route, and the 404 page. Skeleton shapes use the existing dark surfaces, responsive content widths and media ratios; they're decorative, non-focusable and hidden from assistive technology while a contextual live status and `aria-busy` communicate loading. A restrained CSS shimmer stops under `prefers-reduced-motion`.
+`src/components/ui/PageSkeleton.tsx` provides `SkeletonBlock`, `SkeletonText`, `SkeletonCircle`, `SkeletonImage`, `SkeletonCard`, `SkeletonGrid` and `PageSkeleton`. Route-specific compositions cover the homepage, About, Games, Gameplay, Maps & Mods, Gaming Setup, Store, Contact, Contact Support, each legal/account information route, and the 404 page. Skeleton shapes use the existing dark surfaces, responsive content widths and media ratios; they're decorative, non-focusable and hidden from assistive technology while a contextual live status and `aria-busy` communicate loading. A restrained CSS shimmer stops under `prefers-reduced-motion`.
 
-These skeletons appear only while a lazy route module is pending. The current pages have no remote content/data fetches or lazy-loaded page images, so there are no separate product, gameplay, map or setup data-loading states. The Store route remains a foundation and its skeleton does not invent products or prices. Local branding images continue to render as normal content.
+These skeletons appear only while a lazy route module is pending. Store data is local, with approved product images where available and placeholders otherwise; its skeleton does not invent products or prices. Local branding images continue to render as normal content.
 
 ---
 
