@@ -138,7 +138,7 @@ export function ProductMedia({ product, detail = false }: { product: StoreProduc
   return (
     <>
       {image && failedSrc !== image.src ? (
-        <button type="button" onClick={() => setOpen(true)} aria-label={`Enlarge image of ${product.name}`} className="group relative block aspect-[16/10] w-full overflow-hidden bg-[#101116] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand md:aspect-square">
+        <button type="button" onClick={() => setOpen(true)} aria-label={`Enlarge image of ${product.name}`} className="group relative block aspect-square w-full overflow-hidden bg-[#101116] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
           <img
             src={image.src}
             alt={image.alt}
@@ -150,7 +150,7 @@ export function ProductMedia({ product, detail = false }: { product: StoreProduc
           <span aria-hidden="true" className="absolute bottom-3 right-3 rounded-full border border-white/15 bg-black/60 p-2 text-white/80 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"><Maximize2 size={16} /></span>
         </button>
       ) : (
-        <div className="flex aspect-[16/10] items-center justify-center bg-[#15151b] text-white/55 md:aspect-square">
+        <div className="flex aspect-square items-center justify-center bg-[#15151b] text-white/55">
           <div className="flex flex-col items-center gap-3 text-center"><ImageOff size={24} className="text-brand/70" aria-hidden="true" /><span className="text-[10px] font-bold uppercase tracking-[0.16em]">{image ? 'Product image unavailable' : 'Product image coming soon'}</span></div>
         </div>
       )}
