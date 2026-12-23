@@ -205,7 +205,7 @@ export function Navigation() {
         ref={desktopHeaderRef}
         className={`inset-x-0 top-0 z-50 hidden px-4 pt-4 lg:px-8 lg:pt-5 md:block ${isStore ? 'sticky border-b border-white/10 bg-[#0b0c10] pb-3' : 'fixed'}`}
         style={{
-          transform: desktopNavHidden ? 'translateY(-110%)' : 'translateY(0)',
+          transform: desktopNavHidden ? 'translateY(-110%)' : 'none',
           transition: reduceMotion ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
           pointerEvents: desktopNavHidden ? 'none' : undefined,
         }}
