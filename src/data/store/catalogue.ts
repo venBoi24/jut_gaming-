@@ -14,11 +14,16 @@ export type ProductComponent = {
   sourceUrl?: string
 }
 
-type ProductImage = {
+export type ProductImage = {
   src: string
   alt: string
   identity: 'verified'
   rights: 'confirmed'
+}
+
+export type ColorVariant = {
+  name: string
+  image: ProductImage
 }
 
 export type StoreProduct = {
@@ -42,9 +47,11 @@ export type StoreProduct = {
   optionalAccessories?: ProductComponent[]
   requiredAccessories?: ProductComponent[]
   sellingPriceTZS?: number
+  priceUsd?: number
   mobileImageZoom?: boolean
   image?: ProductImage
   gallery?: ProductImage[]
+  variants?: ColorVariant[]
 }
 
 export type WheelProduct = StoreProduct & { brand: 'MOZA' | 'PXN'; category: WheelCategory }
@@ -92,8 +99,10 @@ const mozaBundleImage = (filename: string, alt: string) =>
   productImage(`MOZA/RACING BUNDLES/${filename}.png`, alt)
 const pxnImage = (model: 'V9' | 'V900', view: string, alt: string) =>
   productImage(`PXN/${model} GEN 2/PXN_${model}_GEN2_${view}.png`, alt)
+const pxnV99Image = (filename: string, alt: string) =>
+  productImage(`PXN/V99/${filename}.png`, alt)
 
-const ownerProductSettings: Record<string, Partial<Pick<StoreProduct, 'sellingPriceTZS' | 'image' | 'gallery' | 'publicationStatus'>>> = {
+const ownerProductSettings: Record<string, Partial<Pick<StoreProduct, 'sellingPriceTZS' | 'priceUsd' | 'image' | 'gallery' | 'publicationStatus'>>> = {
   'moza-r12-wheelbase': { image: mozaImage('WHEEL BASES', 'R12_V2_Wheel_Base', 'MOZA R12 V2 wheel base') },
   'moza-r16-ultra': { image: mozaImage('WHEEL BASES', 'R16_Ultra_Wheel_Base', 'MOZA R16 Ultra wheel base') },
   'moza-r16s-ultra': { image: mozaImage('WHEEL BASES', 'R16S_Ultra_Wheel_Base', 'MOZA R16S Ultra wheel base') },
@@ -125,6 +134,13 @@ const ownerProductSettings: Record<string, Partial<Pick<StoreProduct, 'sellingPr
   'moza-srp-lite2-clutch-pedal': { image: mozaImage('PEDALS', 'SR_P_Lite2_Clutch_Pedal', 'MOZA SRP Lite2 clutch pedal') },
   'moza-hgp-shifter': { image: mozaImage('SHIFTERS', 'HGP_Shifter', 'MOZA HGP shifter') },
   'moza-sgp-shifter': { image: mozaImage('SHIFTERS', 'SGP_Sequential_Shifter', 'MOZA SGP sequential shifter') },
+  'moza-active-shifter': { image: mozaImage('SHIFTERS', 'Active_Shifter', 'MOZA Active Shifter shown with two interchangeable levers') },
+  'moza-active-shifter-knob': { image: mozaImage('SHIFTERS', 'Active_Shifter_Knob', 'MOZA Active Shifter knob') },
+  'moza-tsw-truck-wheel': { image: mozaImage('STEERING WHEEL', 'TSW_Truck_Wheel', 'MOZA TSW truck steering wheel with RGB button clusters and shift lights') },
+  'moza-truck-wheel-clamp': { image: mozaImage('RACING ACCESSORIES', 'Truck_Wheel_Clamp', 'MOZA clamp for the truck wheel') },
+  'moza-desktop-mounting-bundle': { image: mozaImage('RACING ACCESSORIES', 'Desktop_Shifter_Handbrake_Mount', 'MOZA desktop shifter and handbrake mounting bundle') },
+  'moza-trucking-bundle': { image: mozaBundleImage('moza_truck_bundle_1', 'MOZA Trucking Bundle with truck wheel, R5 base, pedals and clamp') },
+  'moza-r5-pro-truck-bundle': { image: mozaBundleImage('r5_pro_truck_bundle_1', 'MOZA R5 Pro truck driving simulator bundle') },
   'moza-hbp-handbrake': { image: mozaImage('HANDBRAKES', 'HANDBRAKE', 'MOZA HBP handbrake') },
   'moza-cm2-dash': { image: mozaImage('RACING DASHBOARDS', 'CM2_HD_Racing_Dashboard', 'MOZA CM2 HD racing dashboard') },
   'moza-universal-mounting-plate': { image: mozaImage('RACING ACCESSORIES', 'Universal_Mounting_Plate', 'MOZA universal mounting plate shown with equipment for context') },
@@ -170,7 +186,17 @@ const ownerProductSettings: Record<string, Partial<Pick<StoreProduct, 'sellingPr
   'moza-r9-v3-and-ks-with-srp2-bundle': { image: mozaBundleImage('R9V3_ks_SRP2_1', 'MOZA R9 V3 and KS with SRP2 bundle') },
   'moza-r9-rs-bundle': { image: mozaBundleImage('R9RSV2', 'MOZA R9 V3 and RS V2 bundle') },
   'moza-r9-vgs-bundle': { image: mozaBundleImage('6-VGS_R9_226cb299-117e-4894-a755-0998ce68aec8', 'MOZA R9 V3 and Vision GS bundle') },
+  'pxn-v99': {
+    sellingPriceTZS: 495000,
+    image: pxnV99Image('COMPLETE', 'PXN V99 steering wheel, three-pedal set and H-pattern shifter in a red-lit studio render'),
+    gallery: [
+      pxnV99Image('PXN Racing Wheel in Red Glow', 'PXN V99 steering wheel and wheel base in a red-lit studio render'),
+      pxnV99Image('PXN V99 Racing Pedals with Blue Accent Lighting', 'PXN V99 pedal set in a blue-lit studio render'),
+      pxnV99Image('PXN Shifter in Red Studio Light', 'PXN V99 H-pattern shifter in a red-lit studio render'),
+    ],
+  },
   'pxn-v9-gen2': {
+    sellingPriceTZS: 500000,
     image: pxnImage('V9', 'Complete_Set', 'PXN V9 Gen 2 wheel, pedals and shifter'),
     gallery: [
       pxnImage('V9', 'Steering_Wheel', 'PXN V9 Gen 2 steering wheel'),
@@ -179,6 +205,7 @@ const ownerProductSettings: Record<string, Partial<Pick<StoreProduct, 'sellingPr
     ],
   },
   'pxn-v900-gen2': {
+    sellingPriceTZS: 350000,
     image: pxnImage('V900', 'Complete_Set', 'PXN V900 Gen 2 wheel and pedals'),
     gallery: [
       pxnImage('V900', 'Steering_Wheel', 'PXN V900 Gen 2 steering wheel'),
@@ -186,6 +213,83 @@ const ownerProductSettings: Record<string, Partial<Pick<StoreProduct, 'sellingPr
       pxnImage('V900', 'Desk_Clamps', 'PXN V900 Gen 2 desk clamps'),
     ],
   },
+}
+
+// Verified USD selling prices from international retailers. Provenance for every figure
+// (retailer, URL, date seen, stock status) lives in docs/store/PRICE_RESEARCH_RECORD.md and is
+// never rendered. The TSh equivalent is a conversion, not a Tanzanian retail price.
+const usdVerifiedPrices: Record<string, Pick<StoreProduct, 'priceUsd'>> = {
+  'moza-r9-wheelbase': { priceUsd: 249 },
+  'moza-r12-wheelbase': { priceUsd: 339 },
+  'moza-r16-ultra': { priceUsd: 529 },
+  'moza-r16s-ultra': { priceUsd: 649 },
+  'moza-r21-ultra': { priceUsd: 639 },
+  'moza-r25-ultra': { priceUsd: 829 },
+  'moza-esx-steering-wheel': { priceUsd: 129 },
+  'moza-cs-pro-wheel': { priceUsd: 329 },
+  'moza-cs-v2p-wheel': { priceUsd: 229 },
+  'moza-ks-gt-wheel': { priceUsd: 189 },
+  'moza-ks-pro-wheel': { priceUsd: 329 },
+  'moza-rs-v2-wheel': { priceUsd: 339 },
+  'moza-gs-v2p-gt-wheel': { priceUsd: 339 },
+  'moza-vision-gs-wheel': { priceUsd: 699 },
+  'moza-fsr2-formula-wheel': { priceUsd: 599 },
+  'moza-ford-gtd-wheel': { priceUsd: 429 },
+  'moza-porsche-mission-r-wheel': { priceUsd: 1299 },
+  'moza-lamborghini-essenza-scv12-wheel': { priceUsd: 1299 },
+  'moza-revuelto-sim-wheel': { priceUsd: 399 },
+  'moza-tsw-truck-wheel': { priceUsd: 229 },
+  'moza-active-shifter-knob': { priceUsd: 39 },
+  'moza-esx-formula-mod': { priceUsd: 35 },
+  'moza-esx-12inch-mod': { priceUsd: 59 },
+  'moza-paddles-add-on-kit': { priceUsd: 39 },
+  'moza-crp2-inversion': { priceUsd: 159 },
+  'moza-r3-racing-bundle-pc': { priceUsd: 259 },
+  'moza-r3-racing-bundle-xbox': { priceUsd: 319 },
+  'moza-r5-pro-bundle': { priceUsd: 369 },
+  'moza-r5s-pro': { priceUsd: 469 },
+  'moza-r5-pro-truck-bundle': { priceUsd: 499 },
+  'moza-r9-cs-bundle': { priceUsd: 478 },
+  'moza-r9-ks-bundle': { priceUsd: 438 },
+  'moza-r9-gs-bundle': { priceUsd: 588 },
+  'moza-r9-rs-bundle': { priceUsd: 588 },
+  'moza-r9-fsr2-bundle': { priceUsd: 848 },
+  'moza-r9-v3-and-cs-with-srp2-bundle': { priceUsd: 559 },
+  'moza-r9-v3-and-ks-with-srp2-bundle': { priceUsd: 539 },
+  'moza-r12-cs-bundle': { priceUsd: 568 },
+  'moza-r12-ks-bundle': { priceUsd: 528 },
+  'moza-r12-gs-bundle': { priceUsd: 678 },
+  'moza-r12-rs-bundle': { priceUsd: 678 },
+  'moza-r21-ultra-fsr2-crp2-bundle': { priceUsd: 1577 },
+  'moza-r25-ultra-fsr2-crp2-bundle': { priceUsd: 1767 },
+  'moza-r25-ultra-gs-v2p-crp2-bundle': { priceUsd: 1507 },
+  'moza-r25-ultra-rs-v2-crp2-bundle': { priceUsd: 1507 },
+  'moza-crp2-pedals': { priceUsd: 339 },
+  'moza-srp2-pedals': { priceUsd: 129 },
+  'moza-srp-pedals': { priceUsd: 129 },
+  'moza-mbooster-active-pedal': { priceUsd: 759 },
+  'moza-mbooster-pedal-set': { priceUsd: 949 },
+  'moza-crp2-clutch': { priceUsd: 99 },
+  'moza-srp2-clutch': { priceUsd: 45.9 },
+  'moza-srp-lite2-clutch-pedal': { priceUsd: 39 },
+  'moza-srp-lite2-brake-performance-kit': { priceUsd: 35 },
+  'moza-srp-lite2-throttle-clutch-performance-kit': { priceUsd: 25 },
+  'moza-srp-lite-kit': { priceUsd: 29 },
+  'moza-srp2-rear-support-bracket': { priceUsd: 25 },
+  'moza-phf-kit': { priceUsd: 39 },
+  'moza-phf-module': { priceUsd: 19 },
+  'moza-hgp-shifter': { priceUsd: 149 },
+  'moza-sgp-shifter': { priceUsd: 129 },
+  'moza-hbp-handbrake': { priceUsd: 99 },
+  'moza-cm2-dash': { priceUsd: 199 },
+  'moza-table-clamp': { priceUsd: 39 },
+  'moza-universal-mounting-plate': { priceUsd: 25 },
+  'moza-mbooster-base-plate': { priceUsd: 119 },
+  'moza-mbooster-extension-plate': { priceUsd: 35 },
+  'moza-multi-function-stalks': { priceUsd: 199 },
+  'moza-universal-hub': { priceUsd: 39 },
+  'moza-moza-qr': { priceUsd: 49 },
+  'moza-truck-wheel-clamp': { priceUsd: 49 },
 }
 
 const compatibilityChart = 'https://support.mozaracing.com/en/support/solutions/articles/70000645133-moza-racing-products-compatibility'
@@ -272,6 +376,55 @@ const verifiedMozaSpecifications: Record<string, string[]> = {
 }
 
 const mozaDetails: Record<string, ProductDetails> = {
+  'moza-trucking-bundle': {
+    description: 'MOZA describes this as a trucking bundle built around the R5 direct drive base and the TSW truck wheel, named for Euro Truck Simulator 2 and American Truck Simulator.',
+    specifications: ['R5 direct drive base rated 5.5 Nm', 'TSW truck wheel', 'SR-P Lite pedals without clutch'],
+    includedComponents: [
+      { name: 'R5 DD Base (5.5 Nm)' }, { name: 'TSW Truck Wheel' }, { name: 'SR-P Lite Pedals (no clutch)' },
+      { name: 'Clamp for Truck Wheel' }, { name: 'Power adapter' }, { name: 'Power cord' }, { name: 'USB cable' },
+    ],
+    includedComponentsComplete: true,
+  },
+  'moza-r5-pro-truck-bundle': {
+    description: 'MOZA describes this bundle as the 6 Nm R5 Pro base with the 400 mm TSW truck wheel and SR-P Lite2 pedals.',
+    specifications: ['R5 Pro base rated 6 Nm with a 21-bit encoder', '400 mm TSW truck wheel', 'SR-P Lite2 pedals'],
+    includedComponents: [
+      { name: 'R5 Pro wheel base' }, { name: 'TSW Truck Wheel' }, { name: 'SR-P Lite2 pedals' },
+    ],
+    compatibility: 'MOZA does not publish a full box list or a clamp for this bundle page, so mounting hardware and cables are unconfirmed.',
+  },
+  'moza-truck-wheel-clamp': {
+    description: 'MOZA describes a high-strength steel clamp for the TSW truck wheel with adjustable mounting angles.',
+    specifications: ['Steel construction', 'Adjustable from 0 to 75 degrees'],
+    compatibility: 'MOZA positions this clamp for the truck wheel within the MOZA ecosystem.',
+  },
+  'moza-desktop-mounting-bundle': {
+    description: 'MOZA describes this bundle as a desktop mounting set for a shifter and handbrake.',
+    specifications: ['Combines the universal mounting plate with a flight base table clamp'],
+    includedComponents: [{ name: 'MOZA universal mounting plate' }, { name: 'Flight base table clamp' }],
+    includedComponentsComplete: true,
+  },
+  'moza-active-shifter': {
+    description: 'MOZA describes an active shifter with dual servo motors and switchable H-pattern, sequential and handbrake modes.',
+    specifications: ['Dual servo motors', '12 N·m peak torque', '±20° lever travel', 'H-pattern, sequential and handbrake modes', '15-bit magnetic encoder', '1000 Hz USB refresh rate', 'Power and USB connections'],
+    platforms: 'PC',
+    compatibility: 'MOZA lists a desktop clamp, a mounting plate or direct cockpit installation as fitting options; the clamp and plate are shown as optional. Box contents are not published on the product page.',
+  },
+  'moza-active-shifter-knob': {
+    description: 'A replacement knob for the MOZA Active Shifter. MOZA states the knob is sold without the shifter base.',
+    specifications: ['Replacement shifter knob', 'Screwed into the Active Shifter base connector by hand'],
+    platforms: 'PC',
+    compatibility: 'MOZA pairs this accessory with the Active Shifter and states it ships without the AB9 base. Thread size and fitment to other shifters are not published.',
+    includedComponents: [{ name: 'Active Shifter Knob × 1' }],
+    includedComponentsComplete: true,
+  },
+  'moza-tsw-truck-wheel': {
+    description: 'A 400 mm truck-style steering wheel that MOZA describes as purpose-built for truck simulation, with truck-specific button icons.',
+    specifications: ['400 mm diameter', '14 RGB backlit short-travel buttons', '2 aluminium thumbwheels', '2 ultra-thin joysticks', '10 RGB LED light beads', 'Built-in all-aluminium quick release', 'Wireless and wired communication'],
+    compatibility: 'MOZA states the wheel works with all MOZA wheel bases and with third-party bases through the MOZA hub, for which the universal adapter is sold separately.',
+    includedComponents: [{ name: 'TSW Truck Wheel × 1' }, { name: 'Toolkit × 1' }, { name: 'MOZA sticker' }],
+    includedComponentsComplete: true,
+  },
   'moza-cs-pro-wheel': {
     includedComponents: ['CS Pro steering wheel', 'Tool kit', 'MOZA sticker', 'User manual', 'Warranty card'].map((name) => ({ name })),
   },
@@ -656,6 +809,7 @@ const moza: WheelProduct[] = mozaProducts.map((product) => ({
   includedComponentsComplete: mozaDetails[product.id]?.includedComponentsComplete
     ?? (verifiedBundleBoxExtras[product.id] && product.id !== 'moza-r9-ks-bundle' ? true : undefined),
   ...ownerProductSettings[product.id],
+  ...usdVerifiedPrices[product.id],
 }))
 
 type PxnEntry = {

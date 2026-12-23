@@ -436,5 +436,47 @@
     "name": "R9 V3 and Vision GS Bundle",
     "subcategory": "Racing Bundles",
     "sourceUrl": "https://mozaracing.com/products/r9-vgs-bundle"
+  },
+  {
+    "id": "moza-active-shifter",
+    "name": "MOZA Active Shifter",
+    "subcategory": "Shifters",
+    "sourceUrl": "https://mozaracing.com/products/active-shifter"
+  },
+  {
+    "id": "moza-active-shifter-knob",
+    "name": "MOZA Active Shifter Knob",
+    "subcategory": "Shifters",
+    "sourceUrl": "https://mozaracing.com/products/active-shifter-knob"
+  },
+  {
+    "id": "moza-tsw-truck-wheel",
+    "name": "MOZA TSW Truck Wheel",
+    "subcategory": "Steering Wheels",
+    "sourceUrl": "https://mozaracing.com/products/tsw-truck-wheel"
+  },
+  {
+    "id": "moza-trucking-bundle",
+    "name": "MOZA Trucking Bundle",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/trucking-bundle"
+  },
+  {
+    "id": "moza-r5-pro-truck-bundle",
+    "name": "MOZA R5 Pro Truck Driving Simulator",
+    "subcategory": "Racing Bundles",
+    "sourceUrl": "https://mozaracing.com/products/r5-pro-truck-bundle"
+  },
+  {
+    "id": "moza-truck-wheel-clamp",
+    "name": "MOZA Clamp for Truck Wheel",
+    "subcategory": "Racing Accessories",
+    "sourceUrl": "https://mozaracing.com/products/tsw-clamp"
+  },
+  {
+    "id": "moza-desktop-mounting-bundle",
+    "name": "MOZA Desktop Shifter & Handbrake Mounting Bundle",
+    "subcategory": "Racing Accessories",
+    "sourceUrl": "https://mozaracing.com/products/desktop-mounting-bundle"
   }
 ]

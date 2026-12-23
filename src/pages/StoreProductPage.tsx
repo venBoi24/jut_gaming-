@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
 import { ProductCard } from '../components/store/ProductCard'
 import { ProductMedia } from '../components/store/ProductMedia'
 import { PlatformIndicators } from '../components/store/PlatformIndicators'
-import { storeCategoryPath, wheelProducts, type ProductComponent } from '../data/store/catalogue'
+import { storeCategoryPath, wheelProducts, type ProductComponent, type ProductImage } from '../data/store/catalogue'
+import { buildProductEnquiryUrl, productEnquiryText } from '../data/store/enquiry'
+import { priceFor, priceLabelFor } from '../data/store/pricing'
 import { getPlatformInfo } from '../data/store/collectionData'
 import { peripheralProducts } from '../data/store/peripheralProducts'
 import { usePageMetadata } from '../hooks/usePageMetadata'
@@ -20,7 +22,6 @@ function ComponentList({ title, items, empty }: { title: string; items?: Product
                 <Link className="text-white underline decoration-brand/60 underline-offset-4 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand" to={`/store/product/${item.productId}`}>{item.name}</Link>
               ) : item.name}
               {item.note && <span className="block text-xs text-white/50">{item.note}</span>}
-              {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="ml-2 text-xs text-white/55 underline hover:text-brand">Official evidence<span className="sr-only"> for {item.name} (opens in a new tab)</span></a>}
             </li>
           ))}
         </ul>
@@ -46,6 +47,13 @@ export function StoreProductPage() {
       </section>
     )
   }
+
+  const [variantName, setVariantName] = useState<string>()
+  const activeVariant = product.variants?.find((variant) => variant.name === variantName) ?? product.variants?.[0]
+  const variantImage: ProductImage | undefined = activeVariant?.image
+  const price = priceFor(product)
+  const priceLabel = priceLabelFor(product)
+  const enquiryUrl = buildProductEnquiryUrl()
 
   const bundles = wheelProducts
     .filter((item) => item.id !== product.id && item.brand === product.brand && item.publicationStatus === 'published' && item.includedComponents?.some((component) => component.productId === product.id))
@@ -80,13 +88,46 @@ export function StoreProductPage() {
               <p className="mt-6 max-w-3xl text-sm leading-6 text-white/55">A product guide, not confirmation of JUT stock. Check the manufacturer source for current details and compatibility.</p>
               <div className="hidden lg:block">
                 {product.lifecycleStatus && <p className="mt-3 text-xs leading-5 text-white/55">Catalogue status: {product.lifecycleStatus}</p>}
-                <p className="mt-7 border-t border-white/10 pt-5 text-base font-bold text-white">
-                  {product.sellingPriceTZS === undefined ? 'Contact for Price' : `TZS ${new Intl.NumberFormat('en-TZ').format(product.sellingPriceTZS)}`}
-                </p>
-                <a href={product.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-white/70 transition-colors hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
-                  Manufacturer details <ArrowUpRight size={14} aria-hidden="true" /><span className="sr-only"> for {product.name} (opens in a new tab)</span>
-                </a>
+                <div className="mt-7 border-t border-white/10 pt-5">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/50">Price</p>
+                  {price ? (
+                    <>
+                      <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                        <div>
+                          <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">USD</dt>
+                          <dd className={`text-base font-bold ${price.verifiedCurrency === 'USD' ? 'text-white' : 'text-white/70'}`}>{price.usd}{price.verifiedCurrency === 'USD' && <span className="ml-2 align-middle text-[10px] font-bold uppercase tracking-[0.12em] text-brand">Verified</span>}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">Tanzanian Shillings</dt>
+                          <dd className={`text-base font-bold ${price.verifiedCurrency === 'TZS' ? 'text-white' : 'text-white/70'}`}>{price.tzs}{price.verifiedCurrency === 'TZS' && <span className="ml-2 align-middle text-[10px] font-bold uppercase tracking-[0.12em] text-brand">Verified</span>}</dd>
+                        </div>
+                      </dl>
+                      <p className="mt-3 text-xs leading-5 text-white/50">{price.note}</p>
+                    </>
+                  ) : (
+                    <p className="mt-3 text-base font-bold text-white">{priceLabel}</p>
+                  )}
+                </div>
               </div>
+              {product.variants && product.variants.length > 1 && (
+                <div className="mt-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/60">Available colours</p>
+                  <div role="group" aria-label={`${product.name} colour variants`} className="mt-3 flex flex-wrap gap-2">
+                    {product.variants.map((variant) => (
+                      <button
+                        key={variant.name}
+                        type="button"
+                        aria-pressed={variant.name === activeVariant?.name}
+                        onClick={() => setVariantName(variant.name)}
+                        className={`inline-flex min-h-11 items-center gap-3 rounded-full border px-4 text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${variant.name === activeVariant?.name ? 'border-brand bg-brand/10' : 'border-white/20'}`}
+                      >
+                        <img src={variant.image.src} alt="" aria-hidden="true" className="h-7 w-7 rounded-full border border-white/15 bg-[#15151b] object-contain p-0.5" />
+                        {variant.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="mt-8 rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6">
                 <h2 className="display-type text-2xl uppercase">Model overview</h2>
                 <p className="mt-4 text-sm text-white/70">Product type: {product.productType}</p>
@@ -99,10 +140,36 @@ export function StoreProductPage() {
               </div>
             </div>
             <div className="lg:hidden">
-              <ProductCard key={product.id} product={product} showDetailsLink={false} />
+              <ProductCard key={product.id} product={product} showDetailsLink={false} imageOverride={variantImage} />
             </div>
             <div data-reveal-card="" className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#101116] lg:order-1 lg:block">
-              <ProductMedia key={product.id} product={product} detail />
+              <ProductMedia key={product.id} product={product} detail imageOverride={variantImage} />
+            </div>
+          </div>
+          <div className="mt-8 rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6">
+            <h2 className="display-type text-2xl uppercase">Enquire about this product</h2>
+            <p className="mt-4 text-sm leading-6 text-white/65">
+              {enquiryUrl
+                ? 'Message JUT GAMING on WhatsApp with the product details below.'
+                : 'WhatsApp ordering is not configured for JUT GAMING yet. Use the Contact page to send an enquiry; the product details below are ready to copy.'}
+            </p>
+            <p className="mt-4 rounded-xl border border-white/10 bg-[#0b0c10] p-4 text-sm leading-6 text-white/75">
+              {productEnquiryText(product, activeVariant?.name, priceLabel)}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              {enquiryUrl && (
+                <a
+                  href={`${enquiryUrl}?text=${encodeURIComponent(productEnquiryText(product, activeVariant?.name, priceLabel))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#ff514a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                >
+                  Enquire on WhatsApp<span className="sr-only"> about {product.name} (opens in a new tab)</span>
+                </a>
+              )}
+              <Link to="/contact" className="inline-flex min-h-11 items-center rounded-full border border-white/25 px-5 text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+                Contact JUT GAMING
+              </Link>
             </div>
           </div>
         </div>
@@ -127,10 +194,7 @@ export function StoreProductPage() {
           <div className="mt-6 rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6">
             <h2 className="display-type text-2xl uppercase">Platform compatibility</h2>
             {platformInfo ? (
-              <>
-                <PlatformIndicators product={product} />
-                <a href={platformInfo.source} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-xs text-white/65 underline underline-offset-4 hover:text-brand">Manufacturer platform information<span className="sr-only"> (opens in a new tab)</span></a>
-              </>
+              <PlatformIndicators product={product} />
             ) : <p className="mt-4 text-sm text-white/60">Platform compatibility for this exact configuration has not been verified.</p>}
           </div>
           <div className="mt-6 rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6">

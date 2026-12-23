@@ -125,12 +125,13 @@ function Lightbox({
   )
 }
 
-export function ProductMedia({ product, detail = false }: { product: StoreProduct; detail?: boolean }) {
+export function ProductMedia({ product, detail = false, imageOverride }: { product: StoreProduct; detail?: boolean; imageOverride?: ProductImage }) {
   const [selected, setSelected] = useState(0)
   const [open, setOpen] = useState(false)
   const [failedSrc, setFailedSrc] = useState<string>()
-  const images = product.image
-    ? [product.image, ...(product.gallery ?? [])].filter((image) => image.identity === 'verified' && image.rights === 'confirmed')
+  const lead = imageOverride ?? product.image
+  const images = lead
+    ? [lead, ...(product.gallery ?? [])].filter((image) => image.identity === 'verified' && image.rights === 'confirmed')
     : []
   const image = images[selected]
   const imagePadding = product.category === 'Bundles' ? 'md:p-[2%]' : product.category === 'Pedals' ? 'md:p-[3%]' : 'md:p-[4%]'
