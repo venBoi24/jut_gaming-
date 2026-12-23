@@ -143,7 +143,7 @@ export function StoreProductPage() {
               <ProductCard key={product.id} product={product} showDetailsLink={false} imageOverride={variantImage} />
             </div>
             <div data-reveal-card="" className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#101116] lg:order-1 lg:block">
-              <ProductMedia key={product.id} product={product} detail imageOverride={variantImage} />
+              <ProductMedia key={product.id} product={product} detail priority imageOverride={variantImage} />
             </div>
           </div>
           <div className="mt-8 rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6">

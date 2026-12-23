@@ -3,9 +3,53 @@ import { ChevronLeft, ChevronRight, ImageOff, Maximize2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { StoreProduct } from '../../data/store/catalogue'
+import { productCardSizes, productDetailSizes, productImageDimensions, productImageSrcSet, productLightboxSizes } from '../../data/store/productImageVariants'
 import { useReducedMotion } from '../../lib/motion'
 
 type ProductImage = NonNullable<StoreProduct['image']>
+
+/** Store image that serves a WebP size tier when one exists and falls back to the original file if the tier fails. */
+function StoreImage({
+  image,
+  sizes,
+  eager = false,
+  priority = false,
+  className,
+  onFatal,
+}: {
+  image: ProductImage
+  sizes: string
+  eager?: boolean
+  priority?: boolean
+  className?: string
+  onFatal?: () => void
+}) {
+  const [tierless, setTierless] = useState(false)
+  const srcSet = tierless ? undefined : productImageSrcSet(image.src)
+  const dimensions = productImageDimensions(image.src)
+  return (
+    <img
+      src={image.src}
+      srcSet={srcSet}
+      sizes={srcSet ? sizes : undefined}
+      width={dimensions?.width}
+      height={dimensions?.height}
+      alt={image.alt}
+      loading={eager || priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      {...(priority ? ({ fetchpriority: 'high' } as Record<string, string>) : null)}
+      onError={(event) => {
+        const requested = event.currentTarget.currentSrc || event.currentTarget.src
+        if (!tierless && /\.w\d+\.webp$/i.test(requested)) {
+          setTierless(true)
+          return
+        }
+        onFatal?.()
+      }}
+      className={className}
+    />
+  )
+}
 
 function Lightbox({
   product,
@@ -95,7 +139,7 @@ function Lightbox({
           {failedSrc === image.src ? (
             <p className="text-sm text-white/70">This image could not be loaded.</p>
           ) : (
-            <img src={image.src} alt={image.alt} onError={() => setFailedSrc(image.src)} className="max-h-full max-w-full object-contain" />
+            <StoreImage image={image} sizes={productLightboxSizes} eager onFatal={() => setFailedSrc(image.src)} className="max-h-full max-w-full object-contain" />
           )}
         </div>
         <div className="flex shrink-0 items-center gap-4">
@@ -115,7 +159,7 @@ function Lightbox({
           <div className="flex shrink-0 gap-2" role="group" aria-label="Choose image">
             {images.map((item, index) => (
               <button key={item.src} type="button" aria-label={`Show image ${index + 1}: ${item.alt}`} aria-pressed={selected === index} onClick={() => onSelect(index)} className={`h-14 w-14 overflow-hidden rounded-lg border bg-[#15151b] ${selected === index ? 'border-brand' : 'border-white/20'}`}>
-                <img src={item.src} alt="" className="h-full w-full object-contain" />
+                <StoreImage image={item} sizes="56px" className="h-full w-full object-contain" />
               </button>
             ))}
           </div>
@@ -125,7 +169,7 @@ function Lightbox({
   )
 }
 
-export function ProductMedia({ product, detail = false, imageOverride }: { product: StoreProduct; detail?: boolean; imageOverride?: ProductImage }) {
+export function ProductMedia({ product, detail = false, priority = false, imageOverride }: { product: StoreProduct; detail?: boolean; priority?: boolean; imageOverride?: ProductImage }) {
   const [selected, setSelected] = useState(0)
   const [open, setOpen] = useState(false)
   const [failedSrc, setFailedSrc] = useState<string>()
@@ -140,12 +184,12 @@ export function ProductMedia({ product, detail = false, imageOverride }: { produ
     <>
       {image && failedSrc !== image.src ? (
         <button type="button" onClick={() => setOpen(true)} aria-label={`Enlarge image of ${product.name}`} className="group relative block aspect-square w-full overflow-hidden bg-[#101116] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
-          <img
-            src={image.src}
-            alt={image.alt}
-            loading={detail ? 'eager' : 'lazy'}
-            decoding="async"
-            onError={() => setFailedSrc(image.src)}
+          <StoreImage
+            image={image}
+            sizes={detail ? productDetailSizes : productCardSizes}
+            eager={detail}
+            priority={priority}
+            onFatal={() => setFailedSrc(image.src)}
             className={`h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.02] ${imagePadding} ${product.mobileImageZoom ? 'max-md:scale-125 max-md:group-hover:scale-125' : ''}`}
           />
           <span aria-hidden="true" className="absolute bottom-3 right-3 rounded-full border border-white/15 bg-black/60 p-2 text-white/80 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"><Maximize2 size={16} /></span>
@@ -159,7 +203,7 @@ export function ProductMedia({ product, detail = false, imageOverride }: { produ
         <div role="group" aria-label={`${product.name} image gallery`} className="flex flex-wrap gap-2 p-4">
           {images.map((item, index) => (
             <button key={item.src} type="button" aria-label={`Show ${item.alt}`} aria-pressed={selected === index} onClick={() => setSelected(index)} className={`h-16 w-16 overflow-hidden rounded-lg border bg-[#15151b] ${selected === index ? 'border-brand' : 'border-white/20'}`}>
-              <img src={item.src} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+              <StoreImage image={item} sizes="64px" className="h-full w-full object-contain" />
             </button>
           ))}
         </div>

@@ -4,11 +4,11 @@ import { ProductMedia } from './ProductMedia'
 import { PlatformIndicators } from './PlatformIndicators'
 import { priceFor } from '../../data/store/pricing'
 
-export function ProductCard({ product, showDetailsLink = true, imageOverride }: { product: StoreProduct; showDetailsLink?: boolean; imageOverride?: ProductImage }) {
+export function ProductCard({ product, showDetailsLink = true, priority = false, imageOverride }: { product: StoreProduct; showDetailsLink?: boolean; priority?: boolean; imageOverride?: ProductImage }) {
   const price = priceFor(product)
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b0c10] transition-colors duration-300 hover:border-white/20">
-      <ProductMedia product={product} detail={!showDetailsLink} imageOverride={imageOverride} />
+      <ProductMedia product={product} detail={!showDetailsLink} priority={priority} imageOverride={imageOverride} />
       <div className="flex flex-1 flex-col p-5 lg:p-6">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand">{product.brand} / {product.subcategory}</p>
         <h3 className="mt-3 text-lg font-bold leading-snug text-white">{product.name}</h3>

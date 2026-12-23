@@ -6,6 +6,7 @@ import { ProductCard } from '../components/store/ProductCard'
 import { storeCategories, storeCategoryPath, wheelCategories, wheelProducts, type PeripheralCategory, type StoreCategory } from '../data/store/catalogue'
 import { peripheralProducts } from '../data/store/peripheralProducts'
 import { filterKeys, filterOptions, matchesFilters, readFilters, type FilterKey } from '../data/store/collectionFilters'
+import { productHeroSizes, productImageDimensions, productImageSrcSet } from '../data/store/productImageVariants'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 import { useReducedMotion } from '../lib/motion'
 import { NotFoundPage } from './NotFoundPage'
@@ -44,6 +45,8 @@ export function StorePage() {
   if (legacyWheelQuery) return <Navigate to={`/store/gaming-wheels${search}`} replace />
 
   const heroImage = wheelProducts.find((product) => product.id === 'moza-r16s-bundle' && product.publicationStatus === 'published')?.image
+  const heroSrcSet = heroImage ? productImageSrcSet(heroImage.src) : undefined
+  const heroDimensions = heroImage ? productImageDimensions(heroImage.src) : undefined
   return (
     <div className="overflow-x-clip">
       <section className="relative isolate border-b border-white/10 bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36 md:pt-12">
@@ -61,7 +64,7 @@ export function StorePage() {
               Explore gaming wheels
             </Link>
           </div>
-          {heroImage && <img src={heroImage.src} alt="" aria-hidden="true" className="hidden h-[340px] w-full object-contain lg:block xl:h-[400px]" />}
+          {heroImage && <img src={heroImage.src} srcSet={heroSrcSet} sizes={heroSrcSet ? productHeroSizes : undefined} width={heroDimensions?.width} height={heroDimensions?.height} loading="eager" decoding="sync" {...({ fetchpriority: 'high' } as Record<string, string>)} alt="" aria-hidden="true" className="hidden h-[340px] w-full object-contain lg:block xl:h-[400px]" />}
         </div>
       </section>
       <section className="border-b border-white/10 bg-[#101116] px-5 py-10 sm:px-8">
@@ -110,7 +113,7 @@ function PeripheralCollection({ category }: { category: PeripheralCategory }) {
         </div>
         {products.length ? (
           <div data-reveal-stagger="" className="mt-7 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-            {products.map((product) => <ProductCard key={product.id} product={product} />)}
+            {products.map((product, index) => <ProductCard key={product.id} product={product} priority={index < 4} />)}
           </div>
         ) : <p className="mt-7 text-sm text-white/60">No products are currently listed in this category.</p>}
       </div>
@@ -213,8 +216,8 @@ function WheelCollection() {
               {matchingProducts.length === 0 ? (
                 <div className="py-8 text-sm text-white/60"><p>No products match these filters. Try another selection.</p><button type="button" onClick={clearFilters} className="mt-4 min-h-11 text-white underline underline-offset-4 hover:text-brand">Clear filters</button></div>
               ) : (
-                <div key={`${brand}-${query}-${sort}`} data-reveal-stagger="" className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                  {matchingProducts.slice(0, visibleCount).map((product) => <ProductCard key={product.id} product={product} />)}
+                <div data-reveal-stagger="" className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  {matchingProducts.slice(0, visibleCount).map((product, index) => <ProductCard key={product.id} product={product} priority={index < 4} />)}
                 </div>
               )}
               {visibleCount < matchingProducts.length && (
