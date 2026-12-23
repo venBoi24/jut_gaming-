@@ -381,6 +381,14 @@ a:focus-visible,
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
 }
 
+.site-footer__panel--mobile {
+  border-color: rgba(238, 62, 55, 0.22);
+  background:
+    radial-gradient(120% 92% at 100% 0%, rgba(238, 62, 55, 0.14), transparent 58%),
+    linear-gradient(145deg, rgba(21, 21, 30, 0.98), rgba(11, 12, 16, 0.98));
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+}
+
 .site-footer__channel {
   display: flex;
   min-height: 3.25rem;
