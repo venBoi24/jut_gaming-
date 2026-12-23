@@ -24,6 +24,10 @@ const desktopLinks = [
   { label: 'Contact', to: '/contact' },
 ]
 
+const desktopNavQuery = '(min-width: 768px)'
+const desktopNavTopThreshold = 160
+const desktopNavScrollDelta = 16
+
 const mobileLinks = [
   { label: 'Home', to: '/', icon: Home, exact: true },
   { label: 'Games', to: '/games', icon: Gamepad2, exact: false },
@@ -46,6 +50,8 @@ const menuLinks = [
 export function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [mobileNavHidden, setMobileNavHidden] = useState(false)
+  const [desktopNavHidden, setDesktopNavHidden] = useState(false)
+  const desktopHeaderRef = useRef<HTMLElement>(null)
   const mobileHeaderRef = useRef<HTMLElement>(null)
   const mobileNavigationRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -66,6 +72,7 @@ export function Navigation() {
   useEffect(() => {
     setMenuOpen(false)
     setMobileNavHidden(false)
+    setDesktopNavHidden(false)
     lastScrollYRef.current = window.scrollY
   }, [location.pathname])
 
@@ -83,24 +90,37 @@ export function Navigation() {
       frame = window.requestAnimationFrame(() => {
         frame = 0
         if (menuOpen) return
-        if (window.matchMedia('(min-width: 768px)').matches) {
-          setMobileNavHidden(false)
-          return
-        }
 
         const currentScrollY = window.scrollY
         const delta = currentScrollY - lastScrollYRef.current
 
-        if (currentScrollY < 24) {
+        if (window.matchMedia(desktopNavQuery).matches) {
           setMobileNavHidden(false)
-        } else if (
-          delta > 8 &&
-          !mobileHeaderRef.current?.contains(document.activeElement) &&
-          !mobileNavigationRef.current?.contains(document.activeElement)
-        ) {
-          setMobileNavHidden(true)
-        } else if (delta < -8) {
-          setMobileNavHidden(false)
+
+          if (currentScrollY < desktopNavTopThreshold) {
+            setDesktopNavHidden(false)
+          } else if (
+            delta > desktopNavScrollDelta &&
+            !desktopHeaderRef.current?.contains(document.activeElement)
+          ) {
+            setDesktopNavHidden(true)
+          } else if (delta < -desktopNavScrollDelta) {
+            setDesktopNavHidden(false)
+          }
+        } else {
+          setDesktopNavHidden(false)
+
+          if (currentScrollY < 24) {
+            setMobileNavHidden(false)
+          } else if (
+            delta > 8 &&
+            !mobileHeaderRef.current?.contains(document.activeElement) &&
+            !mobileNavigationRef.current?.contains(document.activeElement)
+          ) {
+            setMobileNavHidden(true)
+          } else if (delta < -8) {
+            setMobileNavHidden(false)
+          }
         }
 
         lastScrollYRef.current = currentScrollY
@@ -113,6 +133,10 @@ export function Navigation() {
       if (frame) window.cancelAnimationFrame(frame)
     }
   }, [menuOpen])
+
+  useEffect(() => {
+    if (desktopHeaderRef.current) desktopHeaderRef.current.inert = desktopNavHidden
+  }, [desktopNavHidden])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -177,7 +201,15 @@ export function Navigation() {
 
   return (
     <>
-      <header className={`inset-x-0 top-0 z-50 hidden px-4 pt-4 lg:px-8 lg:pt-5 md:block ${isStore ? 'sticky border-b border-white/10 bg-[#0b0c10] pb-3' : 'fixed'}`}>
+      <header
+        ref={desktopHeaderRef}
+        className={`inset-x-0 top-0 z-50 hidden px-4 pt-4 lg:px-8 lg:pt-5 md:block ${isStore ? 'sticky border-b border-white/10 bg-[#0b0c10] pb-3' : 'fixed'}`}
+        style={{
+          transform: desktopNavHidden ? 'translateY(-110%)' : 'translateY(0)',
+          transition: reduceMotion ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+          pointerEvents: desktopNavHidden ? 'none' : undefined,
+        }}
+      >
         <nav
           className="mx-auto flex h-16 max-w-[1720px] items-center justify-between"
           aria-label="Primary navigation"
