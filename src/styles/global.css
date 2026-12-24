@@ -52,6 +52,77 @@ a:focus-visible,
   color: var(--color-ink);
 }
 
+.app-launch-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(238, 62, 55, 0.12), transparent 36%),
+    radial-gradient(ellipse at 16% 78%, rgba(113, 21, 28, 0.15), transparent 44%),
+    radial-gradient(ellipse at 86% 22%, rgba(113, 21, 28, 0.11), transparent 40%),
+    #0b0b10;
+}
+
+.launch-logo {
+  position: relative;
+  z-index: 1;
+  width: min(72vw, 390px);
+  max-height: min(78vh, 540px);
+  filter: drop-shadow(0 0 22px rgba(238, 62, 55, 0.1));
+}
+
+.launch-logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(78vh, 540px);
+  overflow: visible;
+}
+
+.launch-logo .logo-fill {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.launch-logo .logo-strokes {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.launch-logo .logo-white {
+  fill: #fafaf8;
+  stroke: #fafaf8;
+}
+
+.launch-logo .logo-red {
+  fill: #ee3e37;
+  stroke: #ee3e37;
+}
+
+.launch-logo .logo-fill {
+  stroke: none;
+}
+
+.launch-logo .logo-strokes.logo-white {
+  fill: none;
+}
+
+.launch-logo .logo-strokes.logo-red {
+  fill: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-launch-intro {
+    transition: none;
+  }
+}
+
 .hero-fallback {
   background:
     radial-gradient(circle at 72% 48%, rgba(238, 62, 55, 0.14), transparent 24%),

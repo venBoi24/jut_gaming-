@@ -1,5 +1,6 @@
-import { lazy } from 'react'
+import { lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { AppLaunchIntro } from './components/ui/AppLaunchIntro'
 import { SiteLayout } from './layouts/SiteLayout'
 
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })))
@@ -30,9 +31,20 @@ const LegalDraftPage = lazy(() =>
 )
 
 function App() {
+  const [introVisible, setIntroVisible] = useState(true)
+  const appContentRef = useRef<HTMLDivElement>(null)
+  const completeIntro = useCallback(() => setIntroVisible(false), [])
+
+  useEffect(() => {
+    appContentRef.current?.toggleAttribute('inert', introVisible)
+  }, [introVisible])
+
   return (
-    <Routes>
-      <Route element={<SiteLayout />}>
+    <>
+      {introVisible && <AppLaunchIntro onComplete={completeIntro} />}
+      <div ref={appContentRef} aria-hidden={introVisible}>
+        <Routes>
+          <Route element={<SiteLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/games" element={<GamesPage />} />
@@ -120,8 +132,10 @@ function App() {
           }
         />
         <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+          </Route>
+        </Routes>
+      </div>
+    </>
   )
 }
 
