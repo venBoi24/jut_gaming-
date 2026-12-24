@@ -38,19 +38,21 @@ export function AppLaunchIntro({ onComplete }: AppLaunchIntroProps) {
       gsap.set(fills, { attr: { 'fill-opacity': 0 } })
 
       const timeline = gsap.timeline({ onComplete: finish })
-      timeline
-        .to('#emblem-strokes path', {
+      timeline.to('#emblem-strokes path', {
+        strokeDashoffset: 0,
+        duration: 0.58,
+        ease: 'power1.inOut',
+        stagger: 0.12,
+      })
+      gsap.utils.toArray<SVGGElement>('#wordmark-strokes .wordmark-letter').forEach((letter) => {
+        timeline.to(letter.querySelectorAll('path'), {
           strokeDashoffset: 0,
-          duration: 0.58,
+          duration: 0.22,
           ease: 'power1.inOut',
-          stagger: 0.12,
-        })
-        .to('#wordmark-strokes path', {
-          strokeDashoffset: 0,
-          duration: 0.34,
-          ease: 'power1.inOut',
-          stagger: 0.1,
+          stagger: 0.14,
         }, '-=0.08')
+      })
+      timeline
         .to('#underline-strokes path', { strokeDashoffset: 0, duration: 0.48, ease: 'power1.inOut' }, '-=0.08')
         .to(fills, { attr: { 'fill-opacity': 1 }, duration: 0.6, ease: 'power1.out' })
         .to(intro, { autoAlpha: 0, scale: 1.02, duration: 0.65, ease: 'power2.inOut' }, '+=0.2')
