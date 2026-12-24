@@ -141,6 +141,33 @@ a:focus-visible,
   background: linear-gradient(115deg, #050604 0%, #0b0c10 58%, #15151e 100%);
 }
 
+.store-hero-bundle {
+  width: 100%;
+  display: block;
+  height: auto;
+  max-height: 230px;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (min-width: 1024px) {
+  .store-hero-bundle {
+    max-height: 340px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .store-hero-bundle {
+    max-height: 400px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .store-hero-bundle {
+    max-height: 460px;
+  }
+}
+
 .hero-cinematic::before {
   position: absolute;
   inset: 0;

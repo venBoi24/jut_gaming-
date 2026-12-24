@@ -6,7 +6,6 @@ import { ProductCard } from '../components/store/ProductCard'
 import { storeCategories, storeCategoryPath, wheelCategories, wheelProducts, type PeripheralCategory, type StoreCategory } from '../data/store/catalogue'
 import { peripheralProducts } from '../data/store/peripheralProducts'
 import { filterKeys, filterOptions, matchesFilters, readFilters, type FilterKey } from '../data/store/collectionFilters'
-import { productHeroSizes, productImageDimensions, productImageSrcSet } from '../data/store/productImageVariants'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 import { useReducedMotion } from '../lib/motion'
 import { NotFoundPage } from './NotFoundPage'
@@ -44,9 +43,10 @@ export function StorePage() {
   }
   if (legacyWheelQuery) return <Navigate to={`/store/gaming-wheels${search}`} replace />
 
-  const heroImage = wheelProducts.find((product) => product.id === 'moza-r16s-bundle' && product.publicationStatus === 'published')?.image
-  const heroSrcSet = heroImage ? productImageSrcSet(heroImage.src) : undefined
-  const heroDimensions = heroImage ? productImageDimensions(heroImage.src) : undefined
+  const heroImage = {
+    src: '/images/products/PXN/V99/PXN_V99_COMPLETE_TRANSPARENT.webp',
+  }
+  const reduceMotion = useReducedMotion()
   return (
     <div className="overflow-x-clip">
       <section className="relative isolate border-b border-white/10 bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36 md:pt-12">
@@ -64,7 +64,19 @@ export function StorePage() {
               Explore gaming wheels
             </Link>
           </div>
-          {heroImage && <img src={heroImage.src} srcSet={heroSrcSet} sizes={heroSrcSet ? productHeroSizes : undefined} width={heroDimensions?.width} height={heroDimensions?.height} loading="eager" decoding="sync" {...({ fetchpriority: 'high' } as Record<string, string>)} alt="" aria-hidden="true" className="hidden h-[340px] w-full object-contain lg:block xl:h-[400px]" />}
+          <motion.img
+            aria-hidden="true"
+            src={heroImage.src}
+            width={1559}
+            height={739}
+            loading="eager"
+            decoding="sync"
+            {...({ fetchpriority: 'high' } as Record<string, string>)}
+            className="store-hero-bundle mt-8 lg:mt-0"
+            initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.985 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: [0, -8, 0], scale: [1, 1.018, 1] }}
+            transition={reduceMotion ? { duration: 0 } : { opacity: { duration: 0.7 }, y: { duration: 6.5, repeat: Infinity, ease: 'easeInOut' }, scale: { duration: 6.5, repeat: Infinity, ease: 'easeInOut' } }}
+          />
         </div>
       </section>
       <section className="border-b border-white/10 bg-[#101116] px-5 py-10 sm:px-8">
