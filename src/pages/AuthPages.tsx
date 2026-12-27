@@ -129,14 +129,34 @@ function InfoRow({ label, value }: { label: string; value?: string | null }) { r
 
 export function AccountSettingsPage() {
   const { user, loading } = useAuth()
+  const [authUser, setAuthUser] = useState(user)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [refreshing, setRefreshing] = useState(false)
+  const [cooldownUntil, setCooldownUntil] = useState(0)
+  const [clock, setClock] = useState(() => Date.now())
+  useEffect(() => { setAuthUser(user) }, [user])
+  useEffect(() => {
+    if (!cooldownUntil) return
+    const timer = window.setInterval(() => setClock(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [cooldownUntil])
   if (loading) return <Shell title="Account settings"><p className="mt-8 text-white/60">Loading session…</p></Shell>
   if (!user) return <Shell title="Sign in required"><Link className="mt-8 inline-flex rounded-full bg-brand px-6 py-3 text-xs font-black uppercase tracking-[.15em]" to="/sign-in?returnTo=/account/settings">Sign in</Link></Shell>
-  const currentEmail = user.email || ''
-  async function changeEmail(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); const value = new FormData(event.currentTarget).get('email')?.toString().trim() || ''; if (!value) return; const { error: updateError } = await supabase.auth.updateUser({ email: value }, { emailRedirectTo: `${window.location.origin}/auth/callback` }); if (updateError) setError(updateError.message); else setMessage('Check your email to confirm the new address.') }
-  async function resendVerification() { if (!currentEmail) return; setError(''); setMessage(''); const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: currentEmail }); if (resendError) setError(resendError.message); else setMessage('Verification email sent. Check your inbox.') }
-  return <Shell title="Account settings"><AccountNavigation /><section className="mt-8 grid gap-4"><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email address</h2><p className="mt-4 text-sm text-white/65">Current email: <span className="text-white">{user.email}</span></p><form onSubmit={changeEmail} className="mt-6 grid gap-4"><Field label="New email address" name="email" type="email" /><button className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em]">Update email</button></form></div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email verification</h2><p className="mt-4 text-sm text-white/65">Status: <span className="text-brand">{user.email_confirmed_at ? 'Verified' : 'Verification pending'}</span></p>{!user.email_confirmed_at && <button type="button" onClick={() => void resendVerification()} className="mt-5 min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.12em]">Resend verification email</button>}{error && <Notice message={error} error />}{message && <Notice message={message} />}</div><ChangePasswordSection /><Link className="text-sm text-brand" to="/forgot-password">Forgot password?</Link></section></Shell>
+  const currentEmail = authUser?.email || user.email || ''
+  const pendingEmail = authUser?.new_email || ''
+  const cooldownSeconds = Math.max(0, Math.ceil((cooldownUntil - clock) / 1000))
+  async function refreshAuthStatus() {
+    setRefreshing(true); setError('')
+    const { data, error: refreshError } = await supabase.auth.getUser()
+    setRefreshing(false)
+    if (refreshError || !data.user) setError('Unable to refresh your email status. Please try again.')
+    else { setAuthUser(data.user); setMessage('Email status refreshed.') }
+  }
+  async function changeEmail(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); const value = new FormData(event.currentTarget).get('email')?.toString().trim() || ''; if (!value) return; const { error: updateError } = await supabase.auth.updateUser({ email: value }, { emailRedirectTo: `${window.location.origin}/auth/callback` }); if (updateError) setError(updateError.message); else { setMessage('Check the confirmation email(s) to approve the new address.'); await refreshAuthStatus() } }
+  async function resendVerification() { if (!currentEmail || cooldownSeconds > 0) return; setError(''); setMessage(''); const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: currentEmail }); setCooldownUntil(Date.now() + 60000); if (resendError) setError('Unable to resend verification right now. Please wait and try again.'); else setMessage('Verification email sent. Check your inbox.') }
+  async function resendEmailChange() { if (!pendingEmail || cooldownSeconds > 0) return; setError(''); setMessage(''); const { error: resendError } = await supabase.auth.resend({ type: 'email_change', email: pendingEmail }); setCooldownUntil(Date.now() + 60000); if (resendError) setError('Unable to resend the confirmation right now. Please wait before trying again.'); else setMessage('Confirmation email sent. Check the relevant inboxes.') }
+  return <Shell title="Account settings"><AccountNavigation /><section className="mt-8 grid gap-4"><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email address</h2><p className="mt-4 text-sm text-white/65">Current active email: <span className="text-white">{currentEmail}</span></p>{pendingEmail && <p className="mt-2 text-sm text-amber-200">Pending email: <span className="text-white">{pendingEmail}</span></p>}<form onSubmit={changeEmail} className="mt-6 grid gap-4"><Field label="New email address" name="email" type="email" /><button disabled={Boolean(pendingEmail)} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:cursor-not-allowed disabled:opacity-50">{pendingEmail ? 'Confirmation pending' : 'Update email'}</button></form></div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email verification</h2>{pendingEmail ? <><p className="mt-4 text-sm font-bold uppercase tracking-[.12em] text-amber-200">Status: Pending verification</p><p className="mt-3 text-sm leading-6 text-white/65">The pending email is not your active login identifier yet. Complete the confirmation email(s), then refresh this status.</p><div className="mt-5 flex flex-wrap gap-3"><button type="button" onClick={() => void resendEmailChange()} disabled={cooldownSeconds > 0} className="min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.1em] disabled:cursor-wait disabled:opacity-50">{cooldownSeconds > 0 ? `Resend available in ${cooldownSeconds}s` : 'Resend confirmation'}</button><button type="button" onClick={() => void refreshAuthStatus()} disabled={refreshing} className="min-h-11 rounded-full border border-brand/50 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{refreshing ? 'Checking…' : 'Refresh status'}</button></div></> : <><p className="mt-4 text-sm text-white/65">Status: <span className="text-brand">{authUser?.email_confirmed_at ? 'Verified' : 'Verification pending'}</span></p>{!authUser?.email_confirmed_at && <button type="button" onClick={() => void resendVerification()} disabled={cooldownSeconds > 0} className="mt-5 min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{cooldownSeconds > 0 ? `Resend available in ${cooldownSeconds}s` : 'Resend verification email'}</button>}<button type="button" onClick={() => void refreshAuthStatus()} disabled={refreshing} className="ml-3 mt-5 min-h-11 rounded-full border border-brand/50 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{refreshing ? 'Checking…' : 'Refresh status'}</button></>}{error && <Notice message={error} error />}{message && <Notice message={message} />}</div><ChangePasswordSection /><Link className="text-sm text-brand" to="/forgot-password">Forgot password?</Link></section></Shell>
 }
 
 function ChangePasswordSection() {
@@ -158,11 +178,13 @@ function ChangePasswordSection() {
 
 export function AuthCallbackPage() {
   const { user, loading } = useAuth()
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [callbackError, setCallbackError] = useState('')
   const [callbackComplete, setCallbackComplete] = useState(false)
   const [callbackType, setCallbackType] = useState('')
   const [confirmedUser, setConfirmedUser] = useState(user)
+  const [emailChangeVerified, setEmailChangeVerified] = useState(false)
   useEffect(() => {
     if (loading) return
     let active = true
@@ -176,6 +198,7 @@ export function AuthCallbackPage() {
         return
       }
       if (active) setCallbackType(type)
+      const expectedEmail = user?.new_email
       if (code && !user) {
         const { error } = await supabase.auth.exchangeCodeForSession(code)
         if (error) {
@@ -184,12 +207,20 @@ export function AuthCallbackPage() {
         }
       }
       const { data, error } = await supabase.auth.getUser()
-      if (error && !user) {
+      if (error || !data.user) {
         if (active) setCallbackError('This confirmation link is invalid, expired, or no longer available.')
         return
       }
       if (active) {
-        setConfirmedUser(data.user || user)
+        if (type === 'recovery') {
+          navigate('/reset-password', { replace: true })
+          return
+        }
+        if (type === 'email_change') {
+          const confirmed = Boolean(expectedEmail && data.user.email === expectedEmail && !data.user.new_email)
+          setEmailChangeVerified(confirmed)
+        }
+        setConfirmedUser(data.user)
         setCallbackComplete(true)
       }
     }
@@ -199,11 +230,13 @@ export function AuthCallbackPage() {
   const checking = loading || (!callbackComplete && !callbackError)
   const activeUser = confirmedUser || user
   const isEmailChange = callbackType === 'email_change'
+  const emailChangePending = Boolean(activeUser?.new_email)
   const successTitle = isEmailChange ? 'Email address updated' : 'Email confirmation complete'
   const successMessage = isEmailChange ? 'Your email address was updated successfully. You can continue to JUT GAMING.' : 'Your email address is verified. You can continue to JUT GAMING.'
-  return <Shell title={checking ? 'Checking email' : callbackError ? 'Confirmation unavailable' : activeUser?.email_confirmed_at ? successTitle : 'Verification pending'}>
+  const emailChangeIncomplete = isEmailChange && !emailChangePending && !emailChangeVerified
+  return <Shell title={checking ? 'Checking email' : callbackError ? 'Confirmation unavailable' : emailChangePending ? 'Email confirmation pending' : emailChangeIncomplete ? 'Confirmation incomplete' : activeUser?.email_confirmed_at ? successTitle : 'Verification pending'}>
     <p className="mt-8 text-sm leading-6 text-white/65">
-      {checking ? 'Confirming your secure session…' : callbackError || (activeUser?.email_confirmed_at ? successMessage : 'This link may be expired or invalid. Request a new verification email from your account.')}
+      {checking ? 'Confirming your secure session…' : callbackError || (emailChangePending ? 'This confirmation was received, but the new email is not active yet. Complete the remaining confirmation step, then return to Account Settings.' : emailChangeIncomplete ? 'Supabase did not confirm that the pending email became active. Refresh Account Settings and complete any remaining confirmation step.' : (activeUser?.email_confirmed_at ? successMessage : 'This link may be expired or invalid. Request a new verification email from your account.'))}
     </p>
     <Link to={activeUser ? '/account/settings' : '/sign-in'} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]">{activeUser ? 'Continue to Account Settings' : 'Return to sign in'}</Link>
   </Shell>
