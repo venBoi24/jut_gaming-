@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { normalizeUsername, validateUsername } from '../lib/username'
@@ -134,7 +134,7 @@ export function AccountSettingsPage() {
   if (loading) return <Shell title="Account settings"><p className="mt-8 text-white/60">Loading session…</p></Shell>
   if (!user) return <Shell title="Sign in required"><Link className="mt-8 inline-flex rounded-full bg-brand px-6 py-3 text-xs font-black uppercase tracking-[.15em]" to="/sign-in?returnTo=/account/settings">Sign in</Link></Shell>
   const currentEmail = user.email || ''
-  async function changeEmail(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); const value = new FormData(event.currentTarget).get('email')?.toString().trim() || ''; if (!value) return; const { error: updateError } = await supabase.auth.updateUser({ email: value }); if (updateError) setError(updateError.message); else setMessage('Check your email to confirm the new address.') }
+  async function changeEmail(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); const value = new FormData(event.currentTarget).get('email')?.toString().trim() || ''; if (!value) return; const { error: updateError } = await supabase.auth.updateUser({ email: value }, { emailRedirectTo: `${window.location.origin}/auth/callback` }); if (updateError) setError(updateError.message); else setMessage('Check your email to confirm the new address.') }
   async function resendVerification() { if (!currentEmail) return; setError(''); setMessage(''); const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: currentEmail }); if (resendError) setError(resendError.message); else setMessage('Verification email sent. Check your inbox.') }
   return <Shell title="Account settings"><AccountNavigation /><section className="mt-8 grid gap-4"><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email address</h2><p className="mt-4 text-sm text-white/65">Current email: <span className="text-white">{user.email}</span></p><form onSubmit={changeEmail} className="mt-6 grid gap-4"><Field label="New email address" name="email" type="email" /><button className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em]">Update email</button></form></div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email verification</h2><p className="mt-4 text-sm text-white/65">Status: <span className="text-brand">{user.email_confirmed_at ? 'Verified' : 'Verification pending'}</span></p>{!user.email_confirmed_at && <button type="button" onClick={() => void resendVerification()} className="mt-5 min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.12em]">Resend verification email</button>}{error && <Notice message={error} error />}{message && <Notice message={message} />}</div><ChangePasswordSection /><Link className="text-sm text-brand" to="/forgot-password">Forgot password?</Link></section></Shell>
 }
@@ -158,10 +158,53 @@ function ChangePasswordSection() {
 
 export function AuthCallbackPage() {
   const { user, loading } = useAuth()
-  return <Shell title={loading ? 'Checking email' : user?.email_confirmed_at ? 'Email verified' : 'Verification pending'}>
+  const [searchParams] = useSearchParams()
+  const [callbackError, setCallbackError] = useState('')
+  const [callbackComplete, setCallbackComplete] = useState(false)
+  const [callbackType, setCallbackType] = useState('')
+  const [confirmedUser, setConfirmedUser] = useState(user)
+  useEffect(() => {
+    if (loading) return
+    let active = true
+    async function completeCallback() {
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+      const code = searchParams.get('code')
+      const type = searchParams.get('type') || hashParams.get('type') || ''
+      const providerError = searchParams.get('error_description') || hashParams.get('error_description') || searchParams.get('error') || hashParams.get('error')
+      if (providerError) {
+        if (active) setCallbackError('This confirmation link is invalid, expired, or no longer available.')
+        return
+      }
+      if (active) setCallbackType(type)
+      if (code && !user) {
+        const { error } = await supabase.auth.exchangeCodeForSession(code)
+        if (error) {
+          if (active) setCallbackError('This confirmation link is invalid or has expired.')
+          return
+        }
+      }
+      const { data, error } = await supabase.auth.getUser()
+      if (error && !user) {
+        if (active) setCallbackError('This confirmation link is invalid, expired, or no longer available.')
+        return
+      }
+      if (active) {
+        setConfirmedUser(data.user || user)
+        setCallbackComplete(true)
+      }
+    }
+    void completeCallback()
+    return () => { active = false }
+  }, [loading, searchParams, user])
+  const checking = loading || (!callbackComplete && !callbackError)
+  const activeUser = confirmedUser || user
+  const isEmailChange = callbackType === 'email_change'
+  const successTitle = isEmailChange ? 'Email address updated' : 'Email confirmation complete'
+  const successMessage = isEmailChange ? 'Your email address was updated successfully. You can continue to JUT GAMING.' : 'Your email address is verified. You can continue to JUT GAMING.'
+  return <Shell title={checking ? 'Checking email' : callbackError ? 'Confirmation unavailable' : activeUser?.email_confirmed_at ? successTitle : 'Verification pending'}>
     <p className="mt-8 text-sm leading-6 text-white/65">
-      {loading ? 'Confirming your secure session…' : user?.email_confirmed_at ? 'Your email address is verified. You can continue to JUT GAMING.' : 'This link may be expired or invalid. Request a new verification email from your account.'}
+      {checking ? 'Confirming your secure session…' : callbackError || (activeUser?.email_confirmed_at ? successMessage : 'This link may be expired or invalid. Request a new verification email from your account.')}
     </p>
-    <Link to={user ? '/account' : '/sign-in'} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]">{user ? 'Continue to JUT GAMING' : 'Return to sign in'}</Link>
+    <Link to={activeUser ? '/account/settings' : '/sign-in'} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]">{activeUser ? 'Continue to Account Settings' : 'Return to sign in'}</Link>
   </Shell>
 }
