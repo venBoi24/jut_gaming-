@@ -9,7 +9,7 @@ export function publicAssetUrl(source: string): string {
     'HyperX Pulsefire Haste 2 — Black',
     'HyperX Pulsefire Haste 2 - Black',
   )
-  return `${publicAssetBaseUrl}${storagePath}`
+  return `${publicAssetBaseUrl}${encodeURI(storagePath)}`
 }
 
 export function publicAssetSrcSet(srcSet: string | undefined): string | undefined {
