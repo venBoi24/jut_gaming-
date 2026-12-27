@@ -221,6 +221,50 @@ a:focus-visible,
   object-position: center;
 }
 
+.store-category-lock {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.store-category-lock__catalogue {
+  filter: blur(5px);
+  opacity: 0.62;
+  pointer-events: none;
+  user-select: none;
+}
+
+.store-category-lock__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(5, 6, 4, 0.54);
+  pointer-events: none;
+}
+
+.store-category-lock__panel {
+  position: absolute;
+  z-index: 2;
+  top: clamp(2rem, 12vw, 8rem);
+  left: 50%;
+  width: min(90% - 2rem, 34rem);
+  transform: translateX(-50%);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border-color: rgba(250, 250, 248, 0.18);
+  background: rgba(16, 17, 22, 0.9);
+}
+
+@media (max-width: 639px) {
+  .store-category-lock__catalogue {
+    min-height: 48rem;
+  }
+
+  .store-category-lock__panel {
+    top: 2rem;
+    width: calc(100% - 2rem);
+  }
+}
+
 @media (min-width: 1024px) {
   .store-hero-bundle {
     max-height: 340px;

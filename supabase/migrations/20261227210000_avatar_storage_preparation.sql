@@ -1,0 +1,41 @@
+-- Preparation only. Do not apply until avatar schema and Storage changes are
+-- separately approved for the production project.
+
+alter table public.profiles
+  add column if not exists avatar_path text;
+
+-- Storage bucket and storage.objects policies must be applied through an
+-- explicitly approved production Storage change. The intended configuration is:
+-- bucket: avatars
+-- private: true
+-- file size limit: 5 MB
+-- MIME types: image/jpeg, image/png, image/webp
+-- object path prefix: auth.uid()::text
+--
+-- The frontend must use createSignedUrl() for this private bucket. Do not use
+-- getPublicUrl() and do not make the bucket public to bypass authorization.
+--
+-- Intended Storage policies, for separate approval and deployment:
+-- create policy "Users can read their own avatars" on storage.objects
+--   for select to authenticated using (
+--     bucket_id = 'avatars'
+--     and (storage.foldername(name))[1] = (select auth.uid()::text)
+--   );
+-- create policy "Users can upload their own avatars" on storage.objects
+--   for insert to authenticated with check (
+--     bucket_id = 'avatars'
+--     and (storage.foldername(name))[1] = (select auth.uid()::text)
+--   );
+-- create policy "Users can update their own avatars" on storage.objects
+--   for update to authenticated using (
+--     bucket_id = 'avatars'
+--     and (storage.foldername(name))[1] = (select auth.uid()::text)
+--   ) with check (
+--     bucket_id = 'avatars'
+--     and (storage.foldername(name))[1] = (select auth.uid()::text)
+--   );
+-- create policy "Users can delete their own avatars" on storage.objects
+--   for delete to authenticated using (
+--     bucket_id = 'avatars'
+--     and (storage.foldername(name))[1] = (select auth.uid()::text)
+--   );

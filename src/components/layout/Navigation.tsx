@@ -1,16 +1,18 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Gamepad2,
   Home,
   Menu,
-  Play,
   Store,
+  ChevronDown,
+  UserCircle,
   Wrench,
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useReducedMotion } from '../../lib/motion'
+import { useAuth } from '../../lib/auth'
+import { supabase } from '../../lib/supabase'
 import { BrandLogo } from '../ui/BrandLogo'
 
 const desktopLinks = [
@@ -30,10 +32,9 @@ const desktopNavScrollDelta = 16
 
 const mobileLinks = [
   { label: 'Home', to: '/', icon: Home, exact: true },
-  { label: 'Games', to: '/games', icon: Gamepad2, exact: false },
-  { label: 'Gameplay', to: '/gameplay', icon: Play, exact: false },
   { label: 'Setup', to: '/setup', icon: Wrench, exact: false },
   { label: 'Store', to: '/store', icon: Store, exact: false },
+  { label: 'Account', to: '/account', icon: UserCircle, exact: false },
 ]
 
 const menuLinks = [
@@ -60,7 +61,37 @@ export function Navigation() {
   const lastScrollYRef = useRef(0)
   const location = useLocation()
   const reduceMotion = useReducedMotion()
+  const { user, signOut } = useAuth()
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [profile, setProfile] = useState<{ username: string; avatar_path: string | null; avatarUrl?: string } | null>(null)
   const isStore = location.pathname === '/store' || location.pathname.startsWith('/store/')
+  const initials = (profile?.username || user?.email || 'A').slice(0, 1).toUpperCase()
+
+  useEffect(() => {
+    setAccountOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    let active = true
+    const loadProfile = () => {
+      if (!user) {
+        setProfile(null)
+        return
+      }
+      supabase.from('profiles').select('username,avatar_path').eq('id', user.id).maybeSingle().then(async ({ data }) => {
+        if (!active || !data) return
+        const signed = data.avatar_path ? await supabase.storage.from('avatars').createSignedUrl(data.avatar_path, 300) : { data: null }
+        if (active) setProfile({ ...data, avatarUrl: signed.data?.signedUrl })
+      })
+    }
+    loadProfile()
+    const handleProfileUpdate = () => loadProfile()
+    window.addEventListener('jut-profile-updated', handleProfileUpdate)
+    return () => {
+      active = false
+      window.removeEventListener('jut-profile-updated', handleProfileUpdate)
+    }
+  }, [user])
 
   const closeMenu = (restoreFocus = true) => {
     setMenuOpen(false)
@@ -225,7 +256,7 @@ export function Navigation() {
           </Link>
 
           <div
-            className="desktop-glass-nav flex h-11 items-center rounded-full px-1.5"
+            className="desktop-glass-nav relative flex h-11 items-center rounded-full px-1.5"
             style={{ isolation: 'isolate' }}
           >
             {desktopLinks.map((link) => (
@@ -252,6 +283,33 @@ export function Navigation() {
                 )}
               </NavLink>
             ))}
+            <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/15" />
+            {user ? (
+              <>
+                <button
+                  type="button"
+                  aria-label="Open account menu"
+                  aria-expanded={accountOpen}
+                  onClick={() => setAccountOpen((open) => !open)}
+                  className="flex h-9 w-9 items-center justify-center gap-0.5 overflow-hidden rounded-full border border-white/20 bg-[#15151e] text-sm font-black text-brand transition hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                >
+                  {profile?.avatarUrl ? (
+                    <img src={profile.avatarUrl} alt="" className="h-full w-full object-cover" />
+                  ) : initials}
+                  <ChevronDown size={11} aria-hidden="true" className="hidden text-white/50 xl:block" />
+                </button>
+                {accountOpen && (
+                  <div className="absolute right-0 top-14 z-50 w-56 rounded-2xl border border-white/12 bg-[#101116]/95 p-2 shadow-2xl backdrop-blur-xl">
+                    <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Account</p>
+                    <Link to="/account/profile" onClick={() => setAccountOpen(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-xs font-bold uppercase tracking-[0.1em] text-white/80 hover:bg-white/5 hover:text-white"><UserCircle size={16} /> My Profile</Link>
+                    <Link to="/account/settings" onClick={() => setAccountOpen(false)} className="flex min-h-11 items-center rounded-xl px-3 text-xs font-bold uppercase tracking-[0.1em] text-white/80 hover:bg-white/5 hover:text-white">Account Settings</Link>
+                    <button type="button" onClick={() => { setAccountOpen(false); void signOut() }} className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-xs font-bold uppercase tracking-[0.1em] text-brand hover:bg-brand/10">Sign out</button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <Link to="/sign-in" aria-label="Sign in or create account" className="grid h-9 w-9 place-items-center rounded-full border border-white/20 text-white/75 hover:border-brand hover:text-brand"><UserCircle size={18} /></Link>
+            )}
           </div>
         </nav>
       </header>
@@ -354,6 +412,21 @@ export function Navigation() {
                   {link.label}
                 </NavLink>
               ))}
+            </div>
+            <div className="mt-2 border-t border-white/10 pt-2">
+              {user ? (
+                <>
+                  <Link to="/account" onClick={() => closeMenu(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-xs font-bold uppercase tracking-[0.12em] text-white/80 hover:bg-white/5 hover:text-white">
+                    <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full border border-white/20 bg-[#15151e] text-brand">
+                      {profile?.avatarUrl ? <img src={profile.avatarUrl} alt="" className="h-full w-full object-cover" /> : initials}
+                    </span>
+                    My Profile
+                  </Link>
+                  <button type="button" onClick={() => { closeMenu(false); void signOut() }} className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-xs font-bold uppercase tracking-[0.12em] text-brand hover:bg-brand/10">Sign out</button>
+                </>
+              ) : (
+                <Link to="/sign-in" onClick={() => closeMenu(false)} className="flex min-h-11 items-center rounded-xl px-3 text-xs font-bold uppercase tracking-[0.12em] text-brand hover:bg-brand/10">Sign in / Create account</Link>
+              )}
             </div>
           </motion.aside>
         )}

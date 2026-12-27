@@ -9,6 +9,9 @@ import { filterKeys, filterOptions, matchesFilters, readFilters, type FilterKey 
 import { usePageMetadata } from '../hooks/usePageMetadata'
 import { useReducedMotion } from '../lib/motion'
 import { NotFoundPage } from './NotFoundPage'
+import { StoreCategoryLock } from '../components/store/StoreCategoryLock'
+import { useAuth } from '../lib/auth'
+import { publicAssetUrl } from '../lib/media'
 
 const pageSize = 12
 
@@ -66,7 +69,7 @@ export function StorePage() {
           </div>
           <motion.img
             aria-hidden="true"
-            src={heroImage.src}
+            src={publicAssetUrl(heroImage.src)}
             width={1559}
             height={739}
             loading="eager"
@@ -91,6 +94,7 @@ export function StorePage() {
 
 export function StoreCategoryPage() {
   const { category: slug } = useParams()
+  const { user, loading } = useAuth()
   const category = storeCategories.find((item) => storeCategoryPath(item) === `/store/${slug}`)
   usePageMetadata(
     category ? `${category} | JUT GAMING` : 'Page Not Found | JUT GAMING',
@@ -109,7 +113,13 @@ export function StoreCategoryPage() {
           <CategoryNavigation current={category} />
         </div>
       </div>
-      {category === 'Gaming Wheels' ? <WheelCollection /> : <PeripheralCollection category={category} />}
+      {loading || user ? (
+        category === 'Gaming Wheels' ? <WheelCollection /> : <PeripheralCollection category={category} />
+      ) : (
+        <StoreCategoryLock>
+          {category === 'Gaming Wheels' ? <WheelCollection /> : <PeripheralCollection category={category} />}
+        </StoreCategoryLock>
+      )}
     </div>
   )
 }

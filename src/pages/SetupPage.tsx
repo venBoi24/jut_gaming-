@@ -1,6 +1,7 @@
 import { ArrowRight, Gauge, MonitorCog, Settings2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { usePageMetadata } from '../hooks/usePageMetadata'
+import { ProtectedContentSection } from '../components/auth/ProtectedContentSection'
 
 const confirmedInterests = [
   {
@@ -164,6 +165,8 @@ export function SetupPage() {
           </div>
         </div>
       </section>
+
+      <ProtectedContentSection type="SETUP" />
 
       <section className="px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px] rounded-2xl border border-brand/20 bg-[linear-gradient(120deg,rgba(238,62,55,0.08),rgba(16,17,22,0.8)_48%,rgba(11,12,16,0.95))] p-6 sm:p-10 lg:p-14">

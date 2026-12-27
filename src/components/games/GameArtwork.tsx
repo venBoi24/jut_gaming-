@@ -1,5 +1,6 @@
 import { ImageOff } from 'lucide-react'
 import type { GameProfile } from '../../data/games'
+import { publicAssetUrl } from '../../lib/media'
 
 interface GameArtworkProps {
   game: Pick<GameProfile, 'title' | 'artwork'>
@@ -13,7 +14,7 @@ export function GameArtwork({ game, className = '', priority = false }: GameArtw
       <div className={`relative overflow-hidden bg-[#101116] ${className}`}>
         <div className="absolute inset-0">
           <img
-            src={game.artwork.src}
+            src={publicAssetUrl(game.artwork.src)}
             alt={game.artwork.alt}
             width={game.artwork.width}
             height={game.artwork.height}

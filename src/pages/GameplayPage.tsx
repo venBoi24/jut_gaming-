@@ -1,6 +1,7 @@
 import { ArrowRight, Clapperboard, ExternalLink, Gamepad2, Play } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { usePageMetadata } from '../hooks/usePageMetadata'
+import { ProtectedContentSection } from '../components/auth/ProtectedContentSection'
 
 interface GameplayVideo {
   id: string
@@ -160,6 +161,8 @@ export function GameplayPage() {
           )}
         </div>
       </section>
+
+      <ProtectedContentSection type="GAMEPLAY" />
 
       <section className="border-y border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
         <div className="mx-auto flex max-w-[1720px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">

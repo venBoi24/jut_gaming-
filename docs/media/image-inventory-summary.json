@@ -1,0 +1,16 @@
+{
+  "total_files": 245,
+  "unique_files": 244,
+  "duplicate_files": 1,
+  "unreferenced_files": 96,
+  "total_bytes": 45203609,
+  "public_candidates": 239,
+  "protected_candidates": 6,
+  "avatar_assets": 0,
+  "missing_files": 0,
+  "uploaded_to_production": 0,
+  "notes": [
+    "Visibility and upload status are local planning metadata; no production uploads were performed.",
+    "Duplicate groups are SHA-256 exact-content matches."
+  ]
+}

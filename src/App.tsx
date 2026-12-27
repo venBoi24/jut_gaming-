@@ -1,7 +1,8 @@
 import { lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLaunchIntro } from './components/ui/AppLaunchIntro'
 import { SiteLayout } from './layouts/SiteLayout'
+import { AuthProvider } from './lib/auth'
 
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })))
 const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })))
@@ -29,6 +30,13 @@ const ContactSupportPage = lazy(() =>
 const LegalDraftPage = lazy(() =>
   import('./pages/LegalDraftPage').then((module) => ({ default: module.LegalDraftPage })),
 )
+const SignUpPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.SignUpPage })))
+const SignInPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.SignInPage })))
+const ForgotPasswordPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.ForgotPasswordPage })))
+const ResetPasswordPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.ResetPasswordPage })))
+const AccountPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.AccountPage })))
+const AccountSettingsPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.AccountSettingsPage })))
+const AuthCallbackPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.AuthCallbackPage })))
 
 function App() {
   const [introVisible, setIntroVisible] = useState(true)
@@ -40,11 +48,21 @@ function App() {
   }, [introVisible])
 
   return (
+    <AuthProvider>
     <>
       {introVisible && <AppLaunchIntro onComplete={completeIntro} />}
       <div ref={appContentRef} aria-hidden={introVisible}>
         <Routes>
           <Route element={<SiteLayout />}>
+        <Route path="/sign-up" element={<SignUpPage />} />
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/account" element={<Navigate to="/account/profile" replace />} />
+        <Route path="/account/profile" element={<AccountPage />} />
+        <Route path="/account/settings" element={<AccountSettingsPage />} />
+        <Route path="/account/security" element={<Navigate to="/account/settings" replace />} />
+        <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/games" element={<GamesPage />} />
@@ -136,6 +154,7 @@ function App() {
         </Routes>
       </div>
     </>
+    </AuthProvider>
   )
 }
 

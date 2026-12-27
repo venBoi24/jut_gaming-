@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import type { StoreProduct } from '../../data/store/catalogue'
 import { productCardSizes, productDetailSizes, productImageDimensions, productImageSrcSet, productLightboxSizes } from '../../data/store/productImageVariants'
 import { useReducedMotion } from '../../lib/motion'
+import { publicAssetSrcSet, publicAssetUrl } from '../../lib/media'
 
 type ProductImage = NonNullable<StoreProduct['image']>
 
@@ -25,11 +26,11 @@ function StoreImage({
   onFatal?: () => void
 }) {
   const [tierless, setTierless] = useState(false)
-  const srcSet = tierless ? undefined : productImageSrcSet(image.src)
+  const srcSet = tierless ? undefined : publicAssetSrcSet(productImageSrcSet(image.src))
   const dimensions = productImageDimensions(image.src)
   return (
     <img
-      src={image.src}
+      src={publicAssetUrl(image.src)}
       srcSet={srcSet}
       sizes={srcSet ? sizes : undefined}
       width={dimensions?.width}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { ProductCard } from '../components/store/ProductCard'
 import { ProductMedia } from '../components/store/ProductMedia'
 import { PlatformIndicators } from '../components/store/PlatformIndicators'
@@ -9,6 +9,9 @@ import { priceFor, priceLabelFor } from '../data/store/pricing'
 import { getPlatformInfo } from '../data/store/collectionData'
 import { peripheralProducts } from '../data/store/peripheralProducts'
 import { usePageMetadata } from '../hooks/usePageMetadata'
+import { ProtectedProductDetails } from '../components/store/ProtectedProductDetails'
+import { useAuth } from '../lib/auth'
+import { publicAssetUrl } from '../lib/media'
 
 function ComponentList({ title, items, empty }: { title: string; items?: ProductComponent[]; empty: string }) {
   return (
@@ -32,7 +35,11 @@ function ComponentList({ title, items, empty }: { title: string; items?: Product
 
 export function StoreProductPage() {
   const { id } = useParams()
+  const location = useLocation()
+  const { user, loading } = useAuth()
+  const [variantName, setVariantName] = useState<string>()
   const product = [...wheelProducts, ...peripheralProducts].find((item) => item.id === id && item.publicationStatus === 'published')
+  const peripheralProduct = peripheralProducts.find((item) => item.id === product?.id)
   usePageMetadata(
     product ? `${product.name} | JUT GAMING` : 'Product not found | JUT GAMING',
     product ? `Explore ${product.name} and its verified product details.` : 'This Store product is not available.',
@@ -47,8 +54,11 @@ export function StoreProductPage() {
       </section>
     )
   }
+  if (!loading && !user) {
+    const categoryPath = peripheralProduct ? storeCategoryPath(peripheralProduct.category) : '/store/gaming-wheels'
+    return <Navigate to={`${categoryPath}?returnTo=${encodeURIComponent(`${location.pathname}${location.search}`)}`} replace />
+  }
 
-  const [variantName, setVariantName] = useState<string>()
   const activeVariant = product.variants?.find((variant) => variant.name === variantName) ?? product.variants?.[0]
   const variantImage: ProductImage | undefined = activeVariant?.image
   const price = priceFor(product)
@@ -121,7 +131,7 @@ export function StoreProductPage() {
                         onClick={() => setVariantName(variant.name)}
                         className={`inline-flex min-h-11 items-center gap-3 rounded-full border px-4 text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${variant.name === activeVariant?.name ? 'border-brand bg-brand/10' : 'border-white/20'}`}
                       >
-                        <img src={variant.image.src} alt="" aria-hidden="true" className="h-7 w-7 rounded-full border border-white/15 bg-[#15151b] object-contain p-0.5" />
+                        <img src={publicAssetUrl(variant.image.src)} alt="" aria-hidden="true" className="h-7 w-7 rounded-full border border-white/15 bg-[#15151b] object-contain p-0.5" />
                         {variant.name}
                       </button>
                     ))}
@@ -138,6 +148,7 @@ export function StoreProductPage() {
                 ) : <p className="mt-3 text-sm text-white/50">Detailed specifications have not yet been verified.</p>}
                 <p className="mt-4 text-sm leading-6 text-white/60">Platforms: {product.platforms ?? 'Not yet verified'}</p>
               </div>
+              <ProtectedProductDetails productId={product.id} />
             </div>
             <div className="lg:hidden">
               <ProductCard key={product.id} product={product} showDetailsLink={false} imageOverride={variantImage} />

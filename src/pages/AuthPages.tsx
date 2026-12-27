@@ -1,0 +1,167 @@
+import { FormEvent, useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { useAuth } from '../lib/auth'
+import { normalizeUsername, validateUsername } from '../lib/username'
+import { AccountNavigation } from '../components/auth/AccountNavigation'
+
+function Shell({ title, children }: { title: string; children: React.ReactNode }) {
+  return <section className="min-h-[calc(100vh-80px)] px-5 pb-20 pt-32 sm:px-8"><div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-[#101116]/90 p-6 shadow-2xl sm:p-10"><p className="text-xs font-bold uppercase tracking-[.24em] text-brand">JUT GAMING / Account</p><h1 className="display-type mt-4 text-5xl uppercase leading-none">{title}</h1>{children}</div></section>
+}
+function Field({ label, name, type = 'text', required = true, defaultValue }: { label: string; name: string; type?: string; required?: boolean; defaultValue?: string }) { return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<input name={name} type={type} required={required} defaultValue={defaultValue} className="min-h-12 rounded-xl border border-white/15 bg-white/[.04] px-4 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /></label> }
+function Notice({ message, error = false }: { message: string; error?: boolean }) { return <p role={error ? 'alert' : 'status'} className={`mt-4 text-sm ${error ? 'text-red-300' : 'text-green-300'}`}>{message}</p> }
+function PasswordField({ label, name }: { label: string; name: string }) { const [visible, setVisible] = useState(false); return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<span className="relative"><input name={name} type={visible ? 'text' : 'password'} required className="min-h-12 w-full rounded-xl border border-white/15 bg-white/[.04] px-4 pr-20 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /><button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-3 text-[10px] font-bold uppercase tracking-wider text-white/50 hover:text-white">{visible ? 'Hide' : 'Show'}</button></span></label> }
+
+export function SignUpPage() {
+  const [message, setMessage] = useState(''); const [error, setError] = useState('')
+  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); const data = new FormData(event.currentTarget); const password = String(data.get('password')); if (password !== data.get('confirmPassword')) return setError('Passwords do not match.'); const username = normalizeUsername(String(data.get('username'))); const usernameError = validateUsername(username); if (usernameError) return setError(usernameError); const { error } = await supabase.auth.signUp({ email: String(data.get('email')), password, options: { emailRedirectTo: `${window.location.origin}/auth/callback`, data: { full_name: data.get('fullName'), username, phone: data.get('phone') } } }); if (error) setError(error.message.includes('username') ? 'That username is already in use.' : error.message); else setMessage('Account created. Check your email to verify your address before signing in.') }
+  return <Shell title="Create account"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Full name" name="fullName" /><Field label="Username" name="username" /><Field label="Phone number" name="phone" type="tel" /><Field label="Email" name="email" type="email" /><PasswordField label="Password" name="password" /><PasswordField label="Confirm password" name="confirmPassword" />{error && <Notice message={error} error />}{message && <Notice message={message} />}<button className="mt-3 min-h-12 rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em] hover:bg-[#ff514a]">Create account</button><p className="text-center text-sm text-white/55">Already a member? <Link className="text-brand" to="/sign-in">Sign in</Link></p></form></Shell>
+}
+export function SignInPage() {
+  const navigate = useNavigate(); const location = useLocation(); const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(''); setSubmitting(true)
+    const data = new FormData(event.currentTarget)
+    const identifier = String(data.get('username')).trim()
+    const password = String(data.get('password'))
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
+    const result = isEmail
+      ? await supabase.auth.signInWithPassword({ email: identifier, password })
+      : await supabase.functions.invoke('sign-in-with-username', { body: { username: identifier, password } })
+    if (isEmail) {
+      if (result.error) setError('Invalid username/email or password. Please try again.')
+      else navigate(new URLSearchParams(location.search).get('returnTo') || '/')
+    } else if (result.error || !result.data?.session) {
+      setError('Invalid username/email or password. Please try again.')
+    } else {
+      const { error: sessionError } = await supabase.auth.setSession(result.data.session)
+      if (sessionError) setError('Unable to start your session.')
+      else navigate(new URLSearchParams(location.search).get('returnTo') || '/')
+    }
+    setSubmitting(false)
+  }
+  return <Shell title="Sign in"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Username or email address" name="username" /><PasswordField label="Password" name="password" />{error && <Notice message={error} error />}<button disabled={submitting} className="mt-3 min-h-12 rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Signing in…' : 'Sign in'}</button><Link className="text-center text-sm text-brand" to="/forgot-password">Forgot password?</Link><p className="text-center text-sm text-white/55">New here? <Link className="text-brand" to="/sign-up">Create an account</Link></p></form></Shell>
+}
+export function ForgotPasswordPage() {
+  const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [submitting, setSubmitting] = useState(false)
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setError(''); setSubmitting(true)
+    const email = String(new FormData(e.currentTarget).get('email')).trim()
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` })
+    if (resetError) setError('Unable to send the reset link. Please try again.')
+    else setMessage('If that email is registered, a reset link is on its way. Check your inbox.')
+    setSubmitting(false)
+  }
+  return <Shell title="Reset password"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Email address" name="email" type="email" />{error && <Notice message={error} error />}{message && <Notice message={message} />}<button disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Sending…' : 'Send reset link'}</button><Link className="text-center text-sm text-brand" to="/sign-in">Back to sign in</Link></form></Shell>
+}
+export function ResetPasswordPage() {
+  const { session, loading } = useAuth(); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [success, setSuccess] = useState(false); const [submitting, setSubmitting] = useState(false)
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setError(''); setMessage('')
+    const data = new FormData(e.currentTarget); const password = String(data.get('password')); const confirm = String(data.get('confirmPassword'))
+    if (password.length < 8) return setError('Use at least 8 characters.')
+    if (password !== confirm) return setError('Passwords do not match.')
+    setSubmitting(true)
+    const { error: updateError } = await supabase.auth.updateUser({ password })
+    setSubmitting(false)
+    if (updateError) setError(updateError.message)
+    else { setSuccess(true); e.currentTarget.reset() }
+  }
+  if (!loading && !session) return <Shell title="Reset link unavailable"><p className="mt-8 text-sm leading-6 text-white/65">This recovery link is missing, expired, or invalid.</p><Link className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]" to="/forgot-password">Request another reset link</Link></Shell>
+  if (success) return <Shell title="Password updated successfully"><p className="mt-8 text-sm leading-6 text-white/65">Your password has been changed successfully. You can now sign in using your new password.</p><Link className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]" to="/sign-in">Sign in now</Link><Link className="ml-4 text-sm text-brand" to="/">Back to home</Link></Shell>
+  return <Shell title="Choose a new password"><form onSubmit={submit} className="mt-8 grid gap-4"><PasswordField label="New password" name="password" /><PasswordField label="Confirm new password" name="confirmPassword" />{error && <Notice message={error} error />}{message && <Notice message={message} />}<button disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Updating…' : 'Update password'}</button></form></Shell>
+}
+export function AccountPage() {
+  const { user, loading, signOut } = useAuth(); const navigate = useNavigate()
+  const [profile, setProfile] = useState({ full_name: '', username: '', phone: '', avatar_path: '' }); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [avatarPreview, setAvatarPreview] = useState(''); const [avatarUrl, setAvatarUrl] = useState(''); const [editing, setEditing] = useState(false); const [saving, setSaving] = useState(false); const [profileLoading, setProfileLoading] = useState(false); const [profileLoaded, setProfileLoaded] = useState(false)
+  async function loadProfile() { if (!user) return; setProfileLoading(true); setProfileLoaded(false); setError(''); const { data: authData, error: authError } = await supabase.auth.getUser(); if (authError || !authData.user || authData.user.id !== user.id) { setProfileLoading(false); setError('Your authenticated session could not be verified. Please sign in again.'); return } const { data, error } = await supabase.from('profiles').select('full_name,username,phone,avatar_path').eq('id', authData.user.id).maybeSingle(); setProfileLoading(false); if (error) { setError(error.code === '42501' ? 'Your profile cannot be read because your account does not currently have profile access.' : `Unable to load your profile: ${error.message}`); return } if (!data) { setError('Your profile record has not been created yet.'); return } setProfile({ ...data, phone: data.phone || '', avatar_path: data.avatar_path || '' }); setProfileLoaded(true) }
+  useEffect(() => { loadProfile() }, [user])
+  useEffect(() => { let active = true; if (!profile.avatar_path) { setAvatarUrl(''); return () => { active = false } }; supabase.storage.from('avatars').createSignedUrl(profile.avatar_path, 300).then(({ data }) => { if (active) setAvatarUrl(data?.signedUrl || '') }); return () => { active = false } }, [profile.avatar_path])
+  async function save(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); if (!user) return setError('Your session has expired. Please sign in again.'); const data = new FormData(event.currentTarget); const fullName = String(data.get('fullName')).trim(); const username = normalizeUsername(String(data.get('username'))); const phone = String(data.get('phone')).trim(); const usernameError = validateUsername(username); if (usernameError) return setError(usernameError); const changes: { full_name?: string; username?: string; phone?: string } = {}; if (fullName !== profile.full_name) changes.full_name = fullName; if (username !== profile.username) changes.username = username; if (phone !== profile.phone) changes.phone = phone; if (Object.keys(changes).length === 0) { setEditing(false); return } setSaving(true); const { error } = await supabase.from('profiles').update(changes).eq('id', user.id); setSaving(false); if (error) setError(error.code === '23505' ? 'That username is already in use.' : error.message); else { await loadProfile(); setMessage('Profile updated.'); setEditing(false); window.dispatchEvent(new Event('jut-profile-updated')) } }
+  async function avatarUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file || !user) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5_000_000) {
+      setError('Choose a JPG, PNG, or WebP image under 5 MB.')
+      return
+    }
+    setAvatarPreview(URL.createObjectURL(file))
+    const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1]
+    const previousPath = profile.avatar_path
+    const path = `${user.id}/${crypto.randomUUID()}.${extension}`
+    const { error: uploadError } = await supabase.storage.from('avatars').upload(path, file, {
+      upsert: false,
+      contentType: file.type,
+      cacheControl: '3600',
+    })
+    if (uploadError) {
+      setError(uploadError.message)
+      return
+    }
+    const { error: updateError } = await supabase.from('profiles').update({ avatar_path: path }).eq('id', user.id)
+    if (updateError) {
+      await supabase.storage.from('avatars').remove([path])
+      setError(updateError.message)
+      return
+    }
+    if (previousPath) {
+      const { error: cleanupError } = await supabase.storage.from('avatars').remove([previousPath])
+      if (cleanupError) {
+        setError('Profile updated, but the previous picture could not be removed.')
+        return
+      }
+    }
+    setMessage('Profile picture updated.')
+    window.dispatchEvent(new Event('jut-profile-updated'))
+    await loadProfile()
+  }
+  if (loading) return <Shell title="Account"><p className="mt-8 text-white/60">Loading session…</p></Shell>
+  if (!user) return <Shell title="Sign in required"><p className="mt-8 text-white/60">Your account is the key to protected JUT content.</p><Link className="mt-6 inline-flex rounded-full bg-brand px-6 py-3 text-xs font-black uppercase tracking-[.15em]" to="/sign-in?returnTo=/account">Sign in</Link></Shell>
+  if (profileLoading || !profileLoaded) return <Shell title="My profile"><p className="mt-8 text-sm text-white/65">{profileLoading ? 'Loading your profile…' : error}</p>{!profileLoading && error && <button type="button" onClick={() => void loadProfile()} className="mt-6 min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em]">Retry</button>}</Shell>
+  const avatar = avatarPreview || avatarUrl
+  const initials = (profile.username || profile.full_name || user.email || 'A').slice(0, 1).toUpperCase()
+  return <Shell title="My profile"><AccountNavigation /><div className="mt-8 flex flex-col gap-6 rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"><div className="flex items-center gap-4"><div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full border border-white/15 bg-white/5 text-3xl font-black text-brand">{avatar ? <img src={avatar} alt="Profile avatar" className="h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = 'none' }} /> : initials}</div><div><p className="text-xl font-bold text-white">{profile.full_name || 'Not provided'}</p><p className="mt-1 text-sm text-white/55">@{profile.username || 'Not provided'}</p><p className="mt-2 inline-flex rounded-full border border-brand/40 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-brand">{user.email_confirmed_at ? 'Email verified' : 'Verification pending'}</p></div></div><button type="button" onClick={() => { setEditing(true); setMessage(''); setError('') }} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em]">Edit profile</button></div>{editing ? <form key={`${profile.username}-${profile.full_name}-${profile.phone}`} onSubmit={save} className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-[#15151e] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Edit profile</h2><div className="flex items-center gap-4"><div className="grid h-16 w-16 place-items-center overflow-hidden rounded-full border border-white/15 bg-white/5 text-xl font-black text-brand">{avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : initials}</div><label className="cursor-pointer rounded-full border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-[.1em] hover:border-brand">Edit photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={avatarUpload} className="sr-only" /></label></div><Field label="Full name" name="fullName" defaultValue={profile.full_name} /><Field label="Username" name="username" defaultValue={profile.username} /><Field label="Phone number" name="phone" type="tel" defaultValue={profile.phone} />{error && <Notice message={error} error />}{message && <Notice message={message} />}<div className="flex flex-wrap gap-3"><button disabled={saving} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:opacity-60">{saving ? 'Saving…' : 'Save changes'}</button><button type="button" onClick={() => { setEditing(false); setAvatarPreview(''); setError(''); setMessage('') }} className="min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.12em]">Cancel</button></div></form> : <><div className="mt-6 grid gap-4 sm:grid-cols-2"><InfoCard title="Personal information"><InfoRow label="Full name" value={profile.full_name} /><InfoRow label="Username" value={profile.username ? `@${profile.username}` : ''} /><InfoRow label="Phone number" value={profile.phone} /></InfoCard><InfoCard title="Account information"><InfoRow label="Email address" value={user.email} /><InfoRow label="Email status" value={user.email_confirmed_at ? 'Verified' : 'Not verified'} /><InfoRow label="Member since" value={user.created_at ? new Date(user.created_at).toLocaleDateString() : ''} /></InfoCard>  </div></>}<button onClick={async () => { await signOut(); navigate('/') }} className="mt-8 rounded-full border border-white/20 px-6 py-3 text-xs font-black uppercase tracking-[.15em] hover:border-brand">Log out</button></Shell>
+}
+
+function InfoCard({ title, children }: { title: string; children: React.ReactNode }) { return <section className="rounded-2xl border border-white/10 bg-white/[.03] p-5"><h2 className="display-type text-2xl uppercase">{title}</h2><div className="mt-4 grid gap-4">{children}</div></section> }
+function InfoRow({ label, value }: { label: string; value?: string | null }) { return <div><p className="text-[10px] font-bold uppercase tracking-[.14em] text-white/40">{label}</p><p className="mt-1 break-words text-sm text-white/80">{value || 'Not provided'}</p></div> }
+
+export function AccountSettingsPage() {
+  const { user, loading } = useAuth()
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  if (loading) return <Shell title="Account settings"><p className="mt-8 text-white/60">Loading session…</p></Shell>
+  if (!user) return <Shell title="Sign in required"><Link className="mt-8 inline-flex rounded-full bg-brand px-6 py-3 text-xs font-black uppercase tracking-[.15em]" to="/sign-in?returnTo=/account/settings">Sign in</Link></Shell>
+  const currentEmail = user.email || ''
+  async function changeEmail(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); const value = new FormData(event.currentTarget).get('email')?.toString().trim() || ''; if (!value) return; const { error: updateError } = await supabase.auth.updateUser({ email: value }); if (updateError) setError(updateError.message); else setMessage('Check your email to confirm the new address.') }
+  async function resendVerification() { if (!currentEmail) return; setError(''); setMessage(''); const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: currentEmail }); if (resendError) setError(resendError.message); else setMessage('Verification email sent. Check your inbox.') }
+  return <Shell title="Account settings"><AccountNavigation /><section className="mt-8 grid gap-4"><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email address</h2><p className="mt-4 text-sm text-white/65">Current email: <span className="text-white">{user.email}</span></p><form onSubmit={changeEmail} className="mt-6 grid gap-4"><Field label="New email address" name="email" type="email" /><button className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em]">Update email</button></form></div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email verification</h2><p className="mt-4 text-sm text-white/65">Status: <span className="text-brand">{user.email_confirmed_at ? 'Verified' : 'Verification pending'}</span></p>{!user.email_confirmed_at && <button type="button" onClick={() => void resendVerification()} className="mt-5 min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.12em]">Resend verification email</button>}{error && <Notice message={error} error />}{message && <Notice message={message} />}</div><ChangePasswordSection /><Link className="text-sm text-brand" to="/forgot-password">Forgot password?</Link></section></Shell>
+}
+
+function ChangePasswordSection() {
+  const [message, setMessage] = useState('')
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const password = String(data.get('password'))
+    const confirmation = String(data.get('confirmPassword'))
+    if (password.length < 8) return setMessage('Use at least 8 characters.')
+    if (password !== confirmation) return setMessage('Passwords do not match.')
+    const { error } = await supabase.auth.updateUser({ password })
+    setMessage(error ? error.message : 'Password updated successfully.')
+    if (!error) event.currentTarget.reset()
+  }
+
+  return <form id="password-management" onSubmit={submit} className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Change password</h2><div className="mt-5 grid gap-4"><PasswordField label="New password" name="password" /><PasswordField label="Confirm new password" name="confirmPassword" /><p className="text-xs text-white/45">Password strength: use at least 8 characters; longer passwords are stronger.</p><button className="min-h-12 rounded-full border border-white/20 text-xs font-black uppercase tracking-[.15em] hover:border-brand">Update password</button>{message && <Notice message={message} error={message.includes('Use ') || message.includes('match') || message.includes('failed')}/>}</div></form>
+}
+
+export function AuthCallbackPage() {
+  const { user, loading } = useAuth()
+  return <Shell title={loading ? 'Checking email' : user?.email_confirmed_at ? 'Email verified' : 'Verification pending'}>
+    <p className="mt-8 text-sm leading-6 text-white/65">
+      {loading ? 'Confirming your secure session…' : user?.email_confirmed_at ? 'Your email address is verified. You can continue to JUT GAMING.' : 'This link may be expired or invalid. Request a new verification email from your account.'}
+    </p>
+    <Link to={user ? '/account' : '/sign-in'} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]">{user ? 'Continue to JUT GAMING' : 'Return to sign in'}</Link>
+  </Shell>
+}
