@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import {
   checkAdminAccess,
@@ -57,6 +57,7 @@ function PasswordInput({
 
 export function AdminAccountSetupPage() {
   const { user, loading } = useAuth()
+  const navigate = useNavigate()
   const [status, setStatus] = useState<SetupStatus>('checking')
   const [statusMessage, setStatusMessage] = useState('')
   const [error, setError] = useState('')
@@ -65,6 +66,10 @@ export function AdminAccountSetupPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
   const [strength, setStrength] = useState<boolean[]>(() => evaluatePasswordStrength(''))
+
+  useEffect(() => {
+    if (status === 'completed') navigate('/admin/users', { replace: true })
+  }, [navigate, status])
 
   useEffect(() => {
     if (loading) return
