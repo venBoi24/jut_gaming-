@@ -308,11 +308,11 @@ function LiveWebsiteAnalytics() {
         {preset === 'custom' && <>
           <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
             From
-            <input className="min-h-11 rounded-xl border border-white/10 bg-[#111218] px-3 text-sm text-white outline-none focus:border-brand" type="date" value={startDate} max={endDate} onChange={(event) => setStartDate(event.target.value)} />
+            <input className="min-h-11 rounded-2xl border border-white/10 bg-white/[.035] px-3 text-sm text-white outline-none transition focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/40" type="date" value={startDate} max={endDate} onChange={(event) => setStartDate(event.target.value)} />
           </label>
           <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
             Through
-            <input className="min-h-11 rounded-xl border border-white/10 bg-[#111218] px-3 text-sm text-white outline-none focus:border-brand" type="date" value={endDate} min={startDate} max={todayUtc()} onChange={(event) => setEndDate(event.target.value)} />
+            <input className="min-h-11 rounded-2xl border border-white/10 bg-white/[.035] px-3 text-sm text-white outline-none transition focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/40" type="date" value={endDate} min={startDate} max={todayUtc()} onChange={(event) => setEndDate(event.target.value)} />
           </label>
         </>}
       </div>

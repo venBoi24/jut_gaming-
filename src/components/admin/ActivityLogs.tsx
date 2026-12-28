@@ -138,13 +138,13 @@ function LiveActivityLogs() {
           <h1 id="activity-logs-heading" className="display-type mt-2 text-4xl uppercase sm:text-5xl">Activity logs</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">Audit events written by trusted Supabase Edge Functions and the registration trigger.</p>
         </div>
-        <button type="button" onClick={() => setRefreshKey((value) => value + 1)} className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/15 px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 hover:border-white/35 hover:text-white">Refresh</button>
+        <button type="button" onClick={() => setRefreshKey((value) => value + 1)} className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/15 bg-white/[.025] px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 shadow-sm transition duration-200 hover:border-brand/35 hover:bg-brand/[.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50">Refresh</button>
       </header>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_220px_160px_160px]">
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Search action or target ID
-          <input className="min-h-11 rounded-xl border border-white/10 bg-black/25 px-3 text-sm text-white outline-none focus:border-brand" type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Action or UUID" />
+          <input className="min-h-11 rounded-2xl border border-white/10 bg-white/[.035] px-3 text-sm text-white shadow-inner shadow-black/10 outline-none transition placeholder:text-white/30 focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/40" type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Action or UUID" />
         </label>
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Action
@@ -160,11 +160,11 @@ function LiveActivityLogs() {
         </label>
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           From (UTC)
-          <input className="min-h-11 rounded-xl border border-white/10 bg-[#111218] px-3 text-sm text-white outline-none focus:border-brand" type="date" value={fromDate} max={throughDate || undefined} onChange={(event) => { setFromDate(event.target.value); setPage(1) }} />
+          <input className="min-h-11 rounded-2xl border border-white/10 bg-white/[.035] px-3 text-sm text-white outline-none transition focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/40" type="date" value={fromDate} max={throughDate || undefined} onChange={(event) => { setFromDate(event.target.value); setPage(1) }} />
         </label>
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Through (UTC)
-          <input className="min-h-11 rounded-xl border border-white/10 bg-[#111218] px-3 text-sm text-white outline-none focus:border-brand" type="date" value={throughDate} min={fromDate || undefined} max={new Date().toISOString().slice(0, 10)} onChange={(event) => { setThroughDate(event.target.value); setPage(1) }} />
+          <input className="min-h-11 rounded-2xl border border-white/10 bg-white/[.035] px-3 text-sm text-white outline-none transition focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/40" type="date" value={throughDate} min={fromDate || undefined} max={new Date().toISOString().slice(0, 10)} onChange={(event) => { setThroughDate(event.target.value); setPage(1) }} />
         </label>
       </div>
 
@@ -202,8 +202,8 @@ function LiveActivityLogs() {
           <div className="mt-5 flex items-center justify-between gap-3">
             <span className="text-xs text-white/45">Page {page} of {pages}</span>
             <div className="flex gap-2">
-              <button type="button" className="min-h-10 rounded-full border border-white/15 px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 disabled:opacity-40" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
-              <button type="button" className="min-h-10 rounded-full border border-white/15 px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 disabled:opacity-40" disabled={page >= pages} onClick={() => setPage((value) => value + 1)}>Next</button>
+              <button type="button" className="min-h-10 rounded-full border border-white/15 bg-white/[.025] px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 transition hover:border-brand/35 hover:bg-brand/[.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed disabled:opacity-40" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
+              <button type="button" className="min-h-10 rounded-full border border-white/15 bg-white/[.025] px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 transition hover:border-brand/35 hover:bg-brand/[.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed disabled:opacity-40" disabled={page >= pages} onClick={() => setPage((value) => value + 1)}>Next</button>
             </div>
           </div>
         </>

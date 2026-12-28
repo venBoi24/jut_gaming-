@@ -29,6 +29,12 @@ body {
   overflow-x: hidden;
 }
 
+@media (max-width: 360px) {
+  .admin-mobile-nav-label {
+    display: none;
+  }
+}
+
 button,
 a {
   font: inherit;

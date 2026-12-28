@@ -16,6 +16,7 @@ import { WebsiteAnalytics } from '../components/admin/WebsiteAnalytics'
 import { adminRequest } from '../lib/admin'
 import { useAdminAuthorization } from '../lib/admin-auth'
 import { useAuth } from '../lib/auth'
+import { signOutLocally } from '../lib/local-sign-out'
 import { supabase } from '../lib/supabase'
 
 type Section = 'users' | 'analytics' | 'activity'
@@ -31,12 +32,15 @@ export function AdminDashboardPage({ preview = false }: { preview?: boolean }) {
   const authorization = useAdminAuthorization()
   const location = useLocation()
   const navigate = useNavigate()
+  const accountMenuButtonRef = useRef<HTMLButtonElement>(null)
+  const accountMenuRef = useRef<HTMLDivElement>(null)
   const previewMode = preview
     && import.meta.env.DEV
     && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
+  const [mobileKeyboardOpen, setMobileKeyboardOpen] = useState(false)
 
   const activeSection = useMemo<Section>(() => {
     const segment = location.pathname.split('/').filter(Boolean)[1]
@@ -48,6 +52,57 @@ export function AdminDashboardPage({ preview = false }: { preview?: boolean }) {
       navigate(previewMode ? '/admin-preview/users' : '/admin/users', { replace: true })
     }
   }, [location.pathname, navigate, previewMode])
+
+  useEffect(() => {
+    setAccountMenuOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!accountMenuOpen) return
+    function handleMenuKeyDown(event: KeyboardEvent) {
+      const items = Array.from(
+        accountMenuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+      )
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setAccountMenuOpen(false)
+        accountMenuButtonRef.current?.focus()
+        return
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || items.length === 0) return
+      event.preventDefault()
+      const focusedItem = document.activeElement instanceof HTMLElement
+        ? items.indexOf(document.activeElement)
+        : -1
+      const target = event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? items.length - 1
+          : focusedItem < 0
+            ? event.key === 'ArrowDown' ? 0 : items.length - 1
+            : (focusedItem + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
+      items[target].focus()
+    }
+    document.addEventListener('keydown', handleMenuKeyDown)
+    return () => document.removeEventListener('keydown', handleMenuKeyDown)
+  }, [accountMenuOpen])
+
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    const updateKeyboardState = () => {
+      setMobileKeyboardOpen(
+        window.innerWidth < 1024 && window.innerHeight - viewport.height > 140,
+      )
+    }
+    updateKeyboardState()
+    viewport.addEventListener('resize', updateKeyboardState)
+    window.addEventListener('resize', updateKeyboardState)
+    return () => {
+      viewport.removeEventListener('resize', updateKeyboardState)
+      window.removeEventListener('resize', updateKeyboardState)
+    }
+  }, [])
 
   useEffect(() => {
     const previous = document.querySelector('meta[name="robots"]')
@@ -75,11 +130,7 @@ export function AdminDashboardPage({ preview = false }: { preview?: boolean }) {
       console.error('Admin logout completed without an audit event.', error)
     }
     try {
-      const { error } = await supabase.auth.signOut()
-      if (error) {
-        setLogoutError('Your sign-out could not be confirmed. Try again before leaving this device.')
-        return
-      }
+      await signOutLocally(supabase.auth)
     } catch {
       setLogoutError('Your sign-out could not be confirmed. Try again before leaving this device.')
       return
@@ -126,65 +177,70 @@ export function AdminDashboardPage({ preview = false }: { preview?: boolean }) {
   return (
     <div className="min-h-screen bg-[#0b0c10] text-white">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_82%_0%,rgba(238,62,55,.09),transparent_35%)]" />
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[260px] border-r border-white/[.08] bg-[#101116]/95 px-5 py-6 backdrop-blur-xl lg:flex lg:flex-col">
-        <Link to={previewMode ? '/admin-preview/users' : '/admin/users'} className="flex items-center gap-3 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand" aria-label="JUT Gaming Admin home">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand text-sm font-black">J</span>
+      <aside className="fixed bottom-4 left-4 top-4 z-20 hidden w-[248px] flex-col overflow-y-auto overscroll-contain rounded-3xl border border-white/[.09] bg-[#101116]/80 px-4 py-5 shadow-[0_20px_60px_rgba(0,0,0,.32)] backdrop-blur-2xl lg:flex">
+        <Link to={previewMode ? '/admin-preview/users' : '/admin/users'} className="flex shrink-0 items-center gap-3 rounded-2xl px-2 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand" aria-label="JUT Gaming Admin home">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand text-sm font-black shadow-[0_6px_18px_rgba(238,62,55,.18)]">J</span>
           <span>
             <span className="block text-sm font-black tracking-[.12em]">JUT GAMING</span>
             <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-[.2em] text-white/40">Admin console</span>
           </span>
         </Link>
-        <p className="mb-3 mt-12 px-3 text-[9px] font-black uppercase tracking-[.2em] text-white/30">Workspace</p>
-        <nav aria-label="Admin sections" className="grid gap-1.5">
+        <p className="mb-3 mt-10 px-3 text-[9px] font-black uppercase tracking-[.2em] text-white/35">Workspace</p>
+        <nav aria-label="Admin sections" className="grid shrink-0 gap-2">
           {sections.map(({ id, label, icon: Icon }) => {
             const selected = activeSection === id
             return <Link
               key={id}
               to={`${previewMode ? '/admin-preview' : '/admin'}/${id}`}
               aria-current={selected ? 'page' : undefined}
-              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition ${selected ? 'border border-brand/20 bg-brand/[.09] font-semibold text-white' : 'text-white/50 hover:bg-white/[.04] hover:text-white/85'}`}
+              className={`flex min-h-12 items-center gap-3 rounded-2xl border px-3 text-sm transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${selected ? 'border-brand/25 bg-brand/[.09] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(238,62,55,.04)]' : 'border-transparent text-white/55 hover:border-white/[.07] hover:bg-white/[.04] hover:text-white/90'}`}
             >
               <Icon size={17} className={selected ? 'text-brand' : 'text-white/40'} aria-hidden="true" />
               {label}
             </Link>
           })}
         </nav>
-        <div className="mt-auto rounded-2xl border border-white/[.08] bg-white/[.025] p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-white/75"><ShieldCheck size={15} className="text-brand" /> Server-verified access</div>
-          <p className="mt-2 text-[10px] leading-5 text-white/35">Admin actions are authorized by Supabase Edge Functions. The client holds no privileged key.</p>
+        <div className="mt-auto pt-8">
+          <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-white/75"><ShieldCheck size={15} className="text-brand" /> Server-verified access</div>
+            <p className="mt-2 text-[10px] leading-5 text-white/40">Admin actions are authorized by Supabase Edge Functions. The client holds no privileged key.</p>
+          </div>
         </div>
       </aside>
 
-      <div className="relative min-h-screen lg:pl-[260px]">
-        <header className="sticky top-0 z-10 flex min-h-[72px] items-center justify-between border-b border-white/[.08] bg-[#0b0c10]/85 px-4 backdrop-blur-xl sm:px-7">
-          <div className="lg:hidden">
-            <p className="text-xs font-black tracking-[.12em]">JUT GAMING</p>
-            <p className="mt-0.5 text-[9px] uppercase tracking-[.18em] text-white/35">Admin console</p>
+      <div className="relative min-h-screen lg:pl-[280px]">
+        <header className="sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-30 mx-3 mt-[calc(env(safe-area-inset-top)+0.5rem)] flex min-h-14 items-center justify-between rounded-full border border-white/[.09] bg-[#101116]/80 px-3 shadow-[0_12px_36px_rgba(0,0,0,.28)] backdrop-blur-2xl sm:mx-5 sm:px-4 lg:mx-6 lg:mt-4 lg:rounded-2xl">
+          <div className="flex min-w-0 items-center gap-2 lg:hidden">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand text-xs font-black">J</span>
+            <span className="min-w-0">
+              <span className="block truncate text-[11px] font-black tracking-[.1em]">JUT GAMING</span>
+              <span className="mt-0.5 block text-[8px] font-bold uppercase tracking-[.17em] text-white/40">Admin console</span>
+            </span>
           </div>
           <h1 className="hidden text-sm font-semibold text-white/60 lg:block">{activeTitle}</h1>
-          {previewMode && <span className="mr-3 rounded-full border border-amber-200/20 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-amber-100">Local preview</span>}
-          <div className="relative ml-auto">
-            <button type="button" aria-haspopup="menu" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen((value) => !value)} className="flex min-h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[.025] px-3 text-xs text-white/75 hover:border-white/25">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-brand/20 font-bold text-brand">{(user?.email ?? (previewMode ? 'P' : 'A')).slice(0, 1).toUpperCase()}</span>
+          {previewMode && <span className="ml-auto mr-2 hidden rounded-full border border-amber-200/20 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-amber-100 sm:inline-flex">Local preview</span>}
+          <div className="relative ml-auto shrink-0">
+            <button ref={accountMenuButtonRef} type="button" aria-label="Open Admin account menu" aria-haspopup="menu" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen((value) => !value)} className="flex min-h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[.035] px-2.5 text-xs text-white/75 transition hover:border-brand/40 hover:bg-white/[.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 sm:px-3">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-brand/15 font-bold text-brand">{(user?.email ?? (previewMode ? 'P' : 'A')).slice(0, 1).toUpperCase()}</span>
               <span className="hidden max-w-[180px] truncate sm:inline">{user?.email ?? (previewMode ? 'Synthetic preview' : 'Account')}</span>
               <ChevronDown size={14} className="text-white/40" aria-hidden="true" />
             </button>
-            {accountMenuOpen && <div role="menu" className="absolute right-0 top-12 z-30 w-64 rounded-2xl border border-white/10 bg-[#17181f] p-2 shadow-2xl">
+            {accountMenuOpen && <div ref={accountMenuRef} role="menu" className="absolute right-0 top-12 z-50 w-[min(16rem,calc(100vw-1.5rem))] rounded-2xl border border-white/10 bg-[#17181f]/95 p-2 shadow-2xl backdrop-blur-2xl">
               <div className="border-b border-white/[.08] px-3 py-2">
                 <p className="text-[9px] font-bold uppercase tracking-wider text-white/35">Signed in as</p>
                 <p className="mt-1 break-all text-xs text-white/75">{user?.email ?? 'Synthetic preview data only'}</p>
               </div>
-              {!previewMode && <button type="button" role="menuitem" className="mt-1 flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-white/70 hover:bg-white/[.05] hover:text-white" onClick={() => { setSettingsOpen(true); setAccountMenuOpen(false) }}>
+              {!previewMode && <button type="button" role="menuitem" className="mt-1 flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm text-white/70 transition hover:bg-brand/[.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50" onClick={() => { setSettingsOpen(true); setAccountMenuOpen(false) }}>
                 <Settings2 size={15} /> Account settings
               </button>}
-              <button type="button" role="menuitem" className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-red-200/80 hover:bg-red-400/[.06]" onClick={() => void signOut()}>
+              <button type="button" role="menuitem" className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm text-red-200/80 transition hover:bg-red-400/[.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50" onClick={() => void signOut()}>
                 <LogOut size={15} /> {previewMode ? 'Exit preview' : 'Sign out'}
               </button>
             </div>}
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1500px] px-4 pb-28 pt-6 sm:px-7 sm:pt-8 lg:px-9 lg:pb-10">
+        <main className="mx-auto max-w-[1500px] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:px-7 sm:pt-8 lg:px-9 lg:pb-10">
           {logoutError && <p role="alert" className="mb-5 rounded-xl border border-red-400/25 bg-red-400/[.05] p-3 text-sm text-red-200">{logoutError}</p>}
           {authorization?.refreshWarning && <p role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200/20 bg-amber-200/[.04] p-3 text-sm text-amber-100">{authorization.refreshWarning}<button type="button" onClick={authorization.retry} className="min-h-9 rounded-full border border-amber-100/20 px-3 text-xs font-bold uppercase tracking-[.1em] hover:bg-amber-100/[.06]">Retry</button></p>}
           {previewMode && <p className="mb-5 rounded-xl border border-amber-200/20 bg-amber-200/[.04] p-3 text-xs leading-5 text-amber-100/80">LOCAL DEVELOPMENT PREVIEW — synthetic data only. Supabase Admin operations are not available in this mode.</p>}
@@ -193,17 +249,18 @@ export function AdminDashboardPage({ preview = false }: { preview?: boolean }) {
           {activeSection === 'activity' && <ActivityLogs preview={previewMode} />}
         </main>
 
-        <nav aria-label="Admin sections" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-white/10 bg-[#101116]/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-xl lg:hidden">
+        <nav aria-label="Admin sections" className={`${mobileKeyboardOpen ? 'hidden' : 'fixed'} inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-20 mx-auto grid h-[68px] max-w-[430px] grid-cols-3 gap-1 rounded-2xl border border-white/[.09] bg-[#101116]/85 px-2 py-1.5 shadow-[0_12px_36px_rgba(0,0,0,.36)] backdrop-blur-2xl lg:hidden`}>
           {sections.map(({ id, label, icon: Icon }) => {
             const selected = activeSection === id
             return <Link
               key={id}
               to={`${previewMode ? '/admin-preview' : '/admin'}/${id}`}
               aria-current={selected ? 'page' : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[9px] font-bold uppercase tracking-[.06em] ${selected ? 'text-white' : 'text-white/40'}`}
+              aria-label={label}
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-center text-[9px] font-bold uppercase tracking-[.03em] transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70 ${selected ? 'bg-brand/[.11] text-white' : 'text-white/45 hover:bg-white/[.04] hover:text-white/80'}`}
             >
-              <Icon size={17} className={selected ? 'text-brand' : ''} aria-hidden="true" />
-              {label}
+              <Icon size={17} className={`shrink-0 ${selected ? 'text-brand' : ''}`} aria-hidden="true" />
+              <span className="admin-mobile-nav-label leading-tight">{label}</span>
             </Link>
           })}
         </nav>
@@ -409,7 +466,7 @@ function AccountSettingsDialog({
     }
   }
 
-  return <div className="fixed inset-0 z-40 grid place-items-end bg-black/75 p-0 backdrop-blur-sm sm:place-items-center sm:p-5">
+  return <div className="fixed inset-0 z-40 grid place-items-end bg-black/75 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:place-items-center sm:p-5">
     <section role="dialog" aria-modal="true" aria-labelledby="admin-account-settings-heading" className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#15161d] p-5 shadow-2xl sm:rounded-3xl sm:p-7">
       <button type="button" onClick={onClose} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/10 text-white/55 hover:text-white" aria-label="Close Admin account settings"><X size={18} /></button>
       <p className="text-[9px] font-bold uppercase tracking-[.2em] text-brand">Private account</p>

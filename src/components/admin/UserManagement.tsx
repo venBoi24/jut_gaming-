@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Search, ShieldCheck, UserRound, Users, X } from 'lucide-react'
 import { AdminSelect } from './AdminSelect'
+import { matchesAdminUserSearch } from '../../../supabase/functions/_shared/admin-user-search'
 import { adminRequest, type AdminUser } from '../../lib/admin'
 
 type UserPage = {
@@ -12,8 +13,8 @@ type UserPage = {
 
 type UserAction = 'suspend-user' | 'reactivate-user' | 'reset-user-password'
 
-const fieldClass = 'min-h-11 rounded-xl border border-white/10 bg-black/25 px-3 text-sm text-white outline-none focus:border-brand'
-const secondaryButton = 'inline-flex min-h-10 items-center justify-center rounded-full border border-white/15 px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 transition hover:border-white/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40'
+const fieldClass = 'min-h-11 rounded-2xl border border-white/10 bg-white/[.035] px-3 text-sm text-white shadow-inner shadow-black/10 outline-none transition placeholder:text-white/30 focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/40'
+const secondaryButton = 'inline-flex min-h-10 items-center justify-center rounded-full border border-white/15 bg-white/[.025] px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 shadow-sm transition duration-200 hover:border-brand/35 hover:bg-brand/[.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40'
 
 function initials(user: Pick<AdminUser, 'full_name' | 'username' | 'email'>): string {
   const name = user.full_name || user.username || user.email || 'U'
@@ -37,7 +38,7 @@ function UserManagementPreview() {
     { id: 'preview-user-2', email: 'player.two@example.test', full_name: 'Taylor Morgan', username: 'tmorgan', phone: '', avatar_path: null, avatar_url: null, created_at: '2025-03-01T08:00:00Z', email_confirmed_at: null, last_sign_in_at: null, status: 'suspended', status_managed_here: true },
   ]
   const filteredUsers = users.filter((user) => {
-    const matchesSearch = `${user.full_name} ${user.username} ${user.email}`.toLowerCase().includes(search.toLowerCase())
+    const matchesSearch = matchesAdminUserSearch(user, search)
     return matchesSearch && (status === 'all' || user.status === status)
   })
   return <section aria-labelledby="user-management-heading">
@@ -60,8 +61,8 @@ function UserManagementPreview() {
         onChange={(value) => setStatus(value as typeof status)}
       />
     </div>
-    <div className="mt-5 grid gap-3 md:grid-cols-2">
-      {filteredUsers.map((user) => <article key={user.id} className="rounded-2xl border border-white/10 bg-white/[.025] p-4">
+    <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+      {filteredUsers.map((user) => <article key={user.id} className="min-w-0 rounded-2xl border border-white/10 bg-white/[.025] p-4">
         <div className="flex items-center gap-3"><Avatar user={user} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{user.full_name}</p><p className="truncate text-xs text-white/45">@{user.username}</p></div><StatusBadge status={user.status} /></div>
         <p className="mt-4 break-all text-sm text-white/65">{user.email}</p>
         <button type="button" className={`${secondaryButton} mt-4 w-full`} onClick={() => setSelected(user)}>View synthetic details</button>
@@ -204,7 +205,7 @@ function LiveUserManagement() {
         </div>
       </header>
 
-      <div className="mt-6 grid gap-3 lg:grid-cols-[minmax(220px,1fr)_150px_170px_190px_auto]">
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_150px_170px_190px_auto]">
         <label className="relative">
           <span className="sr-only">Search users</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35" size={16} aria-hidden="true" />
@@ -309,9 +310,9 @@ function LiveUserManagement() {
               </table>
             </div>
           </div>
-          <div className="mt-5 grid gap-3 md:hidden">
+          <div className="mt-5 grid grid-cols-1 gap-3 md:hidden">
             {pageData.users.map((user) => (
-              <article key={user.id} className="rounded-2xl border border-white/10 bg-white/[.025] p-4">
+              <article key={user.id} className="min-w-0 rounded-2xl border border-white/10 bg-white/[.025] p-4">
                 <div className="flex items-center gap-3">
                   <Avatar user={user} />
                   <div className="min-w-0 flex-1">

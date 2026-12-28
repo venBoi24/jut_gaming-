@@ -10,6 +10,7 @@ import {
   requireAdmin,
   RequestError,
 } from '../_shared/admin.ts'
+import { matchesAdminUserSearch } from '../_shared/admin-user-search.ts'
 
 type AccountStatus = 'active' | 'suspended'
 type SortField = 'created_at' | 'full_name' | 'username' | 'email'
@@ -128,10 +129,7 @@ async function listUsers(body: Record<string, unknown>) {
       status_managed_here: suspendedByAdmin,
     }
   }).filter((user) => {
-    const matchesSearch = !search
-      || user.full_name.toLocaleLowerCase().includes(search)
-      || user.username.toLocaleLowerCase().includes(search)
-      || user.email.toLocaleLowerCase().includes(search)
+    const matchesSearch = matchesAdminUserSearch(user, search)
     const matchesStatus = statusFilter === 'all' || user.status === statusFilter
     const matchesVerified = verifiedFilter === null
       || Boolean(user.email_confirmed_at) === verifiedFilter

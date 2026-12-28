@@ -63,6 +63,8 @@ export function Navigation() {
   const reduceMotion = useReducedMotion()
   const { user, signOut } = useAuth()
   const [accountOpen, setAccountOpen] = useState(false)
+  const [signOutPending, setSignOutPending] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
   const [profile, setProfile] = useState<{ username: string; avatar_path: string | null; avatarUrl?: string } | null>(null)
   const isStore = location.pathname === '/store' || location.pathname.startsWith('/store/')
   const initials = (profile?.username || user?.email || 'A').slice(0, 1).toUpperCase()
@@ -97,6 +99,20 @@ export function Navigation() {
     setMenuOpen(false)
     if (restoreFocus) {
       window.requestAnimationFrame(() => menuButtonRef.current?.focus())
+    }
+  }
+
+  async function handleSignOut(closeMobileMenu = false) {
+    setSignOutError('')
+    setSignOutPending(true)
+    try {
+      await signOut()
+      setAccountOpen(false)
+      if (closeMobileMenu) closeMenu(false)
+    } catch {
+      setSignOutError('Sign out could not be completed. Please try again.')
+    } finally {
+      setSignOutPending(false)
     }
   }
 
@@ -303,7 +319,8 @@ export function Navigation() {
                     <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Account</p>
                     <Link to="/account/profile" onClick={() => setAccountOpen(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-xs font-bold uppercase tracking-[0.1em] text-white/80 hover:bg-white/5 hover:text-white"><UserCircle size={16} /> My Profile</Link>
                     <Link to="/account/settings" onClick={() => setAccountOpen(false)} className="flex min-h-11 items-center rounded-xl px-3 text-xs font-bold uppercase tracking-[0.1em] text-white/80 hover:bg-white/5 hover:text-white">Account Settings</Link>
-                    <button type="button" onClick={() => { setAccountOpen(false); void signOut() }} className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-xs font-bold uppercase tracking-[0.1em] text-brand hover:bg-brand/10">Sign out</button>
+                    {signOutError && <p role="alert" className="mx-2 my-1 rounded-xl border border-red-400/20 bg-red-400/[.05] p-2 text-xs text-red-200">{signOutError}</p>}
+                    <button type="button" disabled={signOutPending} onClick={() => void handleSignOut()} className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-xs font-bold uppercase tracking-[0.1em] text-brand hover:bg-brand/10 disabled:cursor-wait disabled:opacity-50">{signOutPending ? 'Signing out…' : 'Sign out'}</button>
                   </div>
                 )}
               </>
@@ -422,7 +439,8 @@ export function Navigation() {
                     </span>
                     My Profile
                   </Link>
-                  <button type="button" onClick={() => { closeMenu(false); void signOut() }} className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-xs font-bold uppercase tracking-[0.12em] text-brand hover:bg-brand/10">Sign out</button>
+                  {signOutError && <p role="alert" className="mx-2 my-1 rounded-xl border border-red-400/20 bg-red-400/[.05] p-2 text-xs text-red-200">{signOutError}</p>}
+                  <button type="button" disabled={signOutPending} onClick={() => void handleSignOut(true)} className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-xs font-bold uppercase tracking-[0.12em] text-brand hover:bg-brand/10 disabled:cursor-wait disabled:opacity-50">{signOutPending ? 'Signing out…' : 'Sign out'}</button>
                 </>
               ) : (
                 <Link to="/sign-in" onClick={() => closeMenu(false)} className="flex min-h-11 items-center rounded-xl px-3 text-xs font-bold uppercase tracking-[0.12em] text-brand hover:bg-brand/10">Sign in / Create account</Link>

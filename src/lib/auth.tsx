@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { clearAdminAuthorizationCache, invalidateAdminAuthorization } from './admin'
+import { signOutLocally } from './local-sign-out'
 import { supabase } from './supabase'
 
 type AuthContextValue = {
@@ -20,7 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [passwordRecoveryActive, setPasswordRecoveryActive] = useState(false)
   const markPasswordRecovery = useCallback(() => setPasswordRecoveryActive(true), [])
   const clearPasswordRecovery = useCallback(() => setPasswordRecoveryActive(false), [])
-  const signOut = useCallback(async () => { await supabase.auth.signOut() }, [])
+  const signOut = useCallback(() => signOutLocally(supabase.auth), [])
   useEffect(() => {
     supabase.auth.getSession()
       .then(({ data }) => setSession(data.session))

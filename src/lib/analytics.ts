@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { supabase } from './supabase'
+import { isRetryableTurnstileError } from './turnstile-errors'
 
 type Section = 'home' | 'games' | 'setup' | 'store' | 'gameplay' | 'other'
 type Device = 'mobile' | 'tablet' | 'desktop'
@@ -12,8 +13,10 @@ type TurnstileRenderOptions = {
   action: 'page_view'
   execution: 'execute'
   appearance: 'interaction-only'
+  retry: 'auto'
+  'retry-interval': number
   callback: (token: string) => void
-  'error-callback': () => void
+  'error-callback': (errorCode: string) => void
   'expired-callback': () => void
 }
 
@@ -107,7 +110,11 @@ async function requestTurnstileToken(siteKey: string): Promise<string> {
   return new Promise((resolve, reject) => {
     let widgetId: string | null = null
     let settled = false
-    const timeout = window.setTimeout(() => fail(new Error('Turnstile challenge timed out.')), 120_000)
+    let lastErrorCode = ''
+    const timeout = window.setTimeout(() => {
+      const detail = /^\d{6}$/.test(lastErrorCode) ? ` (${lastErrorCode})` : ''
+      fail(new Error(`Turnstile challenge timed out${detail}.`))
+    }, 120_000)
 
     const cleanup = () => {
       window.clearTimeout(timeout)
@@ -142,8 +149,15 @@ async function requestTurnstileToken(siteKey: string): Promise<string> {
         action: 'page_view',
         execution: 'execute',
         appearance: 'interaction-only',
+        retry: 'auto',
+        'retry-interval': 8000,
         callback: succeed,
-        'error-callback': () => fail(new Error('Turnstile challenge failed.')),
+        'error-callback': (errorCode) => {
+          lastErrorCode = errorCode
+          if (!isRetryableTurnstileError(errorCode)) {
+            fail(new Error('Turnstile challenge could not be completed.'))
+          }
+        },
         'expired-callback': () => fail(new Error('Turnstile challenge expired.')),
       })
       turnstile.execute(widgetId)

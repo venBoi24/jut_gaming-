@@ -1,4 +1,4 @@
-import { lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AppLaunchIntro } from './components/ui/AppLaunchIntro'
 import { SiteLayout } from './layouts/SiteLayout'
@@ -54,7 +54,11 @@ function AdminRoute() {
     const returnTo = `${location.pathname}${location.search}`
     return <Navigate to={`/sign-in?returnTo=${encodeURIComponent(returnTo)}`} replace />
   }
-  return <AdminAuthorizationProvider><AdminDashboardPage /></AdminAuthorizationProvider>
+  return <AdminAuthorizationProvider>
+    <Suspense fallback={<AdminDashboardLoading />}>
+      <AdminDashboardPage />
+    </Suspense>
+  </AdminAuthorizationProvider>
 }
 
 function AdminRouteLoading() {
@@ -75,6 +79,14 @@ function AdminRouteLoading() {
   </main>
 }
 
+function AdminDashboardLoading() {
+  return <main className="min-h-screen bg-[#0b0c10] px-4 py-6 text-white sm:px-7 lg:pl-[280px]" role="status" aria-live="polite">
+    <p className="flex items-center gap-2 text-xs text-white/45"><span className="h-2 w-2 animate-pulse rounded-full bg-brand" /> Opening Admin workspace…</p>
+    <div className="mt-7 h-10 max-w-sm animate-pulse rounded-xl bg-white/[.04]" />
+    <div className="mt-6 h-48 animate-pulse rounded-2xl border border-white/[.06] bg-white/[.02]" />
+  </main>
+}
+
 function AdminAccessDeniedPage() {
   return <main className="grid min-h-screen place-items-center bg-[#0b0c10] px-4 py-10 text-white">
     <section className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#15151e]/90 p-6 shadow-2xl sm:p-9">
@@ -88,8 +100,15 @@ function AdminAccessDeniedPage() {
 
 function AdminPreviewRoute() {
   return import.meta.env.DEV && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-    ? <AdminDashboardPage preview />
+    ? <Suspense fallback={<AdminDashboardLoading />}><AdminDashboardPage preview /></Suspense>
     : <Navigate to="/" replace />
+}
+
+function shouldShowLaunchIntro(pathname: string): boolean {
+  return !pathname.startsWith('/admin')
+    && !pathname.startsWith('/auth/')
+    && !pathname.startsWith('/account')
+    && !['/sign-in', '/sign-up', '/forgot-password', '/reset-password'].includes(pathname)
 }
 
 function PendingAdminSetupRedirect() {
@@ -111,12 +130,12 @@ function PendingAdminSetupRedirect() {
 
 function App() {
   const location = useLocation()
-  const [introVisible, setIntroVisible] = useState(() => !location.pathname.startsWith('/admin'))
+  const [introVisible, setIntroVisible] = useState(() => shouldShowLaunchIntro(location.pathname))
   const appContentRef = useRef<HTMLDivElement>(null)
   const completeIntro = useCallback(() => setIntroVisible(false), [])
 
   useEffect(() => {
-    if (location.pathname.startsWith('/admin')) setIntroVisible(false)
+    if (!shouldShowLaunchIntro(location.pathname)) setIntroVisible(false)
   }, [location.pathname])
 
   useEffect(() => {

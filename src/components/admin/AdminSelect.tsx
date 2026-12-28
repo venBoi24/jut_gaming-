@@ -147,7 +147,7 @@ export function AdminSelect({
         onClick={() => open ? setOpen(false) : openList()}
         onKeyDown={handleTriggerKeyDown}
         disabled={options.length === 0}
-        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#17181f]/90 px-3 py-2 text-left text-sm text-white shadow-inner shadow-black/20 transition hover:border-brand/55 hover:bg-[#1c1d26] focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#111218]/85 px-3 py-2 text-left text-sm text-white shadow-inner shadow-black/20 backdrop-blur-xl transition hover:border-brand/55 hover:bg-[#1c1d26] focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <span className="truncate">{selectedOption?.label ?? 'No options available'}</span>
         <ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-white/45 transition-transform duration-200 ${open ? 'rotate-180 text-brand' : ''}`} />
