@@ -11,6 +11,7 @@ interface LegalDraftPageProps {
   title: string
   summary: string
   sections?: LegalDraftSection[]
+  draft?: boolean
 }
 
 export function LegalDraftPage({
@@ -18,6 +19,7 @@ export function LegalDraftPage({
   title,
   summary,
   sections = [],
+  draft = true,
 }: LegalDraftPageProps) {
   return (
     <section className="px-5 pb-16 pt-32 sm:px-8 sm:pt-36">
@@ -27,12 +29,14 @@ export function LegalDraftPage({
           <h1 className="display-type text-[clamp(2rem,8vw,3rem)] uppercase leading-[0.92] sm:text-6xl lg:text-8xl">
             {title}
           </h1>
-          <p
-            role="status"
-            className="mt-7 inline-flex min-h-11 items-center rounded-lg border border-brand/40 bg-brand/[0.08] px-4 text-xs font-black uppercase tracking-[0.16em] text-[#ff7771]"
-          >
-            DRAFT — NOT YET PUBLISHED
-          </p>
+          {draft && (
+            <p
+              role="status"
+              className="mt-7 inline-flex min-h-11 items-center rounded-lg border border-brand/40 bg-brand/[0.08] px-4 text-xs font-black uppercase tracking-[0.16em] text-[#ff7771]"
+            >
+              DRAFT — NOT YET PUBLISHED
+            </p>
+          )}
           <p className="mt-5 text-base leading-7 text-white/60 sm:text-lg">{summary}</p>
         </div>
 
@@ -66,8 +70,9 @@ export function LegalDraftPage({
 
         <div className="mt-10 border-t border-white/10 pt-6">
           <p className="text-sm leading-6 text-white/50">
-            This page is an unpublished foundation, not a final policy or a statement of
-            unconfirmed practices.
+            {draft
+              ? 'This page is an unpublished foundation, not a final policy or a statement of unconfirmed practices.'
+              : 'This notice describes the website behavior implemented in this release. It does not make jurisdiction-specific legal or compliance claims.'}
           </p>
           <Link
             to="/info/contact"

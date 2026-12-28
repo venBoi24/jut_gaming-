@@ -1,9 +1,13 @@
 import { lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppLaunchIntro } from './components/ui/AppLaunchIntro'
 import { SiteLayout } from './layouts/SiteLayout'
-import { AuthProvider } from './lib/auth'
+import { PageViewTracker } from './lib/analytics'
+import { AuthProvider, useAuth } from './lib/auth'
 
+const AdminDashboardPage = lazy(() =>
+  import('./pages/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })),
+)
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })))
 const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })))
 const GamesPage = lazy(() => import('./pages/GamesPage').then((module) => ({ default: module.GamesPage })))
@@ -38,10 +42,32 @@ const AccountPage = lazy(() => import('./pages/AuthPages').then((module) => ({ d
 const AccountSettingsPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.AccountSettingsPage })))
 const AuthCallbackPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.AuthCallbackPage })))
 
+function AdminRoute() {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  if (loading) return <main className="grid min-h-screen place-items-center bg-[#0b0c10] text-sm text-white/60">Verifying session…</main>
+  if (!user) {
+    const returnTo = `${location.pathname}${location.search}`
+    return <Navigate to={`/sign-in?returnTo=${encodeURIComponent(returnTo)}`} replace />
+  }
+  return <AdminDashboardPage />
+}
+
+function AdminPreviewRoute() {
+  return import.meta.env.DEV && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? <AdminDashboardPage preview />
+    : <Navigate to="/" replace />
+}
+
 function App() {
-  const [introVisible, setIntroVisible] = useState(true)
+  const location = useLocation()
+  const [introVisible, setIntroVisible] = useState(() => !location.pathname.startsWith('/admin'))
   const appContentRef = useRef<HTMLDivElement>(null)
   const completeIntro = useCallback(() => setIntroVisible(false), [])
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/admin')) setIntroVisible(false)
+  }, [location.pathname])
 
   useEffect(() => {
     appContentRef.current?.toggleAttribute('inert', introVisible)
@@ -50,9 +76,12 @@ function App() {
   return (
     <AuthProvider>
     <>
+      <PageViewTracker />
       {introVisible && <AppLaunchIntro onComplete={completeIntro} />}
       <div ref={appContentRef} aria-hidden={introVisible}>
         <Routes>
+          <Route path="/admin-preview/*" element={<AdminPreviewRoute />} />
+          <Route path="/admin/*" element={<AdminRoute />} />
           <Route element={<SiteLayout />}>
         <Route path="/sign-up" element={<SignUpPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
@@ -79,25 +108,41 @@ function App() {
           path="/info/privacy"
           element={
             <LegalDraftPage
-              title="Privacy Policy"
-              summary="A complete privacy notice has not been prepared or published. The notes below are planning scope only and do not claim that these information types are currently collected."
+              title="Privacy Notice"
+              summary="This notice describes the account, profile, security-log, and public-page analytics processing implemented by JUT GAMING. It is based on the current application and Supabase configuration; provider-side log retention and jurisdiction-specific legal requirements are not asserted here."
+              draft={false}
               sections={[
                 {
-                  heading: 'Potential information categories',
-                  body: 'If future site features introduce information handling, a published privacy notice will need to describe the actual categories involved, which may include:',
-                  items: [
-                    'Public gaming usernames and gaming account identifiers.',
-                    'Links to public social profiles.',
-                    'Contact information, if a contact feature is introduced later.',
-                  ],
+                  heading: 'Why data is processed',
+                  body: 'Account and profile information is used to provide sign-in, profile, protected-content, and account-security features. Public-page events are used to understand which public routes are viewed and to report aggregate traffic. Security and audit events support account protection and Admin accountability.',
                 },
                 {
-                  heading: 'Credential safety',
-                  body: 'JUT GAMING must never request passwords, one-time codes (OTPs), or private login credentials for ordinary profile identification. Do not send them through a public social profile or other channel.',
+                  heading: 'Account and profile information',
+                  body: 'Supabase Auth processes account email, password authentication, and session information. The application sends passwords to Supabase Auth; it does not put passwords in profile records or Admin activity logs. A profile may contain the name, username, phone number, and avatar path supplied by the account holder. Supabase Auth also provides registration and last-sign-in timestamps to the private Admin interface.',
                 },
                 {
-                  heading: 'Current implementation',
-                  body: 'Authentication, registration, account management, and personal-data collection features are not implemented in this application. This draft does not state any unconfirmed retention, hosting, analytics, or third-party practices.',
+                  heading: 'Public-page analytics',
+                  body: 'The production tracker automatically sends qualifying page views without an analytics consent banner or opt-out control. It sends events only for allowlisted public website routes and only when the page origin matches the configured production origin. Each event contains a route path without query parameters, route section and content identifier, a random visitor UUID, a session UUID, a coarse device category, a referrer-derived source category, and server-generated timestamps. Repeated views of the same path within a session and minute are recorded as one event. The visitor and session identifiers are held in browser sessionStorage; a session identifier rotates after 30 minutes of inactivity. Raw referrer URLs, account/profile fields, passwords, and authentication tokens are not included in analytics_events.',
+                },
+                {
+                  heading: 'Analytics retention and preserved QA records',
+                  body: 'Analytics event records older than 90 days are automatically removed by a daily database job. Two identified historical QA events are excluded from Admin analytics and retained by owner instruction as exceptions to that cleanup. No historical analytics are generated or backfilled. Account, profile, media, and Admin activity records do not have this 90-day analytics cleanup applied; their separate retention periods have not been configured in the application.',
+                },
+                {
+                  heading: 'Security and activity records',
+                  body: 'Trusted backend operations and a database registration trigger record audit events such as registration, Admin sessions, and account-status changes. These records contain actor and target IDs, action, result, timestamp, and limited operation metadata. Row-level security restricts audit-log reads to the configured Admin. The website does not provide a self-service account export or permanent account-deletion workflow.',
+                },
+                {
+                  heading: 'Services and processing location',
+                  body: 'Supabase provides this project’s Auth, PostgreSQL, Storage, and Edge Function services. The Supabase project region is eu-west-1. Vercel hosts and delivers the website. Supabase Edge Function logs can include request network metadata, including client IP information; those operational logs are separate from analytics_events. Vercel request-log fields and retention, the configured Auth email-delivery provider, and their processing regions have not been independently verified by this application audit.',
+                },
+                {
+                  heading: 'Browser storage and contact',
+                  body: 'Supabase Auth stores session state in browser localStorage. Analytics identifiers use sessionStorage; the tracker does not set an analytics cookie. The Contact page currently lists a public TikTok profile as the only verified contact channel. There is no dedicated privacy email or secure data-request form, and TikTok messaging availability is controlled by that platform. Do not send passwords, one-time codes, or sensitive identity documents through social media.',
+                },
+                {
+                  heading: 'Requests and notice scope',
+                  body: 'The account/data request page describes the current request workflow; automated export, deletion, and privacy-request processing are not implemented. This notice states the technical purposes and data flows visible in the application. It does not assert a jurisdiction-specific legal basis, certification, or provider practice that has not been verified.',
                 },
               ]}
             />

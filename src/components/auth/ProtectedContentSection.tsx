@@ -33,7 +33,7 @@ export function ProtectedContentSection({ type }: { type: ContentType }) {
     if (!user) return setPrompt(true)
     try {
       const urls = await Promise.all(items.map(async (item) => {
-      const { data, error: signedError } = await supabase.storage.from('protected-media').createSignedUrl(item.media_path, 300)
+      const { data, error: signedError } = await supabase.storage.from('protected-media').createSignedUrl(item.media_path, 60)
       if (signedError) throw signedError
       return [item.id, data.signedUrl] as const
       }))

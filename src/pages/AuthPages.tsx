@@ -4,6 +4,21 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { normalizeUsername, validateUsername } from '../lib/username'
 import { AccountNavigation } from '../components/auth/AccountNavigation'
+import {
+  adminRequest,
+  checkAdminAccess,
+  checkAdminInvitation,
+  completeAdminInvitation,
+} from '../lib/admin'
+
+function safeReturnTo(search: string): string {
+  const returnTo = new URLSearchParams(search).get('returnTo')
+  if (!returnTo?.startsWith('/') || returnTo.startsWith('//')) return '/'
+  const target = new URL(returnTo, window.location.origin)
+  return target.origin === window.location.origin
+    ? `${target.pathname}${target.search}${target.hash}`
+    : '/'
+}
 
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return <section className="min-h-[calc(100vh-80px)] px-5 pb-20 pt-32 sm:px-8"><div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-[#101116]/90 p-6 shadow-2xl sm:p-10"><p className="text-xs font-bold uppercase tracking-[.24em] text-brand">JUT GAMING / Account</p><h1 className="display-type mt-4 text-5xl uppercase leading-none">{title}</h1>{children}</div></section>
@@ -22,24 +37,42 @@ export function SignInPage() {
   const [submitting, setSubmitting] = useState(false)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setSubmitting(true)
-    const data = new FormData(event.currentTarget)
-    const identifier = String(data.get('username')).trim()
-    const password = String(data.get('password'))
-    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
-    const result = isEmail
-      ? await supabase.auth.signInWithPassword({ email: identifier, password })
-      : await supabase.functions.invoke('sign-in-with-username', { body: { username: identifier, password } })
-    if (isEmail) {
-      if (result.error) setError('Invalid username/email or password. Please try again.')
-      else navigate(new URLSearchParams(location.search).get('returnTo') || '/')
-    } else if (result.error || !result.data?.session) {
-      setError('Invalid username/email or password. Please try again.')
-    } else {
-      const { error: sessionError } = await supabase.auth.setSession(result.data.session)
-      if (sessionError) setError('Unable to start your session.')
-      else navigate(new URLSearchParams(location.search).get('returnTo') || '/')
+    try {
+      const data = new FormData(event.currentTarget)
+      const identifier = String(data.get('username')).trim()
+      const password = String(data.get('password'))
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
+      if (isEmail) {
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email: identifier, password })
+        if (signInError) {
+          setError('Invalid username/email or password. Please try again.')
+          return
+        }
+      } else {
+        const result = await supabase.functions.invoke('sign-in-with-username', { body: { username: identifier, password } })
+        if (result.error || !result.data?.session) {
+          setError('Invalid username/email or password. Please try again.')
+          return
+        }
+        const { error: sessionError } = await supabase.auth.setSession(result.data.session)
+        if (sessionError) {
+          setError('Unable to start your session.')
+          return
+        }
+      }
+
+      const destination = safeReturnTo(location.search)
+      const access = await checkAdminAccess()
+      if (access === 'authorized') {
+        navigate(destination.startsWith('/admin/') ? destination : '/admin/users', { replace: true })
+      } else {
+        navigate(destination.startsWith('/admin') ? '/' : destination, { replace: true })
+      }
+    } catch {
+      setError('Sign-in could not be completed. Please try again.')
+    } finally {
+      setSubmitting(false)
     }
-    setSubmitting(false)
   }
   return <Shell title="Sign in"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Username or email address" name="username" /><PasswordField label="Password" name="password" />{error && <Notice message={error} error />}<button disabled={submitting} className="mt-3 min-h-12 rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Signing in…' : 'Sign in'}</button><Link className="text-center text-sm text-brand" to="/forgot-password">Forgot password?</Link><p className="text-center text-sm text-white/55">New here? <Link className="text-brand" to="/sign-up">Create an account</Link></p></form></Shell>
 }
@@ -48,7 +81,7 @@ export function ForgotPasswordPage() {
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setError(''); setSubmitting(true)
     const email = String(new FormData(e.currentTarget).get('email')).trim()
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` })
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback` })
     if (resetError) setError('Unable to send the reset link. Please try again.')
     else setMessage('If that email is registered, a reset link is on its way. Check your inbox.')
     setSubmitting(false)
@@ -56,28 +89,127 @@ export function ForgotPasswordPage() {
   return <Shell title="Reset password"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Email address" name="email" type="email" />{error && <Notice message={error} error />}{message && <Notice message={message} />}<button disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Sending…' : 'Send reset link'}</button><Link className="text-center text-sm text-brand" to="/sign-in">Back to sign in</Link></form></Shell>
 }
 export function ResetPasswordPage() {
-  const { session, loading } = useAuth(); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [success, setSuccess] = useState(false); const [submitting, setSubmitting] = useState(false)
+  const { user, loading, passwordRecoveryActive, clearPasswordRecovery } = useAuth()
+  const [searchParams] = useSearchParams()
+  const invitationFlow = searchParams.get('flow') === 'admin-invite'
+  const [invitationState, setInvitationState] = useState<'checking' | 'pending' | 'complete' | 'invalid'>(
+    invitationFlow ? 'checking' : 'invalid',
+  )
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [passwordSaved, setPasswordSaved] = useState(false)
+
+  useEffect(() => {
+    if (!invitationFlow || loading) return
+    if (!user) {
+      setInvitationState('invalid')
+      return
+    }
+
+    let active = true
+    setInvitationState('checking')
+    checkAdminInvitation().then((result) => {
+      if (active) setInvitationState(result.completed ? 'complete' : 'pending')
+    }).catch(() => {
+      if (active) {
+        setError('This is not an active Admin invitation session.')
+        setInvitationState('invalid')
+      }
+    })
+    return () => { active = false }
+  }, [invitationFlow, loading, user?.id])
+
+  async function finishInvitationSetup() {
+    const { error: refreshError } = await supabase.auth.refreshSession()
+    if (refreshError) throw new Error('The invitation session could not be refreshed.')
+
+    await completeAdminInvitation()
+
+    const { error: roleRefreshError } = await supabase.auth.refreshSession()
+    if (roleRefreshError || await checkAdminAccess() !== 'authorized') {
+      throw new Error('Admin authorization could not be confirmed after setup.')
+    }
+
+    setInvitationState('complete')
+    setPasswordSaved(false)
+    clearPasswordRecovery()
+    setSuccess(true)
+    setMessage('')
+  }
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setError(''); setMessage('')
-    const data = new FormData(e.currentTarget); const password = String(data.get('password')); const confirm = String(data.get('confirmPassword'))
-    if (password.length < 8) return setError('Use at least 8 characters.')
-    if (password !== confirm) return setError('Passwords do not match.')
+    const form = e.currentTarget
     setSubmitting(true)
-    const { error: updateError } = await supabase.auth.updateUser({ password })
-    setSubmitting(false)
-    if (updateError) setError(updateError.message)
-    else { setSuccess(true); e.currentTarget.reset() }
+    try {
+      if (invitationFlow && passwordSaved) {
+        await finishInvitationSetup()
+        return
+      }
+
+      const data = new FormData(form)
+      const password = String(data.get('password'))
+      const confirm = String(data.get('confirmPassword'))
+      if (password.length < 8) {
+        setError('Use at least 8 characters.')
+        return
+      }
+      if (password !== confirm) {
+        setError('Passwords do not match.')
+        return
+      }
+
+      const { error: updateError } = await supabase.auth.updateUser({ password })
+      if (updateError) {
+        setError(updateError.message)
+        return
+      }
+
+      if (invitationFlow) {
+        setPasswordSaved(true)
+        form.reset()
+        await finishInvitationSetup()
+        return
+      }
+
+      const { error: refreshError } = await supabase.auth.refreshSession()
+      if (refreshError) {
+        setError('Your password was updated, but your session could not be refreshed. Sign in again with the new password.')
+        return
+      }
+      const access = await checkAdminAccess()
+      if (access === 'authorized') {
+        try {
+          await adminRequest<{ success: boolean }>({ action: 'password-updated' })
+        } catch {
+          setMessage('Password updated, but the Admin audit event could not be recorded.')
+        }
+      }
+      clearPasswordRecovery()
+      setSuccess(true)
+      form.reset()
+    } catch {
+      setError(invitationFlow
+        ? 'Your password is saved, but Admin setup could not be confirmed. Retry secure setup or contact the project owner.'
+        : 'Password update failed. The recovery link may have expired.')
+    } finally {
+      setSubmitting(false)
+    }
   }
-  if (!loading && !session) return <Shell title="Reset link unavailable"><p className="mt-8 text-sm leading-6 text-white/65">This recovery link is missing, expired, or invalid.</p><Link className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]" to="/forgot-password">Request another reset link</Link></Shell>
-  if (success) return <Shell title="Password updated successfully"><p className="mt-8 text-sm leading-6 text-white/65">Your password has been changed successfully. You can now sign in using your new password.</p><Link className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]" to="/sign-in">Sign in now</Link><Link className="ml-4 text-sm text-brand" to="/">Back to home</Link></Shell>
-  return <Shell title="Choose a new password"><form onSubmit={submit} className="mt-8 grid gap-4"><PasswordField label="New password" name="password" /><PasswordField label="Confirm new password" name="confirmPassword" />{error && <Notice message={error} error />}{message && <Notice message={message} />}<button disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Updating…' : 'Update password'}</button></form></Shell>
+  if (success) return <Shell title="Password updated successfully"><p className="mt-8 text-sm leading-6 text-white/65">Your password has been changed successfully. You can now sign in using your new password.</p>{message && <Notice message={message} error />}<Link className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]" to="/sign-in">Sign in now</Link><Link className="ml-4 text-sm text-brand" to="/">Back to home</Link></Shell>
+  if (invitationFlow && invitationState === 'complete') return <Shell title="Admin invitation complete"><p className="mt-8 text-sm leading-6 text-white/65">Admin setup is complete. Sign in through the normal JUT GAMING login page to continue.</p><Link className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]" to="/sign-in">Continue to sign in</Link></Shell>
+  if (loading || (invitationFlow && user && invitationState === 'checking')) return <Shell title="Checking secure link"><p className="mt-8 text-sm text-white/60">Verifying your recovery or Admin invitation session…</p></Shell>
+  if (!user || (!passwordRecoveryActive && !(invitationFlow && invitationState === 'pending'))) return <Shell title="Reset link unavailable"><p className="mt-8 text-sm leading-6 text-white/65">{error || 'This recovery or invitation link is missing, expired, or invalid.'} Request a new password recovery link or contact the project owner for a new Admin invitation.</p><Link className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]" to="/forgot-password">Request another reset link</Link></Shell>
+  return <Shell title={passwordSaved ? 'Finish Admin setup' : 'Choose a new password'}><form onSubmit={submit} className="mt-8 grid gap-4">{passwordSaved ? <p className="text-sm leading-6 text-white/65">Your password has been saved. Retry the server-verified Admin setup to finish activation.</p> : <><PasswordField label="New password" name="password" /><PasswordField label="Confirm new password" name="confirmPassword" /></>}{error && <Notice message={error} error />}{message && <Notice message={message} />}<button disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Updating…' : passwordSaved ? 'Retry Admin setup' : 'Update password'}</button></form></Shell>
 }
 export function AccountPage() {
   const { user, loading, signOut } = useAuth(); const navigate = useNavigate()
   const [profile, setProfile] = useState({ full_name: '', username: '', phone: '', avatar_path: '' }); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [avatarPreview, setAvatarPreview] = useState(''); const [avatarUrl, setAvatarUrl] = useState(''); const [editing, setEditing] = useState(false); const [saving, setSaving] = useState(false); const [profileLoading, setProfileLoading] = useState(false); const [profileLoaded, setProfileLoaded] = useState(false)
   async function loadProfile() { if (!user) return; setProfileLoading(true); setProfileLoaded(false); setError(''); const { data: authData, error: authError } = await supabase.auth.getUser(); if (authError || !authData.user || authData.user.id !== user.id) { setProfileLoading(false); setError('Your authenticated session could not be verified. Please sign in again.'); return } const { data, error } = await supabase.from('profiles').select('full_name,username,phone,avatar_path').eq('id', authData.user.id).maybeSingle(); setProfileLoading(false); if (error) { setError(error.code === '42501' ? 'Your profile cannot be read because your account does not currently have profile access.' : `Unable to load your profile: ${error.message}`); return } if (!data) { setError('Your profile record has not been created yet.'); return } setProfile({ ...data, phone: data.phone || '', avatar_path: data.avatar_path || '' }); setProfileLoaded(true) }
   useEffect(() => { loadProfile() }, [user])
-  useEffect(() => { let active = true; if (!profile.avatar_path) { setAvatarUrl(''); return () => { active = false } }; supabase.storage.from('avatars').createSignedUrl(profile.avatar_path, 300).then(({ data }) => { if (active) setAvatarUrl(data?.signedUrl || '') }); return () => { active = false } }, [profile.avatar_path])
+  useEffect(() => { let active = true; if (!profile.avatar_path) { setAvatarUrl(''); return () => { active = false } }; supabase.storage.from('avatars').createSignedUrl(profile.avatar_path, 60).then(({ data }) => { if (active) setAvatarUrl(data?.signedUrl || '') }); return () => { active = false } }, [profile.avatar_path])
   async function save(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); if (!user) return setError('Your session has expired. Please sign in again.'); const data = new FormData(event.currentTarget); const fullName = String(data.get('fullName')).trim(); const username = normalizeUsername(String(data.get('username'))); const phone = String(data.get('phone')).trim(); const usernameError = validateUsername(username); if (usernameError) return setError(usernameError); const changes: { full_name?: string; username?: string; phone?: string } = {}; if (fullName !== profile.full_name) changes.full_name = fullName; if (username !== profile.username) changes.username = username; if (phone !== profile.phone) changes.phone = phone; if (Object.keys(changes).length === 0) { setEditing(false); return } setSaving(true); const { error } = await supabase.from('profiles').update(changes).eq('id', user.id); setSaving(false); if (error) setError(error.code === '23505' ? 'That username is already in use.' : error.message); else { await loadProfile(); setMessage('Profile updated.'); setEditing(false); window.dispatchEvent(new Event('jut-profile-updated')) } }
   async function avatarUpload(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -177,7 +309,7 @@ function ChangePasswordSection() {
 }
 
 export function AuthCallbackPage() {
-  const { user, loading } = useAuth()
+  const { user, loading, passwordRecoveryActive, markPasswordRecovery } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [callbackError, setCallbackError] = useState('')
@@ -192,6 +324,7 @@ export function AuthCallbackPage() {
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
       const code = searchParams.get('code')
       const type = searchParams.get('type') || hashParams.get('type') || ''
+      const isRecoveryRedirect = type === 'recovery' || passwordRecoveryActive
       const providerError = searchParams.get('error_description') || hashParams.get('error_description') || searchParams.get('error') || hashParams.get('error')
       if (providerError) {
         if (active) setCallbackError('This confirmation link is invalid, expired, or no longer available.')
@@ -199,7 +332,7 @@ export function AuthCallbackPage() {
       }
       if (active) setCallbackType(type)
       const expectedEmail = user?.new_email
-      if (code && !user) {
+      if (code) {
         const { error } = await supabase.auth.exchangeCodeForSession(code)
         if (error) {
           if (active) setCallbackError('This confirmation link is invalid or has expired.')
@@ -212,7 +345,19 @@ export function AuthCallbackPage() {
         return
       }
       if (active) {
-        if (type === 'recovery') {
+        if (type === 'invite') {
+          try {
+            const invitation = await checkAdminInvitation()
+            if (active && invitation.eligible) {
+              navigate('/reset-password?flow=admin-invite', { replace: true })
+            }
+          } catch {
+            if (active) setCallbackError('This Admin invitation is invalid, expired, or no longer authorized.')
+          }
+          return
+        }
+        if (isRecoveryRedirect) {
+          markPasswordRecovery()
           navigate('/reset-password', { replace: true })
           return
         }
@@ -226,7 +371,7 @@ export function AuthCallbackPage() {
     }
     void completeCallback()
     return () => { active = false }
-  }, [loading, searchParams, user])
+  }, [loading, searchParams, user, passwordRecoveryActive, markPasswordRecovery])
   const checking = loading || (!callbackComplete && !callbackError)
   const activeUser = confirmedUser || user
   const isEmailChange = callbackType === 'email_change'

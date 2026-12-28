@@ -472,6 +472,21 @@
     // },
   },
 
+  "functions": {
+    "admin-invite": {
+      "verify_jwt": false
+    },
+    "admin-invite-completion": {
+      "verify_jwt": true
+    },
+    "sign-in-with-username": {
+      "verify_jwt": false
+    },
+    "track-page-view": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

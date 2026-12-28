@@ -1,19 +1,46 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 
-type AuthContextValue = { session: Session | null; user: User | null; loading: boolean; signOut: () => Promise<void> }
+type AuthContextValue = {
+  session: Session | null
+  user: User | null
+  loading: boolean
+  passwordRecoveryActive: boolean
+  markPasswordRecovery: () => void
+  clearPasswordRecovery: () => void
+  signOut: () => Promise<void>
+}
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const [passwordRecoveryActive, setPasswordRecoveryActive] = useState(false)
+  const markPasswordRecovery = useCallback(() => setPasswordRecoveryActive(true), [])
+  const clearPasswordRecovery = useCallback(() => setPasswordRecoveryActive(false), [])
+  const signOut = useCallback(async () => { await supabase.auth.signOut() }, [])
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false) })
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
+    supabase.auth.getSession()
+      .then(({ data }) => setSession(data.session))
+      .catch(() => console.error('Supabase session could not be loaded.'))
+      .finally(() => setLoading(false))
+    const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
+      setSession(next)
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecoveryActive(true)
+      if (event === 'SIGNED_OUT') setPasswordRecoveryActive(false)
+    })
     return () => listener.subscription.unsubscribe()
   }, [])
-  return <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signOut: async () => { await supabase.auth.signOut() } }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{
+    session,
+    user: session?.user ?? null,
+    loading,
+    passwordRecoveryActive,
+    markPasswordRecovery,
+    clearPasswordRecovery,
+    signOut,
+  }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

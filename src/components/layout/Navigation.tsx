@@ -80,7 +80,7 @@ export function Navigation() {
       }
       supabase.from('profiles').select('username,avatar_path').eq('id', user.id).maybeSingle().then(async ({ data }) => {
         if (!active || !data) return
-        const signed = data.avatar_path ? await supabase.storage.from('avatars').createSignedUrl(data.avatar_path, 300) : { data: null }
+        const signed = data.avatar_path ? await supabase.storage.from('avatars').createSignedUrl(data.avatar_path, 60) : { data: null }
         if (active) setProfile({ ...data, avatarUrl: signed.data?.signedUrl })
       })
     }
