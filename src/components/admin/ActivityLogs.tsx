@@ -147,7 +147,7 @@ function LiveActivityLogs() {
         </label>
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Action
-          <select className="min-h-11 rounded-xl border border-white/10 bg-[#111218] px-3 text-sm text-white outline-none focus:border-brand" value={action} onChange={(event) => { setAction(event.target.value); setPage(1) }}>
+          <select className="admin-select min-h-11 rounded-xl border border-white/10 bg-[#111218] px-3 text-sm text-white outline-none focus:border-brand" value={action} onChange={(event) => { setAction(event.target.value); setPage(1) }}>
             <option value="">All actions</option>
             {actionOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>

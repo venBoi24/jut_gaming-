@@ -47,7 +47,7 @@ function UserManagementPreview() {
     </header>
     <div className="mt-6 flex flex-wrap gap-3">
       <input aria-label="Search preview users" className={`${fieldClass} min-w-[240px] flex-1`} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search preview users" />
-      <select aria-label="Filter preview users by status" className={fieldClass} value={status} onChange={(event) => setStatus(event.target.value as typeof status)}>
+      <select aria-label="Filter preview users by status" className={`${fieldClass} admin-select`} value={status} onChange={(event) => setStatus(event.target.value as typeof status)}>
         <option value="all">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option>
       </select>
     </div>
@@ -209,7 +209,7 @@ function LiveUserManagement() {
         </label>
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Account status
-          <select className={fieldClass} value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }}>
+          <select className={`${fieldClass} admin-select`} value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }}>
             <option value="all">All statuses</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
@@ -217,7 +217,7 @@ function LiveUserManagement() {
         </label>
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Email verification
-          <select className={fieldClass} value={verification} onChange={(event) => { setVerification(event.target.value); setPage(1) }}>
+          <select className={`${fieldClass} admin-select`} value={verification} onChange={(event) => { setVerification(event.target.value); setPage(1) }}>
             <option value="all">All accounts</option>
             <option value="true">Verified</option>
             <option value="false">Pending</option>
@@ -225,7 +225,7 @@ function LiveUserManagement() {
         </label>
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Sort by
-          <select className={fieldClass} value={sort} onChange={(event) => setSortField(event.target.value)}>
+          <select className={`${fieldClass} admin-select`} value={sort} onChange={(event) => setSortField(event.target.value)}>
             <option value="created_at">Registration date</option>
             <option value="full_name">Full name</option>
             <option value="username">Username</option>

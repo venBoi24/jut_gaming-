@@ -6,16 +6,14 @@ import {
   checkAdminInvitation,
   completeAdminInvitation,
 } from '../lib/admin'
+import {
+  evaluatePasswordStrength,
+  meetsPasswordStrength,
+  passwordRequirements,
+} from '../lib/password-strength'
 import { supabase } from '../lib/supabase'
 
 type SetupStatus = 'checking' | 'pending' | 'completed' | 'invalid'
-
-const passwordRequirements = [
-  { label: 'At least 12 characters', test: (value: string) => value.length >= 12 },
-  { label: 'Uppercase and lowercase letters', test: (value: string) => /[a-z]/.test(value) && /[A-Z]/.test(value) },
-  { label: 'A number', test: (value: string) => /\d/.test(value) },
-  { label: 'A symbol', test: (value: string) => /[^a-zA-Z0-9]/.test(value) },
-]
 
 function PasswordInput({
   label,
@@ -66,7 +64,7 @@ export function AdminAccountSetupPage() {
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
-  const [strength, setStrength] = useState<boolean[]>(passwordRequirements.map(() => false))
+  const [strength, setStrength] = useState<boolean[]>(() => evaluatePasswordStrength(''))
 
   useEffect(() => {
     if (loading) return
@@ -128,10 +126,10 @@ export function AdminAccountSetupPage() {
     const data = new FormData(form)
     const password = String(data.get('newPassword') ?? '')
     const confirmation = String(data.get('confirmPassword') ?? '')
-    const checks = passwordRequirements.map(({ test }) => test(password))
+    const checks = evaluatePasswordStrength(password)
     setStrength(checks)
 
-    if (!checks[0] || checks.filter(Boolean).length < 3) {
+    if (!meetsPasswordStrength(checks)) {
       setError('Choose a stronger password that meets at least three of the four requirements.')
       return
     }
@@ -146,7 +144,7 @@ export function AdminAccountSetupPage() {
       if (passwordError) throw new Error('Supabase Auth could not update the password. Check the requirements and try again.')
       setPasswordSaved(true)
       form.reset()
-      setStrength(passwordRequirements.map(() => false))
+      setStrength(evaluatePasswordStrength(''))
       await activateAdminAccess()
     } catch (setupError) {
       setError(setupError instanceof Error ? setupError.message : 'Admin setup could not be completed. Try again.')
@@ -190,7 +188,7 @@ export function AdminAccountSetupPage() {
               name="newPassword"
               visible={showPassword}
               onToggle={() => setShowPassword((visible) => !visible)}
-              onChange={(value) => setStrength(passwordRequirements.map(({ test }) => test(value)))}
+              onChange={(value) => setStrength(evaluatePasswordStrength(value))}
             />
             <div className="grid gap-2">
               <PasswordInput

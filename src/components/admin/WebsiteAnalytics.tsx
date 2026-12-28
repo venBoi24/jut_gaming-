@@ -291,7 +291,7 @@ function LiveWebsiteAnalytics() {
       <div className="mt-6 flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Range
-          <select className="min-h-11 rounded-xl border border-white/10 bg-[#111218] px-3 text-sm text-white outline-none focus:border-brand" value={preset} onChange={(event) => setPreset(event.target.value as Preset)}>
+          <select className="admin-select min-h-11 rounded-xl border border-white/10 bg-[#111218] px-3 text-sm text-white outline-none focus:border-brand" value={preset} onChange={(event) => setPreset(event.target.value as Preset)}>
             <option value="today">Today</option>
             <option value="7d">Last 7 days</option>
             <option value="30d">Last 30 days</option>

@@ -1,15 +1,22 @@
-import { FormEvent, useEffect, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { normalizeUsername, validateUsername } from '../lib/username'
 import { AccountNavigation } from '../components/auth/AccountNavigation'
 import {
+  evaluatePasswordStrength,
+  meetsPasswordStrength,
+  passwordRequirements,
+} from '../lib/password-strength'
+import {
   adminRequest,
   checkAdminAccess,
   checkAdminInvitation,
   completeAdminInvitation,
 } from '../lib/admin'
+
+const passwordResetRedirectUrl = 'https://jutgaming.vercel.app/reset-password'
 
 function safeReturnTo(search: string): string {
   const returnTo = new URLSearchParams(search).get('returnTo')
@@ -25,7 +32,7 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
 }
 function Field({ label, name, type = 'text', required = true, defaultValue }: { label: string; name: string; type?: string; required?: boolean; defaultValue?: string }) { return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<input name={name} type={type} required={required} defaultValue={defaultValue} className="min-h-12 rounded-xl border border-white/15 bg-white/[.04] px-4 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /></label> }
 function Notice({ message, error = false }: { message: string; error?: boolean }) { return <p role={error ? 'alert' : 'status'} className={`mt-4 text-sm ${error ? 'text-red-300' : 'text-green-300'}`}>{message}</p> }
-function PasswordField({ label, name }: { label: string; name: string }) { const [visible, setVisible] = useState(false); return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<span className="relative"><input name={name} type={visible ? 'text' : 'password'} required className="min-h-12 w-full rounded-xl border border-white/15 bg-white/[.04] px-4 pr-20 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /><button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-3 text-[10px] font-bold uppercase tracking-wider text-white/50 hover:text-white">{visible ? 'Hide' : 'Show'}</button></span></label> }
+function PasswordField({ label, name, minLength, onChange }: { label: string; name: string; minLength?: number; onChange?: (value: string) => void }) { const [visible, setVisible] = useState(false); return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<span className="relative"><input name={name} type={visible ? 'text' : 'password'} required minLength={minLength} onChange={(event) => onChange?.(event.currentTarget.value)} className="min-h-12 w-full rounded-xl border border-white/15 bg-white/[.04] px-4 pr-20 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /><button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-3 text-[10px] font-bold uppercase tracking-wider text-white/50 hover:text-white">{visible ? 'Hide' : 'Show'}</button></span></label> }
 
 export function SignUpPage() {
   const [message, setMessage] = useState(''); const [error, setError] = useState('')
@@ -78,13 +85,23 @@ export function SignInPage() {
 }
 export function ForgotPasswordPage() {
   const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [submitting, setSubmitting] = useState(false)
+  const requestInFlight = useRef(false)
   async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setError(''); setSubmitting(true)
+    e.preventDefault()
+    if (requestInFlight.current) return
+    requestInFlight.current = true
+    setError(''); setSubmitting(true)
     const email = String(new FormData(e.currentTarget).get('email')).trim()
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback` })
-    if (resetError) setError('Unable to send the reset link. Please try again.')
-    else setMessage('If that email is registered, a reset link is on its way. Check your inbox.')
-    setSubmitting(false)
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: passwordResetRedirectUrl })
+      if (resetError) setError('Unable to send the reset link. Please try again.')
+      else setMessage('If that email is registered, a reset link is on its way. Check your inbox.')
+    } catch {
+      setError('Unable to send the reset link. Please try again.')
+    } finally {
+      requestInFlight.current = false
+      setSubmitting(false)
+    }
   }
   return <Shell title="Reset password"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Email address" name="email" type="email" />{error && <Notice message={error} error />}{message && <Notice message={message} />}<button disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Sending…' : 'Send reset link'}</button><Link className="text-center text-sm text-brand" to="/sign-in">Back to sign in</Link></form></Shell>
 }
@@ -100,6 +117,30 @@ export function ResetPasswordPage() {
   const [success, setSuccess] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [passwordSaved, setPasswordSaved] = useState(false)
+  const [passwordStrength, setPasswordStrength] = useState<boolean[]>(() => evaluatePasswordStrength(''))
+  const [recoverySessionStatus, setRecoverySessionStatus] = useState<'checking' | 'valid' | 'invalid'>(
+    passwordRecoveryActive ? 'checking' : 'invalid',
+  )
+
+  useEffect(() => {
+    if (invitationFlow || loading) return
+    let active = true
+    if (!passwordRecoveryActive || !user) {
+      setRecoverySessionStatus('invalid')
+      return () => { active = false }
+    }
+    setRecoverySessionStatus('checking')
+    supabase.auth.getUser().then(({ data, error: sessionError }) => {
+      if (active) {
+        setRecoverySessionStatus(
+          !sessionError && data.user?.id === user.id ? 'valid' : 'invalid',
+        )
+      }
+    }).catch(() => {
+      if (active) setRecoverySessionStatus('invalid')
+    })
+    return () => { active = false }
+  }, [invitationFlow, loading, passwordRecoveryActive, user?.id])
 
   useEffect(() => {
     if (!invitationFlow || loading) return
@@ -148,12 +189,28 @@ export function ResetPasswordPage() {
         await finishInvitationSetup()
         return
       }
+      if (!invitationFlow) {
+        if (!passwordRecoveryActive || recoverySessionStatus !== 'valid') {
+          clearPasswordRecovery()
+          setError('This password recovery session is no longer valid. Request a new reset link.')
+          return
+        }
+        const { data: sessionData, error: sessionError } = await supabase.auth.getUser()
+        if (sessionError || sessionData.user?.id !== user?.id) {
+          clearPasswordRecovery()
+          setRecoverySessionStatus('invalid')
+          setError('This password recovery session is no longer valid. Request a new reset link.')
+          return
+        }
+      }
 
       const data = new FormData(form)
       const password = String(data.get('password'))
       const confirm = String(data.get('confirmPassword'))
-      if (password.length < 8) {
-        setError('Use at least 8 characters.')
+      const strength = evaluatePasswordStrength(password)
+      setPasswordStrength(strength)
+      if (!meetsPasswordStrength(strength)) {
+        setError('Use at least 12 characters and meet at least three of the four strength requirements.')
         return
       }
       if (password !== confirm) {
@@ -170,26 +227,27 @@ export function ResetPasswordPage() {
       if (invitationFlow) {
         setPasswordSaved(true)
         form.reset()
+        setPasswordStrength(evaluatePasswordStrength(''))
         await finishInvitationSetup()
         return
       }
 
-      const { error: refreshError } = await supabase.auth.refreshSession()
-      if (refreshError) {
-        setError('Your password was updated, but your session could not be refreshed. Sign in again with the new password.')
-        return
-      }
-      const access = await checkAdminAccess()
-      if (access === 'authorized') {
-        try {
-          await adminRequest<{ success: boolean }>({ action: 'password-updated' })
-        } catch {
-          setMessage('Password updated, but the Admin audit event could not be recorded.')
-        }
-      }
       clearPasswordRecovery()
       setSuccess(true)
       form.reset()
+      setPasswordStrength(evaluatePasswordStrength(''))
+      const { error: refreshError } = await supabase.auth.refreshSession()
+      if (refreshError) {
+        setMessage('Your password was updated, but your session could not be refreshed. Sign in again with the new password.')
+        return
+      }
+      try {
+        if (await checkAdminAccess() === 'authorized') {
+          await adminRequest<{ success: boolean }>({ action: 'password-updated' })
+        }
+      } catch {
+        setMessage('Password updated, but the Admin audit event could not be recorded.')
+      }
     } catch {
       setError(invitationFlow
         ? 'Your password is saved, but Admin setup could not be confirmed. Retry secure setup or contact the project owner.'
@@ -200,9 +258,12 @@ export function ResetPasswordPage() {
   }
   if (success) return <Shell title="Password updated successfully"><p className="mt-8 text-sm leading-6 text-white/65">Your password has been changed successfully. You can now sign in using your new password.</p>{message && <Notice message={message} error />}<Link className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]" to="/sign-in">Sign in now</Link><Link className="ml-4 text-sm text-brand" to="/">Back to home</Link></Shell>
   if (invitationFlow && invitationState === 'complete') return <Shell title="Admin invitation complete"><p className="mt-8 text-sm leading-6 text-white/65">Admin setup is complete. Sign in through the normal JUT GAMING login page to continue.</p><Link className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]" to="/sign-in">Continue to sign in</Link></Shell>
-  if (loading || (invitationFlow && user && invitationState === 'checking')) return <Shell title="Checking secure link"><p className="mt-8 text-sm text-white/60">Verifying your recovery or Admin invitation session…</p></Shell>
+  if (loading || (invitationFlow && user && invitationState === 'checking') || (!invitationFlow && passwordRecoveryActive && recoverySessionStatus === 'checking')) return <Shell title="Checking secure link"><p className="mt-8 text-sm text-white/60">Verifying your recovery or Admin invitation session…</p></Shell>
   if (!user || (!passwordRecoveryActive && !(invitationFlow && invitationState === 'pending'))) return <Shell title="Reset link unavailable"><p className="mt-8 text-sm leading-6 text-white/65">{error || 'This recovery or invitation link is missing, expired, or invalid.'} Request a new password recovery link or contact the project owner for a new Admin invitation.</p><Link className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]" to="/forgot-password">Request another reset link</Link></Shell>
-  return <Shell title={passwordSaved ? 'Finish Admin setup' : 'Choose a new password'}><form onSubmit={submit} className="mt-8 grid gap-4">{passwordSaved ? <p className="text-sm leading-6 text-white/65">Your password has been saved. Retry the server-verified Admin setup to finish activation.</p> : <><PasswordField label="New password" name="password" /><PasswordField label="Confirm new password" name="confirmPassword" /></>}{error && <Notice message={error} error />}{message && <Notice message={message} />}<button disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Updating…' : passwordSaved ? 'Retry Admin setup' : 'Update password'}</button></form></Shell>
+  const strengthCount = passwordStrength.filter(Boolean).length
+  const strengthLabel = strengthCount < 2 ? 'Weak' : strengthCount < 3 ? 'Fair' : strengthCount === 3 ? 'Good' : 'Strong'
+  const strengthColor = strengthCount < 2 ? 'bg-red-400' : strengthCount < 3 ? 'bg-amber-300' : 'bg-green-400'
+  return <Shell title={passwordSaved ? 'Finish Admin setup' : 'Choose a new password'}><form onSubmit={submit} className="mt-8 grid gap-4">{passwordSaved ? <p className="text-sm leading-6 text-white/65">Your password has been saved. Retry the server-verified Admin setup to finish activation.</p> : <><PasswordField label="New password" name="password" minLength={12} onChange={(value) => setPasswordStrength(evaluatePasswordStrength(value))} /><PasswordField label="Confirm new password" name="confirmPassword" minLength={12} /><div aria-live="polite" className="text-xs text-white/55"><div className="flex items-center justify-between"><span>Password strength</span><span className={strengthCount >= 3 ? 'text-green-300' : 'text-white/60'}>{strengthLabel}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true"><div className={`h-full transition-all ${strengthColor}`} style={{ width: `${strengthCount * 25}%` }} /></div><ul className="mt-3 grid gap-1 sm:grid-cols-2">{passwordRequirements.map(({ label }, index) => <li key={label} className={passwordStrength[index] ? 'text-green-300' : 'text-white/45'}>{passwordStrength[index] ? '✓' : '•'} {label}</li>)}</ul></div><p className="text-xs text-white/45">Use at least 12 characters and meet three of the four listed requirements.</p></>}{error && <Notice message={error} error />}{message && <Notice message={message} />}{passwordSaved && error && <button type="submit" disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Updating…' : 'Retry Admin setup'}</button>}{!passwordSaved && <button type="submit" disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Updating…' : 'Update password'}</button>}</form></Shell>
 }
 export function AccountPage() {
   const { user, loading, signOut } = useAuth(); const navigate = useNavigate()
@@ -267,6 +328,9 @@ export function AccountSettingsPage() {
   const [refreshing, setRefreshing] = useState(false)
   const [cooldownUntil, setCooldownUntil] = useState(0)
   const [clock, setClock] = useState(() => Date.now())
+  const [passwordResetStatus, setPasswordResetStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [passwordResetMessage, setPasswordResetMessage] = useState('')
+  const passwordResetRequestInFlight = useRef(false)
   useEffect(() => { setAuthUser(user) }, [user])
   useEffect(() => {
     if (!cooldownUntil) return
@@ -277,6 +341,7 @@ export function AccountSettingsPage() {
   if (!user) return <Shell title="Sign in required"><Link className="mt-8 inline-flex rounded-full bg-brand px-6 py-3 text-xs font-black uppercase tracking-[.15em]" to="/sign-in?returnTo=/account/settings">Sign in</Link></Shell>
   const currentEmail = authUser?.email || user.email || ''
   const pendingEmail = authUser?.new_email || ''
+  const isCurrentEmailVerified = Boolean(authUser?.email && authUser.email_confirmed_at)
   const cooldownSeconds = Math.max(0, Math.ceil((cooldownUntil - clock) / 1000))
   async function refreshAuthStatus() {
     setRefreshing(true); setError('')
@@ -288,24 +353,45 @@ export function AccountSettingsPage() {
   async function changeEmail(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); const value = new FormData(event.currentTarget).get('email')?.toString().trim() || ''; if (!value) return; const { error: updateError } = await supabase.auth.updateUser({ email: value }, { emailRedirectTo: `${window.location.origin}/auth/callback` }); if (updateError) setError(updateError.message); else { setMessage('Check the confirmation email(s) to approve the new address.'); await refreshAuthStatus() } }
   async function resendVerification() { if (!currentEmail || cooldownSeconds > 0) return; setError(''); setMessage(''); const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: currentEmail }); setCooldownUntil(Date.now() + 60000); if (resendError) setError('Unable to resend verification right now. Please wait and try again.'); else setMessage('Verification email sent. Check your inbox.') }
   async function resendEmailChange() { if (!pendingEmail || cooldownSeconds > 0) return; setError(''); setMessage(''); const { error: resendError } = await supabase.auth.resend({ type: 'email_change', email: pendingEmail }); setCooldownUntil(Date.now() + 60000); if (resendError) setError('Unable to resend the confirmation right now. Please wait before trying again.'); else setMessage('Confirmation email sent. Check the relevant inboxes.') }
-  return <Shell title="Account settings"><AccountNavigation /><section className="mt-8 grid gap-4"><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email address</h2><p className="mt-4 text-sm text-white/65">Current active email: <span className="text-white">{currentEmail}</span></p>{pendingEmail && <p className="mt-2 text-sm text-amber-200">Pending email: <span className="text-white">{pendingEmail}</span></p>}<form onSubmit={changeEmail} className="mt-6 grid gap-4"><Field label="New email address" name="email" type="email" /><button disabled={Boolean(pendingEmail)} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:cursor-not-allowed disabled:opacity-50">{pendingEmail ? 'Confirmation pending' : 'Update email'}</button></form></div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email verification</h2>{pendingEmail ? <><p className="mt-4 text-sm font-bold uppercase tracking-[.12em] text-amber-200">Status: Pending verification</p><p className="mt-3 text-sm leading-6 text-white/65">The pending email is not your active login identifier yet. Complete the confirmation email(s), then refresh this status.</p><div className="mt-5 flex flex-wrap gap-3"><button type="button" onClick={() => void resendEmailChange()} disabled={cooldownSeconds > 0} className="min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.1em] disabled:cursor-wait disabled:opacity-50">{cooldownSeconds > 0 ? `Resend available in ${cooldownSeconds}s` : 'Resend confirmation'}</button><button type="button" onClick={() => void refreshAuthStatus()} disabled={refreshing} className="min-h-11 rounded-full border border-brand/50 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{refreshing ? 'Checking…' : 'Refresh status'}</button></div></> : <><p className="mt-4 text-sm text-white/65">Status: <span className="text-brand">{authUser?.email_confirmed_at ? 'Verified' : 'Verification pending'}</span></p>{!authUser?.email_confirmed_at && <button type="button" onClick={() => void resendVerification()} disabled={cooldownSeconds > 0} className="mt-5 min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{cooldownSeconds > 0 ? `Resend available in ${cooldownSeconds}s` : 'Resend verification email'}</button>}<button type="button" onClick={() => void refreshAuthStatus()} disabled={refreshing} className="ml-3 mt-5 min-h-11 rounded-full border border-brand/50 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{refreshing ? 'Checking…' : 'Refresh status'}</button></>}{error && <Notice message={error} error />}{message && <Notice message={message} />}</div><ChangePasswordSection /><Link className="text-sm text-brand" to="/forgot-password">Forgot password?</Link></section></Shell>
-}
-
-function ChangePasswordSection() {
-  const [message, setMessage] = useState('')
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const password = String(data.get('password'))
-    const confirmation = String(data.get('confirmPassword'))
-    if (password.length < 8) return setMessage('Use at least 8 characters.')
-    if (password !== confirmation) return setMessage('Passwords do not match.')
-    const { error } = await supabase.auth.updateUser({ password })
-    setMessage(error ? error.message : 'Password updated successfully.')
-    if (!error) event.currentTarget.reset()
+  async function sendPasswordResetEmail() {
+    if (passwordResetRequestInFlight.current) return
+    passwordResetRequestInFlight.current = true
+    setPasswordResetStatus('sending')
+    setPasswordResetMessage('')
+    try {
+      const { data, error: userError } = await supabase.auth.getUser()
+      const verifiedUser = data.user
+      if (userError || !verifiedUser?.email || verifiedUser.id !== user?.id) {
+        setPasswordResetStatus('error')
+        setPasswordResetMessage('Your authenticated email could not be verified. Refresh your session and try again.')
+        return
+      }
+      setAuthUser(verifiedUser)
+      if (!verifiedUser.email_confirmed_at) {
+        setPasswordResetStatus('error')
+        setPasswordResetMessage('Verify this account email before requesting a password reset.')
+        return
+      }
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+        verifiedUser.email,
+        { redirectTo: passwordResetRedirectUrl },
+      )
+      if (resetError) {
+        setPasswordResetStatus('error')
+        setPasswordResetMessage('Unable to request a reset email right now. Please try again.')
+        return
+      }
+      setPasswordResetStatus('sent')
+      setPasswordResetMessage(`Supabase accepted the reset request for ${verifiedUser.email}. Check that inbox and its spam folder; delivery cannot be confirmed here.`)
+    } catch {
+      setPasswordResetStatus('error')
+      setPasswordResetMessage('Unable to request a reset email right now. Please try again.')
+    } finally {
+      passwordResetRequestInFlight.current = false
+    }
   }
 
-  return <form id="password-management" onSubmit={submit} className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Change password</h2><div className="mt-5 grid gap-4"><PasswordField label="New password" name="password" /><PasswordField label="Confirm new password" name="confirmPassword" /><p className="text-xs text-white/45">Password strength: use at least 8 characters; longer passwords are stronger.</p><button className="min-h-12 rounded-full border border-white/20 text-xs font-black uppercase tracking-[.15em] hover:border-brand">Update password</button>{message && <Notice message={message} error={message.includes('Use ') || message.includes('match') || message.includes('failed')}/>}</div></form>
+  return <Shell title="Account settings"><AccountNavigation /><section className="mt-8 grid gap-4"><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email address</h2><p className="mt-4 text-sm text-white/65">Current active email: <span className="text-white">{currentEmail}</span></p>{pendingEmail && <p className="mt-2 text-sm text-amber-200">Pending email: <span className="text-white">{pendingEmail}</span></p>}<form onSubmit={changeEmail} className="mt-6 grid gap-4"><Field label="New email address" name="email" type="email" /><button disabled={Boolean(pendingEmail)} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:cursor-not-allowed disabled:opacity-50">{pendingEmail ? 'Confirmation pending' : 'Update email'}</button></form></div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email verification</h2>{pendingEmail ? <><p className="mt-4 text-sm font-bold uppercase tracking-[.12em] text-amber-200">Status: Pending verification</p><p className="mt-3 text-sm leading-6 text-white/65">The pending email is not your active login identifier yet. Complete the confirmation email(s), then refresh this status.</p><div className="mt-5 flex flex-wrap gap-3"><button type="button" onClick={() => void resendEmailChange()} disabled={cooldownSeconds > 0} className="min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.1em] disabled:cursor-wait disabled:opacity-50">{cooldownSeconds > 0 ? `Resend available in ${cooldownSeconds}s` : 'Resend confirmation'}</button><button type="button" onClick={() => void refreshAuthStatus()} disabled={refreshing} className="min-h-11 rounded-full border border-brand/50 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{refreshing ? 'Checking…' : 'Refresh status'}</button></div></> : <><p className="mt-4 text-sm text-white/65">Status: <span className="text-brand">{authUser?.email_confirmed_at ? 'Verified' : 'Verification pending'}</span></p>{!authUser?.email_confirmed_at && <button type="button" onClick={() => void resendVerification()} disabled={cooldownSeconds > 0} className="mt-5 min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{cooldownSeconds > 0 ? `Resend available in ${cooldownSeconds}s` : 'Resend verification email'}</button>}<button type="button" onClick={() => void refreshAuthStatus()} disabled={refreshing} className="ml-3 mt-5 min-h-11 rounded-full border border-brand/50 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{refreshing ? 'Checking…' : 'Refresh status'}</button></>}{error && <Notice message={error} error />}{message && <Notice message={message} />}</div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Password recovery</h2><p className="mt-4 text-sm text-white/65">Verified account email: <span className="break-all text-white">{currentEmail || 'Unavailable'}</span></p><p className="mt-2 text-sm text-white/65">Account verification: <span className={isCurrentEmailVerified ? 'text-green-300' : 'text-amber-200'}>{isCurrentEmailVerified ? 'Verified' : 'Not verified'}</span></p><p className="mt-3 text-sm leading-6 text-white/55">A secure recovery link will be requested for this account’s verified email. You cannot enter another address here.</p><button type="button" onClick={() => void sendPasswordResetEmail()} disabled={!isCurrentEmailVerified || passwordResetStatus === 'sending'} className="mt-5 min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:cursor-not-allowed disabled:opacity-50">{passwordResetStatus === 'sending' ? 'Requesting reset email…' : 'Send Password Reset Email'}</button>{passwordResetMessage && <Notice message={passwordResetMessage} error={passwordResetStatus === 'error'} />}</div><Link className="text-sm text-brand" to="/forgot-password">Forgot password?</Link></section></Shell>
 }
 
 export function AuthCallbackPage() {
@@ -320,11 +406,17 @@ export function AuthCallbackPage() {
   useEffect(() => {
     if (loading) return
     let active = true
+    let unsubscribeRecoveryListener: (() => void) | undefined
     async function completeCallback() {
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
       const code = searchParams.get('code')
       const type = searchParams.get('type') || hashParams.get('type') || ''
       const isRecoveryRedirect = type === 'recovery' || passwordRecoveryActive
+      let recoveryEventObserved = passwordRecoveryActive
+      const { data: recoveryListener } = supabase.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') recoveryEventObserved = true
+      })
+      unsubscribeRecoveryListener = () => recoveryListener.subscription.unsubscribe()
       const providerError = searchParams.get('error_description') || hashParams.get('error_description') || searchParams.get('error') || hashParams.get('error')
       if (providerError) {
         if (active) setCallbackError('This confirmation link is invalid, expired, or no longer available.')
@@ -360,6 +452,10 @@ export function AuthCallbackPage() {
           if (type === 'invite') return
         }
         if (isRecoveryRedirect) {
+          if (!recoveryEventObserved) {
+            setCallbackError('This recovery link did not establish a valid password-recovery session.')
+            return
+          }
           markPasswordRecovery()
           navigate('/reset-password', { replace: true })
           return
@@ -373,7 +469,10 @@ export function AuthCallbackPage() {
       }
     }
     void completeCallback()
-    return () => { active = false }
+    return () => {
+      active = false
+      unsubscribeRecoveryListener?.()
+    }
   }, [loading, searchParams, user, passwordRecoveryActive, markPasswordRecovery])
   const checking = loading || (!callbackComplete && !callbackError)
   const activeUser = confirmedUser || user

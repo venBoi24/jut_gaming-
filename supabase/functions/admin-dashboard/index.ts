@@ -29,6 +29,8 @@ type AdminUser = {
   status_managed_here: boolean
 }
 
+const adminPasswordResetRedirectUrl = 'https://jutgaming.vercel.app/reset-password'
+
 function isSortField(value: unknown): value is SortField {
   return value === 'created_at'
     || value === 'full_name'
@@ -398,7 +400,7 @@ async function requestPasswordReset(
   return { success: true }
 }
 
-async function requestOwnPasswordReset(actorId: string, email: string, origin: string) {
+async function requestOwnPasswordReset(actorId: string, email: string) {
   const activityId = await insertActivity(
     actorId,
     'admin.password_reset_requested',
@@ -406,7 +408,7 @@ async function requestOwnPasswordReset(actorId: string, email: string, origin: s
     'pending',
   )
   const { error } = await adminClient.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origin}/reset-password`,
+    redirectTo: adminPasswordResetRedirectUrl,
   })
   if (error) {
     await finishActivity(activityId, 'failure')
@@ -492,11 +494,11 @@ Deno.serve(async (request) => {
     }
 
     if (action === 'reset-admin-password') {
-      if (!actor.email || !origin) {
+      if (!actor.email || !actor.email_confirmed_at || !origin) {
         throw new RequestError('A verified Admin email and browser origin are required.', 400)
       }
       return jsonResponse(
-        await requestOwnPasswordReset(actor.id, actor.email, origin),
+        await requestOwnPasswordReset(actor.id, actor.email),
         200,
         origin,
       )

@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   BarChart3,
@@ -251,7 +251,9 @@ export function AdminDashboardPage({ preview = false }: { preview?: boolean }) {
       </div>
 
       {settingsOpen && !previewMode && user && <AccountSettingsDialog
+        userId={user.id}
         email={user.email ?? ''}
+        emailVerified={Boolean(user.email_confirmed_at)}
         expiresAt={session?.expires_at ?? null}
         onClose={() => setSettingsOpen(false)}
       />}
@@ -286,76 +288,51 @@ function AdminMessage({
 }
 
 function AccountSettingsDialog({
+  userId,
   email,
+  emailVerified,
   expiresAt,
   onClose,
 }: {
+  userId: string
   email: string
+  emailVerified: boolean
   expiresAt: number | null
   onClose: () => void
 }) {
-  const [password, setPassword] = useState('')
-  const [confirmation, setConfirmation] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const requestInFlight = useRef(false)
   const expiry = expiresAt ? new Date(expiresAt * 1000).toLocaleString() : 'Not available'
 
-  async function updatePassword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError('')
-    setMessage('')
-    if (password.length < 8) {
-      setError('Use at least 8 characters.')
-      return
-    }
-    if (password !== confirmation) {
-      setError('Passwords do not match.')
-      return
-    }
-
-    setLoading(true)
-    let updateError: Error | null = null
-    let refreshError: Error | null = null
-    try {
-      const result = await supabase.auth.updateUser({ password })
-      updateError = result.error
-      if (!updateError) {
-        const refreshed = await supabase.auth.refreshSession()
-        refreshError = refreshed.error
-      }
-    } catch (caught) {
-      updateError = caught instanceof Error ? caught : new Error('Password update failed.')
-    } finally {
-      setLoading(false)
-      setPassword('')
-      setConfirmation('')
-    }
-    if (updateError) {
-      setError('Supabase could not update your password. Try again.')
-      return
-    }
-
-    try {
-      await adminRequest<{ success: boolean }>({ action: 'password-updated' })
-      if (refreshError) setError('Password updated, but your session could not be refreshed. Sign in again if prompted.')
-      else setMessage('Password updated successfully.')
-    } catch {
-      setError('Password was updated, but its audit event could not be recorded. Contact the project owner.')
-    }
-  }
-
   async function sendResetEmail() {
+    if (requestInFlight.current) return
+    requestInFlight.current = true
     setError('')
     setMessage('')
     setLoading(true)
     try {
+      const { data, error: userError } = await supabase.auth.getUser()
+      const currentUser = data.user
+      if (
+        userError
+        || !currentUser?.email
+        || currentUser.id !== userId
+        || currentUser.email !== email
+        || !currentUser.email_confirmed_at
+        || !emailVerified
+      ) {
+        setError('The verified email for this Admin session could not be confirmed. Refresh the session and try again.')
+        return
+      }
       await adminRequest<{ success: boolean }>({ action: 'reset-admin-password' })
-      setMessage('Password recovery email requested for the signed-in Admin account.')
+      setMessage(`Supabase accepted the password reset request for ${currentUser.email}. Check that inbox and its spam folder; delivery cannot be confirmed here.`)
     } catch (resetError) {
       setError(resetError instanceof Error ? resetError.message : 'Unable to request a reset email.')
     } finally {
       setLoading(false)
+      requestInFlight.current = false
     }
   }
 
@@ -366,23 +343,14 @@ function AccountSettingsDialog({
       <h2 id="admin-account-settings-heading" className="display-type mt-2 pr-12 text-3xl uppercase">Account settings</h2>
       <dl className="mt-5 grid gap-3 sm:grid-cols-2">
         <SettingsDetail label="Admin email" value={email} />
+        <SettingsDetail label="Account verification" value={emailVerified ? 'Verified' : 'Not verified'} />
         <SettingsDetail label="Session expiry" value={expiry} />
       </dl>
-      <form onSubmit={updatePassword} className="mt-6 grid gap-3 rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
-        <h3 className="text-sm font-semibold">Change password</h3>
-        <label className="grid gap-2 text-[10px] font-bold uppercase tracking-wider text-white/45">New password
-          <input type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="min-h-11 rounded-xl border border-white/10 bg-black/25 px-3 text-base normal-case tracking-normal text-white outline-none focus:border-brand" />
-        </label>
-        <label className="grid gap-2 text-[10px] font-bold uppercase tracking-wider text-white/45">Confirm new password
-          <input type="password" required minLength={8} autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="min-h-11 rounded-xl border border-white/10 bg-black/25 px-3 text-base normal-case tracking-normal text-white outline-none focus:border-brand" />
-        </label>
-        <button type="submit" disabled={loading} className="min-h-10 rounded-full bg-brand px-4 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{loading ? 'Updating…' : 'Update password'}</button>
-      </form>
-      <div className="mt-4 rounded-2xl border border-white/[.08] p-4">
-        <h3 className="text-sm font-semibold">Forgot password?</h3>
-        <p className="mt-1 text-xs leading-5 text-white/45">Send the standard Supabase recovery link to the signed-in Admin email.</p>
-        <button type="button" onClick={() => void sendResetEmail()} disabled={loading} className="mt-3 min-h-10 rounded-full border border-white/15 px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 hover:border-white/30 disabled:opacity-50">Send reset email</button>
-      </div>
+      <section className="mt-6 rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
+        <h3 className="text-sm font-semibold">Password recovery</h3>
+        <p className="mt-1 text-xs leading-5 text-white/45">A verified recovery link will be requested for this Admin account’s current email. No other email address can be entered here.</p>
+        <button type="button" onClick={() => void sendResetEmail()} disabled={loading || !emailVerified} className="mt-3 min-h-10 rounded-full border border-white/15 px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 hover:border-white/30 disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Requesting reset email…' : 'Send Password Reset Email'}</button>
+      </section>
       {error && <p role="alert" className="mt-4 text-sm text-red-200">{error}</p>}
       {message && <p role="status" className="mt-4 text-sm text-emerald-200">{message}</p>}
     </section>
