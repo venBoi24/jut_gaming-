@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AppLaunchIntro } from './components/ui/AppLaunchIntro'
 import { SiteLayout } from './layouts/SiteLayout'
+import { checkAdminAccess } from './lib/admin'
 import { AdminAuthorizationProvider } from './lib/admin-auth'
 import { PageViewTracker } from './lib/analytics'
 import { AuthProvider, useAuth } from './lib/auth'
@@ -122,8 +123,19 @@ function PendingAdminSetupRedirect() {
       || location.pathname !== '/'
       || user?.app_metadata?.admin_invitation_pending !== true
     ) return
-    navigate('/auth/admin-setup', { replace: true })
-  }, [loading, location.pathname, navigate, user?.app_metadata?.admin_invitation_pending])
+    let active = true
+    checkAdminAccess()
+      .then((access) => {
+        if (!active || access === 'authorized') return
+        navigate('/auth/admin-setup', { replace: true })
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+        console.error('Pending Admin authorization could not be checked.', error)
+        navigate('/auth/admin-setup', { replace: true })
+      })
+    return () => { active = false }
+  }, [loading, location.pathname, navigate, user?.app_metadata?.admin_invitation_pending, user?.id])
 
   return null
 }
