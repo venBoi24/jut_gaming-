@@ -280,7 +280,7 @@ function LiveWebsiteAnalytics() {
         <div>
           <p className="text-[10px] font-black uppercase tracking-[.24em] text-brand">Admin / Measurement</p>
           <h1 id="website-analytics-heading" className="display-type mt-2 text-4xl uppercase sm:text-5xl">Website analytics</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">Real page-view events from public website routes. Two verified local QA events are excluded by their event IDs.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">Real page-view events from public website routes. Two identified QA-generated events are excluded by exact event IDs; the original records remain unchanged.</p>
         </div>
         <span className="text-[10px] font-bold uppercase tracking-[.14em] text-white/40">Date boundaries: UTC</span>
       </header>
