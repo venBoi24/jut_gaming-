@@ -136,7 +136,7 @@ function LiveActivityLogs() {
         <div>
           <p className="text-[10px] font-black uppercase tracking-[.24em] text-brand">Admin / Accountability</p>
           <h1 id="activity-logs-heading" className="display-type mt-2 text-4xl uppercase sm:text-5xl">Activity logs</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">Append-only administrative events written by trusted Supabase Edge Functions.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">Audit events written by trusted Supabase Edge Functions and the registration trigger.</p>
         </div>
         <button type="button" onClick={() => setRefreshKey((value) => value + 1)} className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/15 px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 hover:border-white/35 hover:text-white">Refresh</button>
       </header>
