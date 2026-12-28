@@ -345,16 +345,19 @@ export function AuthCallbackPage() {
         return
       }
       if (active) {
-        if (type === 'invite') {
+        if (type === 'invite' || type === 'signup') {
           try {
             const invitation = await checkAdminInvitation()
             if (active && invitation.eligible) {
-              navigate('/reset-password?flow=admin-invite', { replace: true })
+              navigate('/auth/admin-setup', { replace: true })
+              return
             }
           } catch {
-            if (active) setCallbackError('This Admin invitation is invalid, expired, or no longer authorized.')
+            if (type === 'invite' && active) {
+              setCallbackError('This Admin invitation is invalid, expired, or no longer authorized.')
+            }
           }
-          return
+          if (type === 'invite') return
         }
         if (isRecoveryRedirect) {
           markPasswordRecovery()

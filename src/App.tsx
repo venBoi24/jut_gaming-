@@ -41,6 +41,9 @@ const ResetPasswordPage = lazy(() => import('./pages/AuthPages').then((module) =
 const AccountPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.AccountPage })))
 const AccountSettingsPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.AccountSettingsPage })))
 const AuthCallbackPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.AuthCallbackPage })))
+const AdminAccountSetupPage = lazy(() =>
+  import('./pages/AdminAccountSetupPage').then((module) => ({ default: module.AdminAccountSetupPage })),
+)
 
 function AdminRoute() {
   const { user, loading } = useAuth()
@@ -92,6 +95,7 @@ function App() {
         <Route path="/account/settings" element={<AccountSettingsPage />} />
         <Route path="/account/security" element={<Navigate to="/account/settings" replace />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
+        <Route path="/auth/admin-setup" element={<AdminAccountSetupPage />} />
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/games" element={<GamesPage />} />
