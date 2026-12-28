@@ -1,15 +1,17 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 
 export type AdminSelectOption = {
   value: string
   label: string
+  compactLabel?: string
   disabled?: boolean
 }
 
 type AdminSelectProps = {
   ariaLabel: string
   className?: string
+  leadingIcon?: ReactNode
   onChange: (value: string) => void
   options: readonly AdminSelectOption[]
   value: string
@@ -18,6 +20,7 @@ type AdminSelectProps = {
 export function AdminSelect({
   ariaLabel,
   className = 'w-full',
+  leadingIcon,
   onChange,
   options,
   value,
@@ -149,7 +152,13 @@ export function AdminSelect({
         disabled={options.length === 0}
         className="flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#111218]/85 px-3 py-2 text-left text-sm text-white shadow-inner shadow-black/20 backdrop-blur-xl transition hover:border-brand/55 hover:bg-[#1c1d26] focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <span className="truncate">{selectedOption?.label ?? 'No options available'}</span>
+        <span className="flex min-w-0 flex-1 items-center gap-2">
+          {leadingIcon && <span className="shrink-0 text-white/45" aria-hidden="true">{leadingIcon}</span>}
+          <span className="min-w-0 flex-1 truncate">
+            <span className="sm:hidden">{selectedOption?.compactLabel ?? selectedOption?.label ?? 'No options available'}</span>
+            <span className="hidden sm:inline">{selectedOption?.label ?? 'No options available'}</span>
+          </span>
+        </span>
         <ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-white/45 transition-transform duration-200 ${open ? 'rotate-180 text-brand' : ''}`} />
       </button>
       <div
@@ -168,6 +177,7 @@ export function AdminSelect({
               ref={(element) => { optionRefs.current[index] = element }}
               type="button"
               role="option"
+              aria-label={option.label}
               aria-selected={selected}
               disabled={option.disabled}
               tabIndex={open && active && !option.disabled ? 0 : -1}
@@ -180,7 +190,10 @@ export function AdminSelect({
               }}
               className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:cursor-not-allowed disabled:opacity-40 ${active || selected ? 'bg-brand/15 text-white' : 'text-white/70 hover:bg-white/[.06] hover:text-white'}`}
             >
-              <span className="truncate">{option.label}</span>
+              <span className="min-w-0 flex-1 truncate">
+                <span className="sm:hidden">{option.compactLabel ?? option.label}</span>
+                <span className="hidden sm:inline">{option.label}</span>
+              </span>
               {selected && <Check size={15} aria-hidden="true" className="shrink-0 text-brand" />}
             </button>
           )

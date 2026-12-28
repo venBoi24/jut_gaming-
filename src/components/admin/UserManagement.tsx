@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Search, ShieldCheck, UserRound, Users, X } from 'lucide-react'
-import { AdminSelect } from './AdminSelect'
+import { useEffect, useId, useRef, useState } from 'react'
+import { ArrowDownUp, CircleX, Filter, Mail, RefreshCw, Search, ShieldCheck, UserRound, Users, X } from 'lucide-react'
+import { AdminSelect, type AdminSelectOption } from './AdminSelect'
 import { matchesAdminUserSearch } from '../../../supabase/functions/_shared/admin-user-search'
 import { adminRequest, type AdminUser } from '../../lib/admin'
 
@@ -12,9 +12,29 @@ type UserPage = {
 }
 
 type UserAction = 'suspend-user' | 'reactivate-user' | 'reset-user-password'
+type UserSortField = 'created_at' | 'full_name' | 'username' | 'email'
 
 const fieldClass = 'min-h-11 rounded-2xl border border-white/10 bg-white/[.035] px-3 text-sm text-white shadow-inner shadow-black/10 outline-none transition placeholder:text-white/30 focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/40'
-const secondaryButton = 'inline-flex min-h-10 items-center justify-center rounded-full border border-white/15 bg-white/[.025] px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 shadow-sm transition duration-200 hover:border-brand/35 hover:bg-brand/[.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40'
+const secondaryButton = 'inline-flex min-h-11 items-center justify-center rounded-2xl border border-white/15 bg-white/[.025] px-4 text-xs font-bold uppercase tracking-[.1em] text-white/75 shadow-sm transition duration-200 hover:border-brand/35 hover:bg-brand/[.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40'
+
+const statusOptions: readonly AdminSelectOption[] = [
+  { value: 'all', label: 'All statuses', compactLabel: 'All status' },
+  { value: 'active', label: 'Active' },
+  { value: 'suspended', label: 'Suspended' },
+]
+
+const verificationOptions: readonly AdminSelectOption[] = [
+  { value: 'all', label: 'All accounts', compactLabel: 'All email' },
+  { value: 'true', label: 'Verified' },
+  { value: 'false', label: 'Pending' },
+]
+
+const sortOptions: readonly AdminSelectOption[] = [
+  { value: 'created_at', label: 'Registration date', compactLabel: 'Joined' },
+  { value: 'full_name', label: 'Full name', compactLabel: 'Name' },
+  { value: 'username', label: 'Username' },
+  { value: 'email', label: 'Email' },
+]
 
 function initials(user: Pick<AdminUser, 'full_name' | 'username' | 'email'>): string {
   const name = user.full_name || user.username || user.email || 'U'
@@ -32,35 +52,53 @@ export function UserManagement({ preview = false }: { preview?: boolean }) {
 function UserManagementPreview() {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<'all' | AdminUser['status']>('all')
+  const [verification, setVerification] = useState('all')
+  const [sort, setSort] = useState<UserSortField>('created_at')
+  const [direction, setDirection] = useState<'asc' | 'desc'>('desc')
+  const [refreshNotice, setRefreshNotice] = useState(false)
   const [selected, setSelected] = useState<AdminUser | null>(null)
   const users: AdminUser[] = [
     { id: 'preview-user-1', email: 'player.one@example.test', full_name: 'Jordan Lee', username: 'jordanplays', phone: '', avatar_path: null, avatar_url: null, created_at: '2025-02-14T12:00:00Z', email_confirmed_at: '2025-02-14T12:10:00Z', last_sign_in_at: '2025-04-02T09:30:00Z', status: 'active', status_managed_here: false },
     { id: 'preview-user-2', email: 'player.two@example.test', full_name: 'Taylor Morgan', username: 'tmorgan', phone: '', avatar_path: null, avatar_url: null, created_at: '2025-03-01T08:00:00Z', email_confirmed_at: null, last_sign_in_at: null, status: 'suspended', status_managed_here: true },
   ]
-  const filteredUsers = users.filter((user) => {
-    const matchesSearch = matchesAdminUserSearch(user, search)
-    return matchesSearch && (status === 'all' || user.status === status)
+  const filteredUsers = users.filter((user) =>
+    matchesAdminUserSearch(user, search)
+    && (status === 'all' || user.status === status)
+    && (verification === 'all' || String(Boolean(user.email_confirmed_at)) === verification),
+  ).sort((left, right) => {
+    const leftValue = String(left[sort] ?? '').toLocaleLowerCase()
+    const rightValue = String(right[sort] ?? '').toLocaleLowerCase()
+    const result = leftValue.localeCompare(rightValue)
+    return direction === 'asc' ? result : -result
   })
+
+  function setSortField(value: string) {
+    if (sort === value) {
+      setDirection((current) => current === 'asc' ? 'desc' : 'asc')
+    } else {
+      setSort(value as UserSortField)
+      setDirection(value === 'created_at' ? 'desc' : 'asc')
+    }
+  }
+
   return <section aria-labelledby="user-management-heading">
     <header className="border-b border-white/10 pb-6">
       <p className="text-[10px] font-black uppercase tracking-[.24em] text-brand">Admin / People</p>
       <h1 id="user-management-heading" className="display-type mt-2 text-4xl uppercase sm:text-5xl">User management</h1>
       <p className="mt-2 text-sm text-amber-100/75">Development preview — synthetic accounts only. Admin actions are disabled.</p>
     </header>
-    <div className="mt-6 flex flex-wrap gap-3">
-      <input aria-label="Search preview users" className={`${fieldClass} min-w-[240px] flex-1`} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search preview users" />
-      <AdminSelect
-        ariaLabel="Filter preview users by status"
-        className="w-full sm:w-auto sm:min-w-[180px]"
-        value={status}
-        options={[
-          { value: 'all', label: 'All statuses' },
-          { value: 'active', label: 'Active' },
-          { value: 'suspended', label: 'Suspended' },
-        ]}
-        onChange={(value) => setStatus(value as typeof status)}
-      />
-    </div>
+    <UserManagementToolbar
+      searchValue={search}
+      onSearchChange={setSearch}
+      status={status}
+      onStatusChange={(value) => setStatus(value as typeof status)}
+      verification={verification}
+      onVerificationChange={setVerification}
+      sort={sort}
+      onSortChange={setSortField}
+      onRefresh={() => setRefreshNotice(true)}
+    />
+    {refreshNotice && <p className="mt-4 text-xs text-white/45" role="status">Preview data refreshed.</p>}
     <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
       {filteredUsers.map((user) => <article key={user.id} className="min-w-0 rounded-2xl border border-white/10 bg-white/[.025] p-4">
         <div className="flex items-center gap-3"><Avatar user={user} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{user.full_name}</p><p className="truncate text-xs text-white/45">@{user.username}</p></div><StatusBadge status={user.status} /></div>
@@ -77,12 +115,179 @@ function UserManagementPreview() {
   </section>
 }
 
+type UserManagementToolbarProps = {
+  searchValue: string
+  onSearchChange: (value: string) => void
+  status: string
+  onStatusChange: (value: string) => void
+  verification: string
+  onVerificationChange: (value: string) => void
+  sort: string
+  onSortChange: (value: string) => void
+  onRefresh: () => void
+}
+
+function UserManagementToolbar({
+  searchValue,
+  onSearchChange,
+  status,
+  onStatusChange,
+  verification,
+  onVerificationChange,
+  sort,
+  onSortChange,
+  onRefresh,
+}: UserManagementToolbarProps) {
+  const searchId = useId()
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+  const mobileSearchButtonRef = useRef<HTMLButtonElement>(null)
+  const mobileSearchPanelRef = useRef<HTMLDivElement>(null)
+  const mobileSearchInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!mobileSearchOpen) return
+    mobileSearchInputRef.current?.focus()
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        event.target instanceof Node
+        && !mobileSearchPanelRef.current?.contains(event.target)
+        && !mobileSearchButtonRef.current?.contains(event.target)
+      ) {
+        setMobileSearchOpen(false)
+      }
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => document.removeEventListener('pointerdown', handlePointerDown)
+  }, [mobileSearchOpen])
+
+  function closeMobileSearch() {
+    setMobileSearchOpen(false)
+    mobileSearchButtonRef.current?.focus()
+  }
+
+  return (
+    <div className="relative mt-6">
+      <span id={`${searchId}-description`} className="sr-only">Search matches names, usernames, and email addresses.</span>
+      <div className="grid grid-cols-2 items-center gap-2 sm:gap-3 xl:grid-cols-[minmax(210px,1fr)_165px_175px_190px_auto]">
+        <div className="min-w-0 sm:col-span-2 xl:col-span-1">
+          <button
+            ref={mobileSearchButtonRef}
+            type="button"
+            aria-label="Open user search"
+            aria-expanded={mobileSearchOpen}
+            aria-controls={`${searchId}-mobile`}
+            onClick={() => setMobileSearchOpen(true)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[.035] text-white/70 shadow-sm transition hover:border-brand/40 hover:bg-brand/[.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-[.98] sm:hidden"
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+          <label className="relative hidden min-w-0 sm:block" htmlFor={`${searchId}-desktop`}>
+            <span className="sr-only">Search users</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35" size={16} aria-hidden="true" />
+            <input
+              id={`${searchId}-desktop`}
+              aria-describedby={`${searchId}-description`}
+              className={`${fieldClass} h-11 w-full pl-10`}
+              type="search"
+              value={searchValue}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder="Search users"
+            />
+          </label>
+        </div>
+
+        <AdminSelect
+          ariaLabel="Account status"
+          className="w-full min-w-0"
+          leadingIcon={<Filter size={15} />}
+          value={status}
+          options={statusOptions}
+          onChange={onStatusChange}
+        />
+        <AdminSelect
+          ariaLabel="Email verification"
+          className="w-full min-w-0"
+          leadingIcon={<Mail size={15} />}
+          value={verification}
+          options={verificationOptions}
+          onChange={onVerificationChange}
+        />
+        <AdminSelect
+          ariaLabel="Sort by"
+          className="w-full min-w-0"
+          leadingIcon={<ArrowDownUp size={15} />}
+          value={sort}
+          options={sortOptions}
+          onChange={onSortChange}
+        />
+        <button
+          type="button"
+          className={`${secondaryButton} col-span-2 w-full gap-2 sm:col-span-1 xl:col-span-1 xl:w-auto`}
+          onClick={onRefresh}
+        >
+          <RefreshCw size={15} aria-hidden="true" />
+          Refresh
+        </button>
+      </div>
+
+      {mobileSearchOpen && (
+        <div
+          ref={mobileSearchPanelRef}
+          id={`${searchId}-mobile`}
+          role="search"
+          aria-label="Search users"
+          className="absolute inset-x-0 top-0 z-[70] flex h-11 items-center gap-2 rounded-2xl border border-brand/35 bg-[#17181f]/[.98] px-3 shadow-[0_16px_40px_rgba(0,0,0,.55)] backdrop-blur-2xl focus-within:ring-2 focus-within:ring-brand/40 sm:hidden"
+        >
+          <Search size={16} className="shrink-0 text-white/40" aria-hidden="true" />
+          <input
+            ref={mobileSearchInputRef}
+            type="search"
+            aria-label="Search users"
+            aria-describedby={`${searchId}-description`}
+            value={searchValue}
+            onChange={(event) => onSearchChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault()
+                closeMobileSearch()
+              }
+            }}
+            placeholder="Name, username or email"
+            className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/35"
+          />
+          {searchValue && (
+            <button
+              type="button"
+              aria-label="Clear user search"
+              onClick={() => {
+                onSearchChange('')
+                mobileSearchInputRef.current?.focus()
+              }}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-white/45 transition hover:bg-white/[.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+            >
+              <CircleX size={16} aria-hidden="true" />
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label="Close user search"
+            onClick={closeMobileSearch}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-white/55 transition hover:bg-white/[.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function LiveUserManagement() {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
   const [verification, setVerification] = useState('all')
-  const [sort, setSort] = useState('created_at')
+  const [sort, setSort] = useState<UserSortField>('created_at')
   const [direction, setDirection] = useState('desc')
   const [page, setPage] = useState(1)
   const [refreshKey, setRefreshKey] = useState(0)
@@ -182,11 +387,12 @@ function LiveUserManagement() {
   }
 
   function setSortField(value: string) {
-    if (sort === value) {
+    const field = value as UserSortField
+    if (sort === field) {
       setDirection((current) => current === 'asc' ? 'desc' : 'asc')
     } else {
-      setSort(value)
-      setDirection(value === 'created_at' ? 'desc' : 'asc')
+      setSort(field)
+      setDirection(field === 'created_at' ? 'desc' : 'asc')
     }
     setPage(1)
   }
@@ -205,62 +411,17 @@ function LiveUserManagement() {
         </div>
       </header>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_150px_170px_190px_auto]">
-        <label className="relative">
-          <span className="sr-only">Search users</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35" size={16} aria-hidden="true" />
-          <input
-            className={`${fieldClass} w-full pl-10`}
-            type="search"
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Search name, username or email"
-          />
-        </label>
-        <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
-          Account status
-          <AdminSelect
-            ariaLabel="Account status"
-            value={status}
-            options={[
-              { value: 'all', label: 'All statuses' },
-              { value: 'active', label: 'Active' },
-              { value: 'suspended', label: 'Suspended' },
-            ]}
-            onChange={(value) => { setStatus(value); setPage(1) }}
-          />
-        </label>
-        <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
-          Email verification
-          <AdminSelect
-            ariaLabel="Email verification"
-            value={verification}
-            options={[
-              { value: 'all', label: 'All accounts' },
-              { value: 'true', label: 'Verified' },
-              { value: 'false', label: 'Pending' },
-            ]}
-            onChange={(value) => { setVerification(value); setPage(1) }}
-          />
-        </label>
-        <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
-          Sort by
-          <AdminSelect
-            ariaLabel="Sort by"
-            value={sort}
-            options={[
-              { value: 'created_at', label: 'Registration date' },
-              { value: 'full_name', label: 'Full name' },
-              { value: 'username', label: 'Username' },
-              { value: 'email', label: 'Email' },
-            ]}
-            onChange={setSortField}
-          />
-        </label>
-        <button type="button" className={secondaryButton} onClick={() => setRefreshKey((value) => value + 1)}>
-          Refresh
-        </button>
-      </div>
+      <UserManagementToolbar
+        searchValue={searchInput}
+        onSearchChange={setSearchInput}
+        status={status}
+        onStatusChange={(value) => { setStatus(value); setPage(1) }}
+        verification={verification}
+        onVerificationChange={(value) => { setVerification(value); setPage(1) }}
+        sort={sort}
+        onSortChange={setSortField}
+        onRefresh={() => setRefreshKey((value) => value + 1)}
+      />
 
       {notice && <p className="mt-4 rounded-xl border border-white/10 bg-white/[.03] p-3 text-sm text-white/75" role="status">{notice}</p>}
       {error && <p className="mt-5 rounded-xl border border-red-400/30 bg-red-400/[.06] p-4 text-sm text-red-200" role="alert">{error}</p>}
