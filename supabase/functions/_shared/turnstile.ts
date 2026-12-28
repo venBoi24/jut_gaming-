@@ -29,6 +29,20 @@ export async function verifyTurnstileToken(
   }
 
   const result: unknown = await response.json()
+  if (isRecord(result) && Array.isArray(result['error-codes'])) {
+    const providerErrors = result['error-codes']
+    if (
+      providerErrors.some((code) =>
+        code === 'missing-input-secret'
+        || code === 'invalid-input-secret'
+        || code === 'bad-request'
+        || code === 'internal-error'
+      )
+    ) {
+      throw new Error('Turnstile verification could not be completed.')
+    }
+  }
+
   return isRecord(result)
     && result.success === true
     && result.hostname === expectedHostname

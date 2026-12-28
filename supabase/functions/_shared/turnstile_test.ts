@@ -50,3 +50,18 @@ Deno.test('Turnstile provider failures are surfaced so tracking fails closed', a
 
   if (!rejected) throw new Error('Turnstile provider failure was not surfaced.')
 })
+
+Deno.test('Turnstile secret and provider errors are surfaced as service failures', async () => {
+  for (const code of ['missing-input-secret', 'invalid-input-secret', 'bad-request', 'internal-error']) {
+    const fetcher: typeof fetch = async () =>
+      new Response(JSON.stringify({ success: false, 'error-codes': [code] }), { status: 200 })
+    let rejected = false
+    try {
+      await verifyTurnstileToken('test-token', 'test-secret', 'jutgaming.vercel.app', fetcher)
+    } catch (error) {
+      if (!(error instanceof Error)) throw error
+      rejected = true
+    }
+    if (!rejected) throw new Error(`Provider error ${code} was treated as a visitor rejection.`)
+  }
+})
