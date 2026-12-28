@@ -10,6 +10,10 @@ import {
   isValidPublicPageView,
   productionTrackingOrigin,
 } from '../_shared/page-view-validation.ts'
+import {
+  isTurnstileToken,
+  verifyTurnstileToken,
+} from '../_shared/turnstile.ts'
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const rateWindowMs = 60_000
@@ -18,6 +22,9 @@ const sessionRequests = new Map<string, { startedAt: number; count: number }>()
 const siteOriginValue = Deno.env.get('SITE_ORIGIN')
 if (!siteOriginValue) throw new Error('Page-view tracking requires the production SITE_ORIGIN.')
 const productionOrigin = productionTrackingOrigin(siteOriginValue)
+const turnstileSecret = Deno.env.get('TURNSTILE_SECRET_KEY')
+if (!turnstileSecret) throw new Error('Page-view tracking requires TURNSTILE_SECRET_KEY.')
+const productionHostname = new URL(productionOrigin).hostname
 
 function enumValue<T extends string>(
   value: unknown,
@@ -51,6 +58,7 @@ Deno.serve(async (request) => {
       || body.pagePath.startsWith('//')
       || body.pagePath.includes('\\')
       || body.pagePath.includes('?')
+      || !isTurnstileToken(body.turnstileToken)
       || !enumValue(body.section, ['home', 'games', 'setup', 'store', 'gameplay', 'other'])
       || !enumValue(body.device, ['mobile', 'tablet', 'desktop'])
       || !enumValue(body.source, ['search', 'social', 'referral', 'unattributed'])
@@ -65,6 +73,21 @@ Deno.serve(async (request) => {
 
     if (!isValidPublicPageView(body.pagePath, body.section, body.contentId)) {
       throw new RequestError('Page-view event does not match a public JUT GAMING route.', 400)
+    }
+
+    let challengeVerified: boolean
+    try {
+      challengeVerified = await verifyTurnstileToken(
+        body.turnstileToken,
+        turnstileSecret,
+        productionHostname,
+      )
+    } catch {
+      console.error('Page-view challenge verification failed.')
+      throw new RequestError('Page-view verification is unavailable.', 503)
+    }
+    if (!challengeVerified) {
+      throw new RequestError('Page-view challenge was rejected.', 403)
     }
 
     const now = Date.now()

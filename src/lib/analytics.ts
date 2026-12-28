@@ -6,10 +6,34 @@ type Section = 'home' | 'games' | 'setup' | 'store' | 'gameplay' | 'other'
 type Device = 'mobile' | 'tablet' | 'desktop'
 type Source = 'search' | 'social' | 'referral' | 'unattributed'
 
+type TurnstileRenderOptions = {
+  sitekey: string
+  size: 'invisible'
+  action: 'page_view'
+  execution: 'execute'
+  appearance: 'interaction-only'
+  callback: (token: string) => void
+  'error-callback': () => void
+  'expired-callback': () => void
+}
+
+type TurnstileApi = {
+  render: (container: HTMLElement, options: TurnstileRenderOptions) => string
+  execute: (widgetId: string) => void
+  remove: (widgetId: string) => void
+}
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi
+  }
+}
+
 const visitorStorageKey = 'jut-analytics-visitor-v1'
 const sessionStorageKey = 'jut-analytics-session-v1'
 const sessionIdleMs = 30 * 60 * 1000
 const productionSiteOrigin = import.meta.env.VITE_SITE_ORIGIN
+const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const publicStaticPaths = new Set([
   '/',
@@ -40,6 +64,94 @@ let memorySessionId: string | null = null
 let memorySessionSource: Source = 'unattributed'
 let memoryLastSeen = 0
 let warnedStorageUnavailable = false
+let warnedTurnstileUnavailable = false
+let turnstileLoader: Promise<TurnstileApi> | null = null
+
+function loadTurnstile(): Promise<TurnstileApi> {
+  if (window.turnstile) return Promise.resolve(window.turnstile)
+  if (turnstileLoader) return turnstileLoader
+
+  turnstileLoader = new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    script.async = true
+    script.defer = true
+    script.onload = () => {
+      if (window.turnstile) {
+        resolve(window.turnstile)
+      } else {
+        turnstileLoader = null
+        script.remove()
+        reject(new Error('Turnstile did not initialize.'))
+      }
+    }
+    script.onerror = () => {
+      turnstileLoader = null
+      script.remove()
+      reject(new Error('Turnstile could not be loaded.'))
+    }
+    document.head.append(script)
+  })
+  return turnstileLoader
+}
+
+async function requestTurnstileToken(siteKey: string): Promise<string> {
+  const turnstile = await loadTurnstile()
+  const container = document.createElement('div')
+  container.style.position = 'fixed'
+  container.style.right = '16px'
+  container.style.bottom = '16px'
+  container.style.zIndex = '10000'
+  document.body.append(container)
+
+  return new Promise((resolve, reject) => {
+    let widgetId: string | null = null
+    let settled = false
+    const timeout = window.setTimeout(() => fail(new Error('Turnstile challenge timed out.')), 120_000)
+
+    const cleanup = () => {
+      window.clearTimeout(timeout)
+      if (widgetId) turnstile.remove(widgetId)
+      container.remove()
+    }
+    const fail = (error: Error) => {
+      if (settled) return
+      settled = true
+      try {
+        cleanup()
+        reject(error)
+      } catch (cleanupError) {
+        reject(cleanupError)
+      }
+    }
+    const succeed = (token: string) => {
+      if (settled) return
+      settled = true
+      try {
+        cleanup()
+        resolve(token)
+      } catch (error) {
+        reject(error)
+      }
+    }
+
+    try {
+      widgetId = turnstile.render(container, {
+        sitekey: siteKey,
+        size: 'invisible',
+        action: 'page_view',
+        execution: 'execute',
+        appearance: 'interaction-only',
+        callback: succeed,
+        'error-callback': () => fail(new Error('Turnstile challenge failed.')),
+        'expired-callback': () => fail(new Error('Turnstile challenge expired.')),
+      })
+      turnstile.execute(widgetId)
+    } catch (error) {
+      fail(error instanceof Error ? error : new Error('Turnstile challenge failed.'))
+    }
+  })
+}
 
 function createId(): string {
   return crypto.randomUUID()
@@ -158,9 +270,18 @@ async function recordPageView(path: string): Promise<void> {
     || !shouldTrack(path)
   ) return
 
+  if (!turnstileSiteKey) {
+    if (!warnedTurnstileUnavailable) {
+      console.warn('Page-view tracking is unavailable because its verification challenge is not configured.')
+      warnedTurnstileUnavailable = true
+    }
+    return
+  }
+
   const now = Date.now()
   const ids = browserIds(now)
   const section = pageSection(path)
+  const turnstileToken = await requestTurnstileToken(turnstileSiteKey)
   const { error } = await supabase.functions.invoke('track-page-view', {
     body: {
       visitorId: ids.visitorId,
@@ -170,6 +291,7 @@ async function recordPageView(path: string): Promise<void> {
       contentId: contentId(path, section),
       device: deviceCategory(),
       source: ids.source,
+      turnstileToken,
     },
   })
 
