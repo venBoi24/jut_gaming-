@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Search, ShieldCheck, UserRound, Users, X } from 'lucide-react'
+import { AdminSelect } from './AdminSelect'
 import { adminRequest, type AdminUser } from '../../lib/admin'
 
 type UserPage = {
@@ -47,9 +48,17 @@ function UserManagementPreview() {
     </header>
     <div className="mt-6 flex flex-wrap gap-3">
       <input aria-label="Search preview users" className={`${fieldClass} min-w-[240px] flex-1`} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search preview users" />
-      <select aria-label="Filter preview users by status" className={`${fieldClass} admin-select`} value={status} onChange={(event) => setStatus(event.target.value as typeof status)}>
-        <option value="all">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option>
-      </select>
+      <AdminSelect
+        ariaLabel="Filter preview users by status"
+        className="w-full sm:w-auto sm:min-w-[180px]"
+        value={status}
+        options={[
+          { value: 'all', label: 'All statuses' },
+          { value: 'active', label: 'Active' },
+          { value: 'suspended', label: 'Suspended' },
+        ]}
+        onChange={(value) => setStatus(value as typeof status)}
+      />
     </div>
     <div className="mt-5 grid gap-3 md:grid-cols-2">
       {filteredUsers.map((user) => <article key={user.id} className="rounded-2xl border border-white/10 bg-white/[.025] p-4">
@@ -209,28 +218,43 @@ function LiveUserManagement() {
         </label>
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Account status
-          <select className={`${fieldClass} admin-select`} value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }}>
-            <option value="all">All statuses</option>
-            <option value="active">Active</option>
-            <option value="suspended">Suspended</option>
-          </select>
+          <AdminSelect
+            ariaLabel="Account status"
+            value={status}
+            options={[
+              { value: 'all', label: 'All statuses' },
+              { value: 'active', label: 'Active' },
+              { value: 'suspended', label: 'Suspended' },
+            ]}
+            onChange={(value) => { setStatus(value); setPage(1) }}
+          />
         </label>
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Email verification
-          <select className={`${fieldClass} admin-select`} value={verification} onChange={(event) => { setVerification(event.target.value); setPage(1) }}>
-            <option value="all">All accounts</option>
-            <option value="true">Verified</option>
-            <option value="false">Pending</option>
-          </select>
+          <AdminSelect
+            ariaLabel="Email verification"
+            value={verification}
+            options={[
+              { value: 'all', label: 'All accounts' },
+              { value: 'true', label: 'Verified' },
+              { value: 'false', label: 'Pending' },
+            ]}
+            onChange={(value) => { setVerification(value); setPage(1) }}
+          />
         </label>
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Sort by
-          <select className={`${fieldClass} admin-select`} value={sort} onChange={(event) => setSortField(event.target.value)}>
-            <option value="created_at">Registration date</option>
-            <option value="full_name">Full name</option>
-            <option value="username">Username</option>
-            <option value="email">Email</option>
-          </select>
+          <AdminSelect
+            ariaLabel="Sort by"
+            value={sort}
+            options={[
+              { value: 'created_at', label: 'Registration date' },
+              { value: 'full_name', label: 'Full name' },
+              { value: 'username', label: 'Username' },
+              { value: 'email', label: 'Email' },
+            ]}
+            onChange={setSortField}
+          />
         </label>
         <button type="button" className={secondaryButton} onClick={() => setRefreshKey((value) => value + 1)}>
           Refresh

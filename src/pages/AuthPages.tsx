@@ -398,61 +398,115 @@ export function AuthCallbackPage() {
   const { user, loading, passwordRecoveryActive, markPasswordRecovery } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const callbackTaskKey = useRef('')
+  const mounted = useRef(false)
   const [callbackError, setCallbackError] = useState('')
   const [callbackComplete, setCallbackComplete] = useState(false)
   const [callbackType, setCallbackType] = useState('')
   const [confirmedUser, setConfirmedUser] = useState(user)
   const [emailChangeVerified, setEmailChangeVerified] = useState(false)
+
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
+
   useEffect(() => {
     if (loading) return
-    let active = true
-    let unsubscribeRecoveryListener: (() => void) | undefined
+    const taskKey = `${searchParams.toString()}|${window.location.hash}`
+    if (callbackTaskKey.current === taskKey) return
+    callbackTaskKey.current = taskKey
     async function completeCallback() {
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
       const code = searchParams.get('code')
       const type = searchParams.get('type') || hashParams.get('type') || ''
-      const isRecoveryRedirect = type === 'recovery' || passwordRecoveryActive
+      const previousUser = user
       let recoveryEventObserved = passwordRecoveryActive
       const { data: recoveryListener } = supabase.auth.onAuthStateChange((event) => {
         if (event === 'PASSWORD_RECOVERY') recoveryEventObserved = true
       })
-      unsubscribeRecoveryListener = () => recoveryListener.subscription.unsubscribe()
-      const providerError = searchParams.get('error_description') || hashParams.get('error_description') || searchParams.get('error') || hashParams.get('error')
-      if (providerError) {
-        if (active) setCallbackError('This confirmation link is invalid, expired, or no longer available.')
-        return
-      }
-      if (active) setCallbackType(type)
-      const expectedEmail = user?.new_email
-      if (code) {
-        const { error } = await supabase.auth.exchangeCodeForSession(code)
-        if (error) {
-          if (active) setCallbackError('This confirmation link is invalid or has expired.')
+      let emailChangeProof = false
+      const expectedEmail = previousUser?.new_email
+      const previousEmail = previousUser?.email
+      try {
+        const providerError = searchParams.get('error_description')
+          || hashParams.get('error_description')
+          || searchParams.get('error')
+          || hashParams.get('error')
+        if (providerError) {
+          if (mounted.current) setCallbackError('This confirmation link is invalid, expired, or no longer available.')
           return
         }
-      }
-      const { data, error } = await supabase.auth.getUser()
-      if (error || !data.user) {
-        if (active) setCallbackError('This confirmation link is invalid, expired, or no longer available.')
-        return
-      }
-      if (active) {
+        if (mounted.current) setCallbackType(type)
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code)
+          if (error) {
+            if (mounted.current) setCallbackError('This confirmation link is invalid or has expired.')
+            return
+          }
+          emailChangeProof = type === 'email_change'
+        } else if (type === 'email_change') {
+          const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash')
+          const accessToken = hashParams.get('access_token')
+          const refreshToken = hashParams.get('refresh_token')
+          if (tokenHash) {
+            const { error } = await supabase.auth.verifyOtp({
+              token_hash: tokenHash,
+              type: 'email_change',
+            })
+            if (error) {
+              if (mounted.current) setCallbackError('This email-change link is invalid, expired, or already used.')
+              return
+            }
+            emailChangeProof = true
+          } else if (accessToken && refreshToken) {
+            const { error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            })
+            if (error) {
+              if (mounted.current) setCallbackError('This email-change session is invalid or has expired.')
+              return
+            }
+            emailChangeProof = true
+          } else {
+            if (mounted.current) setCallbackError('This email-change link is invalid, expired, or already used.')
+            return
+          }
+        }
+
+        const { data, error } = await supabase.auth.getUser()
+        if (error || !data.user) {
+          if (mounted.current) setCallbackError('This confirmation link is invalid, expired, or no longer available.')
+          return
+        }
+        if (type === 'email_change' && previousUser && data.user.id !== previousUser.id) {
+          const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' })
+          if (mounted.current) {
+            setCallbackError(signOutError
+              ? 'The email-change link belongs to a different account. Sign out manually before using that link.'
+              : 'The email-change link belongs to a different account. Sign in to the intended account and request a new change.')
+          }
+          return
+        }
+
         if (type === 'invite' || type === 'signup') {
           try {
             const invitation = await checkAdminInvitation()
-            if (active && invitation.eligible) {
+            if (mounted.current && invitation.eligible) {
               navigate('/auth/admin-setup', { replace: true })
               return
             }
           } catch {
-            if (type === 'invite' && active) {
+            if (type === 'invite' && mounted.current) {
               setCallbackError('This Admin invitation is invalid, expired, or no longer authorized.')
             }
           }
           if (type === 'invite') return
         }
-        if (isRecoveryRedirect) {
+        if (type === 'recovery' || passwordRecoveryActive || recoveryEventObserved) {
           if (!recoveryEventObserved) {
+            if (!mounted.current) return
             setCallbackError('This recovery link did not establish a valid password-recovery session.')
             return
           }
@@ -461,19 +515,54 @@ export function AuthCallbackPage() {
           return
         }
         if (type === 'email_change') {
-          const confirmed = Boolean(expectedEmail && data.user.email === expectedEmail && !data.user.new_email)
-          setEmailChangeVerified(confirmed)
+          if (!emailChangeProof) {
+            if (mounted.current) setCallbackError('This email-change link did not establish a verified Supabase session.')
+            return
+          }
+          let confirmedUser = data.user
+          if (!confirmedUser.new_email) {
+            const { error: refreshError } = await supabase.auth.refreshSession()
+            if (refreshError) {
+              if (mounted.current) setCallbackError('Supabase accepted the confirmation, but the session could not be refreshed. Sign in and refresh Account Settings.')
+              return
+            }
+            const { data: refreshedData, error: refreshedError } = await supabase.auth.getUser()
+            if (refreshedError || !refreshedData.user || refreshedData.user.id !== data.user.id) {
+              if (mounted.current) setCallbackError('The confirmed Auth identity could not be refreshed. Sign in and check Account Settings.')
+              return
+            }
+            confirmedUser = refreshedData.user
+          }
+          const expectedEmailMatches = expectedEmail
+            ? confirmedUser.email?.toLocaleLowerCase() === expectedEmail.toLocaleLowerCase()
+            : !previousEmail || confirmedUser.email?.toLocaleLowerCase() !== previousEmail.toLocaleLowerCase()
+          const confirmed = Boolean(
+            !confirmedUser.new_email
+            && confirmedUser.email_confirmed_at
+            && expectedEmailMatches,
+          )
+          if (!confirmed && !confirmedUser.new_email) {
+            if (mounted.current) setCallbackError('Supabase did not complete this email change. Request a new verified change from Account Settings.')
+            return
+          }
+          if (mounted.current) setEmailChangeVerified(confirmed)
+          if (mounted.current) setConfirmedUser(confirmedUser)
+          if (mounted.current) setCallbackComplete(true)
+          return
         }
-        setConfirmedUser(data.user)
-        setCallbackComplete(true)
+
+        if (mounted.current) {
+          setConfirmedUser(data.user)
+          setCallbackComplete(true)
+        }
+      } catch {
+        if (mounted.current) setCallbackError('This confirmation link could not be verified. Request a new link and try again.')
+      } finally {
+        recoveryListener.subscription.unsubscribe()
       }
     }
     void completeCallback()
-    return () => {
-      active = false
-      unsubscribeRecoveryListener?.()
-    }
-  }, [loading, searchParams, user, passwordRecoveryActive, markPasswordRecovery])
+  }, [loading, searchParams])
   const checking = loading || (!callbackComplete && !callbackError)
   const activeUser = confirmedUser || user
   const isEmailChange = callbackType === 'email_change'

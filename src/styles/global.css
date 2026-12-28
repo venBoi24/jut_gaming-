@@ -29,43 +29,6 @@ body {
   overflow-x: hidden;
 }
 
-.admin-select {
-  color-scheme: dark;
-  color: #f4f4f5;
-  background-color: #111218;
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.admin-select option {
-  color: #f4f4f5;
-  background-color: #111218;
-}
-
-.admin-select option:checked {
-  color: #ffffff;
-  background-color: #ee3e37;
-}
-
-.admin-select option:hover {
-  color: #ffffff;
-  background-color: #741d21;
-}
-
-.admin-select:hover:not(:disabled) {
-  border-color: rgba(238, 62, 55, 0.65);
-}
-
-.admin-select:focus-visible {
-  border-color: #ee3e37;
-  outline: 2px solid rgba(238, 62, 55, 0.7);
-  outline-offset: 2px;
-}
-
-.admin-select:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
 button,
 a {
   font: inherit;

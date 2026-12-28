@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
+import { clearAdminAuthorizationCache, invalidateAdminAuthorization } from './admin'
 import { supabase } from './supabase'
 
 type AuthContextValue = {
@@ -28,7 +29,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next)
       if (event === 'PASSWORD_RECOVERY') setPasswordRecoveryActive(true)
-      if (event === 'SIGNED_OUT') setPasswordRecoveryActive(false)
+      if (event === 'SIGNED_OUT') {
+        setPasswordRecoveryActive(false)
+        clearAdminAuthorizationCache()
+      }
+      if (event === 'SIGNED_IN') {
+        clearAdminAuthorizationCache()
+        invalidateAdminAuthorization('session-changed')
+      }
+      if (event === 'USER_UPDATED') {
+        invalidateAdminAuthorization('session-changed')
+      }
     })
     return () => listener.subscription.unsubscribe()
   }, [])

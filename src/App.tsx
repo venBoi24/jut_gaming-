@@ -1,7 +1,8 @@
 import { lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AppLaunchIntro } from './components/ui/AppLaunchIntro'
 import { SiteLayout } from './layouts/SiteLayout'
+import { AdminAuthorizationProvider } from './lib/admin-auth'
 import { PageViewTracker } from './lib/analytics'
 import { AuthProvider, useAuth } from './lib/auth'
 
@@ -48,12 +49,41 @@ const AdminAccountSetupPage = lazy(() =>
 function AdminRoute() {
   const { user, loading } = useAuth()
   const location = useLocation()
-  if (loading) return <main className="grid min-h-screen place-items-center bg-[#0b0c10] text-sm text-white/60">Verifying session…</main>
+  if (loading) return <AdminRouteLoading />
   if (!user) {
     const returnTo = `${location.pathname}${location.search}`
     return <Navigate to={`/sign-in?returnTo=${encodeURIComponent(returnTo)}`} replace />
   }
-  return <AdminDashboardPage />
+  return <AdminAuthorizationProvider><AdminDashboardPage /></AdminAuthorizationProvider>
+}
+
+function AdminRouteLoading() {
+  return <main className="min-h-screen bg-[#0b0c10] text-white" role="status" aria-live="polite">
+    <div className="flex min-h-[72px] items-center justify-between border-b border-white/[.08] px-5 sm:px-8">
+      <span className="text-xs font-black tracking-[.12em]">JUT GAMING <span className="ml-2 text-[9px] font-bold uppercase tracking-[.18em] text-white/35">Admin</span></span>
+      <span className="h-8 w-28 animate-pulse rounded-full bg-white/[.05]" />
+    </div>
+    <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8">
+      <p className="flex items-center gap-2 text-xs text-white/45"><span className="h-2 w-2 animate-pulse rounded-full bg-brand" /> Restoring your secure session…</p>
+      <div className="mt-7 h-10 max-w-sm animate-pulse rounded-xl bg-white/[.04]" />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <span className="h-28 animate-pulse rounded-2xl border border-white/[.06] bg-white/[.02]" />
+        <span className="hidden h-28 animate-pulse rounded-2xl border border-white/[.06] bg-white/[.02] sm:block" />
+        <span className="hidden h-28 animate-pulse rounded-2xl border border-white/[.06] bg-white/[.02] lg:block" />
+      </div>
+    </div>
+  </main>
+}
+
+function AdminAccessDeniedPage() {
+  return <main className="grid min-h-screen place-items-center bg-[#0b0c10] px-4 py-10 text-white">
+    <section className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#15151e]/90 p-6 shadow-2xl sm:p-9">
+      <p className="text-[9px] font-bold uppercase tracking-[.22em] text-brand">Restricted workspace</p>
+      <h1 className="display-type mt-2 text-4xl uppercase">Admin access unavailable</h1>
+      <p className="mt-4 text-sm leading-6 text-white/55">The server did not authorize this account for the Admin Dashboard. Access may have been revoked or the account may be suspended. No protected dashboard data is being displayed.</p>
+      <Link to="/" className="mt-6 inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-xs font-bold uppercase tracking-[.12em] hover:border-white/40">Return to JUT GAMING</Link>
+    </section>
+  </main>
 }
 
 function AdminPreviewRoute() {
@@ -101,6 +131,7 @@ function App() {
       {introVisible && <AppLaunchIntro onComplete={completeIntro} />}
       <div ref={appContentRef} aria-hidden={introVisible}>
         <Routes>
+          <Route path="/admin-access-denied" element={<AdminAccessDeniedPage />} />
           <Route path="/admin-preview/*" element={<AdminPreviewRoute />} />
           <Route path="/admin/*" element={<AdminRoute />} />
           <Route element={<SiteLayout />}>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { BarChart3, Eye, Users, Workflow } from 'lucide-react'
+import { AdminSelect } from './AdminSelect'
 import { isAdminPermissionError } from '../../lib/admin'
 import { supabase } from '../../lib/supabase'
 
@@ -291,13 +292,18 @@ function LiveWebsiteAnalytics() {
       <div className="mt-6 flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Range
-          <select className="admin-select min-h-11 rounded-xl border border-white/10 bg-[#111218] px-3 text-sm text-white outline-none focus:border-brand" value={preset} onChange={(event) => setPreset(event.target.value as Preset)}>
-            <option value="today">Today</option>
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-            <option value="month">This month</option>
-            <option value="custom">Custom dates</option>
-          </select>
+          <AdminSelect
+            ariaLabel="Analytics date range"
+            value={preset}
+            options={[
+              { value: 'today', label: 'Today' },
+              { value: '7d', label: 'Last 7 days' },
+              { value: '30d', label: 'Last 30 days' },
+              { value: 'month', label: 'This month' },
+              { value: 'custom', label: 'Custom dates' },
+            ]}
+            onChange={(value) => setPreset(value as Preset)}
+          />
         </label>
         {preset === 'custom' && <>
           <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
