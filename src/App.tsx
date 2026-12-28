@@ -1,5 +1,5 @@
 import { lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AppLaunchIntro } from './components/ui/AppLaunchIntro'
 import { SiteLayout } from './layouts/SiteLayout'
 import { PageViewTracker } from './lib/analytics'
@@ -62,6 +62,23 @@ function AdminPreviewRoute() {
     : <Navigate to="/" replace />
 }
 
+function PendingAdminSetupRedirect() {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (
+      loading
+      || location.pathname !== '/'
+      || user?.app_metadata?.admin_invitation_pending !== true
+    ) return
+    navigate('/auth/admin-setup', { replace: true })
+  }, [loading, location.pathname, navigate, user?.app_metadata?.admin_invitation_pending])
+
+  return null
+}
+
 function App() {
   const location = useLocation()
   const [introVisible, setIntroVisible] = useState(() => !location.pathname.startsWith('/admin'))
@@ -79,6 +96,7 @@ function App() {
   return (
     <AuthProvider>
     <>
+      <PendingAdminSetupRedirect />
       <PageViewTracker />
       {introVisible && <AppLaunchIntro onComplete={completeIntro} />}
       <div ref={appContentRef} aria-hidden={introVisible}>
