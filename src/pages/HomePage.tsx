@@ -205,26 +205,57 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="about" className="px-5 py-20 sm:px-8 md:py-28">
-        <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[0.65fr_1.35fr]">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand">01 / About JUT</p>
-          </div>
-          <div>
-            <h2 className="display-type max-w-5xl text-4xl uppercase leading-[0.94] sm:text-6xl lg:text-7xl">
-              One creator.
-              <span className="block text-silver">Three worlds of play.</span>
+      <section
+        id="about"
+        aria-labelledby="homepage-about-heading"
+        className="relative isolate overflow-hidden border-y border-white/10 bg-[#101116] px-5 py-16 sm:px-8 sm:py-20 lg:py-24"
+      >
+        <div className="relative mx-auto grid max-w-[1720px] items-center gap-8 sm:gap-10 lg:grid-cols-[0.96fr_1.04fr] lg:gap-16">
+          <figure
+            data-reveal="image"
+            className="relative isolate mx-auto w-full max-w-[680px] rounded-[1.5rem] border border-brand/60 bg-brand/10 p-1.5 shadow-[0_24px_70px_rgba(238,62,55,0.12)] lg:mx-0"
+          >
+            <img
+              src="/images/about/jut%20driver.png"
+              alt="JUT GAMING creator at a racing simulator with the steering wheel and driving game screens visible."
+              width={1569}
+              height={1002}
+              loading="lazy"
+              decoding="async"
+              className="block aspect-[3/2] w-full rounded-[1.1rem] object-cover object-[68%_center]"
+            />
+          </figure>
+
+          <div className="max-w-2xl lg:py-8">
+            <p
+              data-reveal="up"
+              className="mb-5 text-[11px] font-bold uppercase tracking-[0.24em] text-brand sm:text-xs"
+            >
+              01 / ABOUT JUT
+            </p>
+            <h2
+              id="homepage-about-heading"
+              data-reveal="up"
+              className="display-type text-[clamp(2rem,7vw,3rem)] uppercase leading-[0.88] tracking-[-0.035em] lg:text-[clamp(2.5rem,4vw,4.25rem)]"
+            >
+              <span className="block">One creator.</span>
+              <span className="mt-2 block text-silver">Three worlds of play.</span>
             </h2>
-            <p className="mt-7 max-w-2xl text-base leading-8 text-white/60 sm:text-lg">
-              JUT Gaming brings driving, tactical action and open-world experiences into one cinematic creator portfolio.
-              This is the home for verified gameplay moments, ETS2 content and the gaming identity behind JUT.
+            <p
+              data-reveal="up"
+              className="mt-6 max-w-xl text-sm leading-7 text-white/65 sm:text-base sm:leading-8"
+            >
+              JUT Gaming brings driving, tactical action and open-world experiences into one cinematic
+              creator portfolio. This is the home for verified gameplay moments, ETS2 content and the
+              gaming identity behind JUT.
             </p>
             <Link
+              data-reveal="up"
               to="/about"
-              className="mt-8 inline-flex min-h-11 items-center gap-3 border-b border-brand/70 pb-2 text-xs font-bold uppercase tracking-[0.16em] transition hover:text-brand"
+              className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-brand px-6 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#ff514a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               About JUT
-              <ArrowRight size={15} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </div>
