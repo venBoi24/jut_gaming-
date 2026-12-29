@@ -74,7 +74,7 @@ export function StorePage() {
             height={739}
             loading="eager"
             decoding="sync"
-            {...({ fetchpriority: 'high' } as Record<string, string>)}
+            {...{ fetchpriority: 'high' }}
             className="store-hero-bundle mt-8 lg:mt-0"
             initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.985 }}
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: [0, -8, 0], scale: [1, 1.018, 1] }}

@@ -1,6 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AppLaunchIntro } from './components/ui/AppLaunchIntro'
+import { homeHeroMedia, mobileHomeHeroMedia } from './data/heroMedia'
 import { SiteLayout } from './layouts/SiteLayout'
 import { checkAdminAccess } from './lib/admin'
 import { AdminAuthorizationProvider } from './lib/admin-auth'
@@ -145,6 +146,33 @@ function App() {
   const [introVisible, setIntroVisible] = useState(() => shouldShowLaunchIntro(location.pathname))
   const appContentRef = useRef<HTMLDivElement>(null)
   const completeIntro = useCallback(() => setIntroVisible(false), [])
+
+  useLayoutEffect(() => {
+    const heroImage = location.pathname === '/'
+      ? window.matchMedia('(max-width: 767px)').matches
+        ? mobileHomeHeroMedia.src
+        : homeHeroMedia.src
+      : location.pathname === '/about'
+        ? '/images/about/jut%20driver.png'
+        : undefined
+    const existingPreload = document.head.querySelector<HTMLLinkElement>('link[data-route-image-preload]')
+
+    if (!heroImage) {
+      existingPreload?.remove()
+      return
+    }
+
+    const preload = existingPreload ?? document.createElement('link')
+    preload.rel = 'preload'
+    preload.as = 'image'
+    preload.type = 'image/webp'
+    preload.fetchPriority = 'high'
+    preload.href = heroImage.replace(/\.png$/i, '.webp')
+    if (!existingPreload) {
+      preload.dataset.routeImagePreload = ''
+      document.head.append(preload)
+    }
+  }, [location.pathname])
 
   useEffect(() => {
     if (!shouldShowLaunchIntro(location.pathname)) setIntroVisible(false)

@@ -55,15 +55,20 @@ export function HomePage() {
       <section className="mobile-truck-hero relative isolate overflow-hidden md:hidden">
         <div className="mobile-truck-hero__visual">
           <picture>
+            <source
+              type="image/webp"
+              media="(max-width: 767px)"
+              srcSet={mobileHomeHeroMedia.src.replace(/\.png$/i, '.webp')}
+            />
             <source media="(max-width: 767px)" srcSet={mobileHomeHeroMedia.src} />
             <img
               alt={mobileHomeHeroMedia.alt}
               width={mobileHomeHeroMedia.width}
               height={mobileHomeHeroMedia.height}
               loading="eager"
+              {...{ fetchpriority: 'high' }}
               decoding="async"
               data-reveal="none"
-              ref={(image) => image?.setAttribute('fetchpriority', 'high')}
             />
           </picture>
         </div>
@@ -156,14 +161,19 @@ export function HomePage() {
             className="racing-stage relative mx-auto w-full max-w-[680px] lg:mx-0 lg:max-w-none"
           >
             <picture>
+              <source
+                type="image/webp"
+                media="(min-width: 768px)"
+                srcSet={homeHeroMedia.src.replace(/\.png$/i, '.webp')}
+              />
               <source media="(min-width: 768px)" srcSet={homeHeroMedia.src} />
               <img
                 alt={homeHeroMedia.alt}
                 width={homeHeroMedia.width}
                 height={homeHeroMedia.height}
                 loading="eager"
+                {...{ fetchpriority: 'high' }}
                 decoding="async"
-                ref={(image) => image?.setAttribute('fetchpriority', 'high')}
                 className="racing-stage__image"
               />
             </picture>
@@ -215,15 +225,18 @@ export function HomePage() {
             data-reveal="image"
             className="relative isolate mx-auto w-full max-w-[680px] rounded-[1.5rem] border border-brand/60 bg-brand/10 p-1.5 shadow-[0_24px_70px_rgba(238,62,55,0.12)] lg:mx-0"
           >
-            <img
-              src="/images/about/jut%20driver.png"
-              alt="JUT GAMING creator at a racing simulator with the steering wheel and driving game screens visible."
-              width={1569}
-              height={1002}
-              loading="lazy"
-              decoding="async"
-              className="block aspect-[3/2] w-full rounded-[1.1rem] object-cover object-[68%_center]"
-            />
+            <picture>
+              <source type="image/webp" srcSet="/images/about/jut%20driver.webp" />
+              <img
+                src="/images/about/jut%20driver.png"
+                alt="JUT GAMING creator at a racing simulator with the steering wheel and driving game screens visible."
+                width={1569}
+                height={1002}
+                loading="lazy"
+                decoding="async"
+                className="block aspect-[3/2] w-full rounded-[1.1rem] object-cover object-[68%_center]"
+              />
+            </picture>
           </figure>
 
           <div className="max-w-2xl lg:py-8">

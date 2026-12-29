@@ -99,16 +99,19 @@ export function AboutPage() {
             data-reveal="up"
             className="racing-stage racing-stage--about relative mx-auto w-full lg:ml-auto"
           >
-            <img
-              src="/images/about/jut%20driver.png"
-              alt="JUT GAMING creator seated at a racing simulator with the steering wheel and driving game screens visible."
-              width={1569}
-              height={1002}
-              loading="eager"
-              decoding="async"
-              ref={(image) => image?.setAttribute('fetchpriority', 'high')}
-              className="racing-stage__image"
-            />
+            <picture>
+              <source type="image/webp" srcSet="/images/about/jut%20driver.webp" />
+              <img
+                src="/images/about/jut%20driver.png"
+                alt="JUT GAMING creator seated at a racing simulator with the steering wheel and driving game screens visible."
+                width={1569}
+                height={1002}
+                loading="eager"
+                {...{ fetchpriority: 'high' }}
+                decoding="async"
+                className="racing-stage__image"
+              />
+            </picture>
             <figcaption className="racing-stage__label">
               <span>JUT GAMING</span>
               <span className="text-brand" aria-hidden="true">/</span>

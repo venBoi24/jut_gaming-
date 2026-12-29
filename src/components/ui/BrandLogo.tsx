@@ -2,9 +2,10 @@ import { useId } from 'react'
 
 interface BrandLogoProps {
   className?: string
+  priority?: boolean
 }
 
-export function BrandLogo({ className }: BrandLogoProps) {
+export function BrandLogo({ className, priority = false }: BrandLogoProps) {
   const filterId = `jut-logo-${useId().replace(/:/g, '')}`
 
   return (
@@ -23,6 +24,9 @@ export function BrandLogo({ className }: BrandLogoProps) {
         alt="JUT Gaming"
         width="1254"
         height="1254"
+        loading={priority ? 'eager' : 'lazy'}
+        {...(priority ? { fetchpriority: 'high' } : {})}
+        decoding="async"
         className={className}
         style={{ filter: `url(#${filterId})` }}
       />

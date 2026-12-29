@@ -268,6 +268,7 @@ export function Navigation() {
           >
             <BrandLogo
               className="h-14 w-auto object-contain lg:h-16"
+              priority
             />
           </Link>
 
@@ -348,6 +349,7 @@ export function Navigation() {
           >
             <BrandLogo
               className="h-12 w-auto max-w-[118px] object-contain"
+              priority
             />
           </Link>
           <motion.button

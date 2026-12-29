@@ -38,7 +38,7 @@ function StoreImage({
       alt={image.alt}
       loading={eager || priority ? 'eager' : 'lazy'}
       decoding={priority ? 'sync' : 'async'}
-      {...(priority ? ({ fetchpriority: 'high' } as Record<string, string>) : null)}
+      {...(priority ? { fetchpriority: 'high' } : {})}
       onError={(event) => {
         const requested = event.currentTarget.currentSrc || event.currentTarget.src
         if (!tierless && /\.w\d+\.webp$/i.test(requested)) {
