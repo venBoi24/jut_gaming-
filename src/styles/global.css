@@ -417,7 +417,7 @@ a:focus-visible,
 
 .racing-stage--about {
   height: auto;
-  max-width: 680px;
+  max-width: none;
   aspect-ratio: 3 / 2;
   border: 0;
   border-radius: 0;
@@ -437,6 +437,8 @@ a:focus-visible,
 
 @media (min-width: 1024px) {
   .racing-stage--about {
+    height: var(--hero-content-height);
+    aspect-ratio: auto;
     clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%);
   }
 

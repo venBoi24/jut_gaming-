@@ -56,7 +56,7 @@ export function AboutPage() {
               className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-white/55 sm:text-xs"
             >
               <span className="h-px w-10 bg-brand" aria-hidden="true" />
-              JUT SHOT IT / CREATOR PROFILE
+              JUT GAMING / CREATOR PROFILE
             </p>
 
             <h1
