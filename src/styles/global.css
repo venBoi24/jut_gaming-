@@ -415,6 +415,36 @@ a:focus-visible,
   }
 }
 
+.racing-stage--about {
+  height: auto;
+  max-width: 680px;
+  aspect-ratio: 3 / 2;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: polygon(5% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.racing-stage--about::after {
+  display: block;
+  clip-path: polygon(5% 0, 6% 0, 1% 100%, 0 100%);
+}
+
+.racing-stage--about .racing-stage__image {
+  aspect-ratio: 3 / 2;
+  object-position: 68% center;
+}
+
+@media (min-width: 1024px) {
+  .racing-stage--about {
+    clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .racing-stage--about::after {
+    clip-path: polygon(8% 0, 9% 0, 1% 100%, 0 100%);
+  }
+}
+
 .editorial-rule {
   height: 1px;
   background: linear-gradient(90deg, rgba(238, 62, 55, 0.85), rgba(250, 250, 248, 0.12));

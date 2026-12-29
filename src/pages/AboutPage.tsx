@@ -96,8 +96,8 @@ export function AboutPage() {
           </div>
 
           <figure
-            data-reveal="image"
-            className="relative isolate mx-auto w-full max-w-[680px] overflow-hidden rounded-[1.5rem] border border-brand/35 bg-brand/[0.04] p-1.5 shadow-[0_24px_70px_rgba(238,62,55,0.12)] lg:ml-auto"
+            data-reveal="up"
+            className="racing-stage racing-stage--about relative mx-auto w-full lg:ml-auto"
           >
             <img
               src="/images/about/jut%20driver.png"
@@ -107,13 +107,9 @@ export function AboutPage() {
               loading="eager"
               decoding="async"
               ref={(image) => image?.setAttribute('fetchpriority', 'high')}
-              className="block aspect-[3/2] w-full rounded-[1.1rem] object-cover object-[68%_center]"
+              className="racing-stage__image"
             />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-1.5 rounded-[1.1rem] bg-gradient-to-t from-black/45 via-transparent to-transparent"
-            />
-            <figcaption className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full border border-white/20 bg-black/65 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.12em] text-white/85 backdrop-blur-md sm:bottom-5 sm:right-5">
+            <figcaption className="racing-stage__label">
               <span>JUT GAMING</span>
               <span className="text-brand" aria-hidden="true">/</span>
               <span>RACING SIMULATION</span>
