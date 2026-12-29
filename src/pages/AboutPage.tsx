@@ -1,7 +1,6 @@
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { GameArtwork } from '../components/games/GameArtwork'
-import { BrandLogo } from '../components/ui/BrandLogo'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { getGameProfile } from '../data/games'
 import { usePageMetadata } from '../hooks/usePageMetadata'
@@ -45,15 +44,14 @@ export function AboutPage() {
 
   return (
     <div className="overflow-hidden">
-      <section className="hero-fallback relative isolate min-h-svh overflow-hidden border-b border-white/10 px-5 pt-20 sm:px-8 sm:pt-32 md:min-h-0 lg:min-h-[760px] lg:pt-20">
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute -right-32 top-12 h-[420px] w-[420px] rounded-full border border-white/[0.05] sm:right-[6%] sm:h-[580px] sm:w-[580px]" />
-          <div className="absolute right-[6%] top-32 h-[280px] w-[280px] rounded-full border border-brand/15 sm:right-[15%] sm:h-[390px] sm:w-[390px]" />
-          <div className="absolute inset-y-0 right-0 hidden w-[43%] bg-[linear-gradient(135deg,transparent_12%,rgba(238,62,55,0.055)_100%)] lg:block" />
-        </div>
+      <section
+        aria-labelledby="about-page-heading"
+        className="hero-cinematic relative isolate overflow-hidden border-b border-white/10 px-5 pt-20 sm:px-8 sm:pt-28 lg:px-0 lg:pt-20"
+      >
+        <div className="hero-cinematic__grid absolute inset-0" aria-hidden="true" />
 
-        <div className="relative mx-auto grid min-h-[620px] w-full max-w-[1720px] items-center gap-8 pb-16 pt-6 sm:pt-8 md:grid-cols-[1.08fr_0.92fr] lg:min-h-[740px] lg:gap-12 lg:py-20">
-          <div className="min-w-0">
+        <div className="hero-split__layout relative z-10 mx-auto grid w-full grid-cols-1 items-center gap-8 pb-16 pt-6 sm:py-12 lg:py-0">
+          <div className="mx-auto w-full max-w-[860px] min-w-0 lg:pl-10 lg:pr-8 xl:pl-16 2xl:pl-20">
             <p
               className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-white/55 sm:text-xs"
             >
@@ -62,45 +60,64 @@ export function AboutPage() {
             </p>
 
             <h1
-              className="display-type max-w-5xl text-[clamp(2.55rem,8.5vw,8rem)] uppercase leading-[0.85] tracking-[-0.055em]"
+              id="about-page-heading"
+              className="display-type max-w-[800px] text-[clamp(3.25rem,7.5vw,8rem)] uppercase leading-[0.82] tracking-[-0.045em]"
             >
               JUT GAMING
-              <span className="mt-2 block text-brand">in focus.</span>
+              <span className="mt-2 block text-brand">AT THE WHEEL.</span>
             </h1>
 
             <p
-              className="mt-7 max-w-2xl text-base leading-7 text-white/65 sm:text-lg sm:leading-8"
+              className="mt-6 max-w-xl text-base leading-7 text-white/68 sm:text-lg"
             >
-              Driving simulation, tactical action and open-world play — brought together under
-              the JUT GAMING identity.
+              A creator space for racing simulation, tactical action and open-world play, built
+              around the sessions, setups and games worth sharing.
             </p>
 
             <div
-              className="mt-8 flex flex-col gap-3 sm:flex-row"
+              data-reveal-stagger
+              className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
             >
               <Link
                 to="/games"
-                className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#ff514a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-brand px-6 text-sm font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#ff514a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto"
               >
-                Explore the games
-                <ArrowRight size={16} aria-hidden="true" />
+                EXPLORE THE GAMES
+                <ArrowRight size={17} aria-hidden="true" />
               </Link>
               <Link
                 to="/gameplay"
-                className="hidden min-h-12 items-center justify-center rounded-full border border-white/20 px-6 text-xs font-black uppercase tracking-[0.13em] text-white/85 transition-colors hover:border-white/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:inline-flex"
+                className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full border border-white/20 bg-black/10 px-6 text-sm font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-md transition-colors hover:border-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto"
               >
-                Explore gameplay
+                EXPLORE GAMEPLAY
+                <ArrowRight size={17} aria-hidden="true" />
               </Link>
             </div>
           </div>
 
           <figure
-            data-reveal="up"
-            className="order-first mx-auto w-full max-w-[260px] sm:max-w-[280px] md:order-none md:max-w-[440px] lg:ml-auto lg:max-w-[550px]"
+            data-reveal="image"
+            className="relative isolate mx-auto w-full max-w-[680px] overflow-hidden rounded-[1.5rem] border border-brand/35 bg-brand/[0.04] p-1.5 shadow-[0_24px_70px_rgba(238,62,55,0.12)] lg:ml-auto"
           >
-            <BrandLogo
-              className="block h-auto w-full object-contain"
+            <img
+              src="/images/about/jut%20driver.png"
+              alt="JUT GAMING creator seated at a racing simulator with the steering wheel and driving game screens visible."
+              width={1569}
+              height={1002}
+              loading="eager"
+              decoding="async"
+              ref={(image) => image?.setAttribute('fetchpriority', 'high')}
+              className="block aspect-[3/2] w-full rounded-[1.1rem] object-cover object-[68%_center]"
             />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-1.5 rounded-[1.1rem] bg-gradient-to-t from-black/45 via-transparent to-transparent"
+            />
+            <figcaption className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full border border-white/20 bg-black/65 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.12em] text-white/85 backdrop-blur-md sm:bottom-5 sm:right-5">
+              <span>JUT GAMING</span>
+              <span className="text-brand" aria-hidden="true">/</span>
+              <span>RACING SIMULATION</span>
+            </figcaption>
           </figure>
         </div>
       </section>
@@ -121,10 +138,9 @@ export function AboutPage() {
               A focused mix of worlds and play styles.
             </h2>
             <p className="mt-7 max-w-3xl text-base leading-8 text-white/60 sm:text-lg">
-              JUT GAMING brings together three confirmed gaming interests: the open roads of Euro
-              Truck Simulator 2, the tactical action of Ghost Recon Breakpoint, and the open-world
-              setting of Grand Theft Auto V. This page introduces those interests without
-              inventing a personal biography or unverified achievements.
+              JUT GAMING brings together the open roads of Euro Truck Simulator 2, the tactical
+              action of Ghost Recon Breakpoint, and the open-world setting of Grand Theft Auto V.
+              Each offers a different pace and experience to explore.
             </p>
           </div>
         </div>
@@ -186,9 +202,8 @@ export function AboutPage() {
               The drive is part of the identity.
             </h2>
             <p className="mt-6 max-w-2xl text-base leading-7 text-white/60 sm:text-lg">
-              Racing simulation and the gaming setup behind play are areas of interest for JUT
-              GAMING. MOZA racing hardware is an interest; no specific model, equipment
-              specification or ownership is being claimed.
+              Racing simulation brings the road, the wheel and the setup into one experience. It
+              sits alongside tactical action and open-world play in the JUT GAMING mix.
             </p>
           </div>
 
