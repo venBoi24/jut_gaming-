@@ -391,7 +391,7 @@ export function Navigation() {
             id="mobile-menu-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="More JUT Gaming navigation"
+            aria-label="JUT Gaming navigation"
             className="fixed right-4 top-[calc(4.75rem+env(safe-area-inset-top))] z-[110] overflow-y-auto rounded-[1.5rem] border border-white/12 bg-[#101116]/70 p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.35)] backdrop-blur-xl md:hidden"
             style={{
               width: 'min(270px, max(220px, 65vw), calc(100vw - 2rem))',
@@ -402,8 +402,7 @@ export function Navigation() {
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: reduceMotion ? 0 : 0.18 }}
           >
-            <div className="flex items-center justify-between px-2">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/55">More</p>
+            <div className="flex items-center justify-end px-2">
               <button
                 type="button"
                 onClick={() => closeMenu(true)}
