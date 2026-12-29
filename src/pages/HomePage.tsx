@@ -11,7 +11,6 @@ import {
   Wrench,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { publicAssetUrl } from '../lib/media'
 import { GameCard } from '../components/games/GameCard'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { gameProfiles } from '../data/games'
@@ -56,7 +55,7 @@ export function HomePage() {
       <section className="mobile-truck-hero relative isolate overflow-hidden md:hidden">
         <div className="mobile-truck-hero__visual">
           <picture>
-            <source media="(max-width: 767px)" srcSet={publicAssetUrl(mobileHomeHeroMedia.src)} />
+            <source media="(max-width: 767px)" srcSet={mobileHomeHeroMedia.src} />
             <img
               alt={mobileHomeHeroMedia.alt}
               width={mobileHomeHeroMedia.width}
@@ -157,7 +156,7 @@ export function HomePage() {
             className="racing-stage relative mx-auto w-full max-w-[680px] lg:mx-0 lg:max-w-none"
           >
             <picture>
-              <source media="(min-width: 768px)" srcSet={publicAssetUrl(homeHeroMedia.src)} />
+              <source media="(min-width: 768px)" srcSet={homeHeroMedia.src} />
               <img
                 alt={homeHeroMedia.alt}
                 width={homeHeroMedia.width}
@@ -168,7 +167,6 @@ export function HomePage() {
                 className="racing-stage__image"
               />
             </picture>
-            <span className="racing-stage__label">Temporary concept image</span>
           </div>
         </div>
       </section>

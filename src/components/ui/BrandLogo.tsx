@@ -19,7 +19,7 @@ export function BrandLogo({ className }: BrandLogoProps) {
         </filter>
       </svg>
       <img
-        src="/branding/JUT%20Gaming%20Logo.png"
+        src="/images/branding/JUT%20Gaming%20Logo.png"
         alt="JUT Gaming"
         width="1254"
         height="1254"

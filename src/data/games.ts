@@ -79,7 +79,7 @@ export const gameProfiles: GameProfile[] = [
     ],
     officialMediaUrl: 'https://eurotrucksimulator2.com/',
     artwork: {
-      src: '/images/ets%202.jpg',
+      src: '/images/games/ets2/ets%202.jpg',
       alt: 'Euro Truck Simulator 2 game image supplied by JUT GAMING.',
       width: 682,
       height: 386,
@@ -195,7 +195,7 @@ export const gameProfiles: GameProfile[] = [
     ],
     officialMediaUrl: ubisoftBreakpoint,
     artwork: {
-      src: '/images/breakpoint.jpg',
+      src: '/images/games/ghost-recon/breakpoint.jpg',
       alt: 'Ghost Recon Breakpoint game image supplied by JUT GAMING.',
       width: 3840,
       height: 2160,
@@ -273,7 +273,7 @@ export const gameProfiles: GameProfile[] = [
     ],
     officialMediaUrl: rockstarGta,
     artwork: {
-      src: '/images/gta%20v.jfif',
+      src: '/images/games/gta-v/gta%20v.jfif',
       alt: 'Grand Theft Auto V game image supplied by JUT GAMING.',
       width: 736,
       height: 426,

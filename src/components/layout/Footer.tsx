@@ -48,7 +48,7 @@ function DesktopFooter() {
         >
           <div className="flex items-center gap-4">
             <img
-              src="/branding/JUT%20Gaming%20Logo.png"
+              src="/images/branding/JUT%20Gaming%20Logo.png"
               alt="JUT GAMING emblem"
               width="1254"
               height="1254"

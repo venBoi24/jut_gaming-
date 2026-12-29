@@ -47,7 +47,7 @@ export function StorePage() {
   if (legacyWheelQuery) return <Navigate to={`/store/gaming-wheels${search}`} replace />
 
   const heroImage = {
-    src: '/images/products/PXN/V99/PXN_V99_COMPLETE_TRANSPARENT.webp',
+    src: '/images/store/products/PXN/V99/PXN_V99_COMPLETE_TRANSPARENT.webp',
   }
   const reduceMotion = useReducedMotion()
   return (

@@ -90,7 +90,7 @@ export function storeCategoryPath(category: StoreCategory): string {
 type ProductDetails = Partial<Pick<StoreProduct, 'description' | 'specifications' | 'platforms' | 'compatibility' | 'includedComponents' | 'includedComponentsComplete' | 'compatibleComponents' | 'optionalAccessories' | 'requiredAccessories'>>
 
 const productImage = (path: string, alt: string): ProductImage => ({
-  src: `/images/products/${path}`, alt, identity: 'verified', rights: 'confirmed',
+  src: `/images/store/products/${path}`, alt, identity: 'verified', rights: 'confirmed',
 })
 
 const mozaImage = (category: string, filename: string, alt: string) =>

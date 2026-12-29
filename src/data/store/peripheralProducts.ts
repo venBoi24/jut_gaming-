@@ -18,7 +18,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['LIGHTSPEED wireless', 'HERO 2 sensor', 'LIGHTFORCE hybrid switches'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING MICE/Logitech-G-PRO-X-SUPERLIGHT-2.jpg',
+      src: '/images/store/products/GAMING MICE/Logitech-G-PRO-X-SUPERLIGHT-2.jpg',
       alt: 'White Logitech G PRO X SUPERLIGHT 2 gaming mouse',
       identity: 'verified',
       rights: 'confirmed',
@@ -27,7 +27,7 @@ export const peripheralProducts: PeripheralProduct[] = [
       {
         name: 'White',
         image: {
-          src: '/images/products/GAMING MICE/Logitech-G-PRO-X-SUPERLIGHT-2.jpg',
+          src: '/images/store/products/GAMING MICE/Logitech-G-PRO-X-SUPERLIGHT-2.jpg',
           alt: 'White Logitech G PRO X SUPERLIGHT 2 gaming mouse',
           identity: 'verified',
           rights: 'confirmed',
@@ -36,7 +36,7 @@ export const peripheralProducts: PeripheralProduct[] = [
       {
         name: 'Black',
         image: {
-          src: '/images/products/GAMING MICE/Logitech G PRO X SUPERLIGHT 2.png',
+          src: '/images/store/products/GAMING MICE/Logitech G PRO X SUPERLIGHT 2.png',
           alt: 'Black Logitech G PRO X SUPERLIGHT 2 gaming mouse',
           identity: 'verified',
           rights: 'confirmed',
@@ -60,7 +60,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     platforms: 'PC, Xbox Series X|S, Xbox One, PlayStation 5 and PlayStation 4; customization software for PC',
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING MICE/HyperX Pulsefire Haste 2 — Black.png',
+      src: '/images/store/products/GAMING MICE/HyperX Pulsefire Haste 2 — Black.png',
       alt: 'HyperX Pulsefire Haste 2 wired gaming mouse',
       identity: 'verified',
       rights: 'confirmed',
@@ -80,7 +80,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['Razer HyperSpeed wireless', 'Focus Pro 30K optical sensor', 'Optical mouse switches Gen-3', '6 programmable buttons', '63 g ultra-lightweight design'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING MICE/Razer DeathAdder V3 Pro.png',
+      src: '/images/store/products/GAMING MICE/Razer DeathAdder V3 Pro.png',
       alt: 'Black Razer DeathAdder V3 Pro wireless gaming mouse',
       identity: 'verified',
       rights: 'confirmed',
@@ -101,7 +101,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['Tenkeyless form factor', 'Magnetic analog switches', 'LIGHTSYNC RGB lighting'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING KEYBOARDS/Logitech-G-PRO-X-TKL-RAPID.jpg',
+      src: '/images/store/products/GAMING KEYBOARDS/Logitech-G-PRO-X-TKL-RAPID.jpg',
       alt: 'Logitech G PRO X TKL RAPID gaming keyboard',
       identity: 'verified',
       rights: 'confirmed',
@@ -122,7 +122,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['Tenkeyless form factor', 'Mechanical switches', 'RGB lighting'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING KEYBOARDS/HyperX-Alloy-Origins-Core.jpg',
+      src: '/images/store/products/GAMING KEYBOARDS/HyperX-Alloy-Origins-Core.jpg',
       alt: 'HyperX Alloy Origins Core tenkeyless keyboard',
       identity: 'verified',
       rights: 'confirmed',
@@ -143,7 +143,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['Full-size form factor with number pad', 'OmniPoint 3.0 adjustable switches', 'RGB lighting'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING KEYBOARDS/Gaming-Keyboard-Unverified-01.jpg',
+      src: '/images/store/products/GAMING KEYBOARDS/Gaming-Keyboard-Unverified-01.jpg',
       alt: 'SteelSeries Apex Pro Gen 3 full-size keyboard and wrist rest',
       identity: 'verified',
       rights: 'confirmed',
@@ -164,7 +164,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['Tenkeyless form factor', 'OmniPoint 3.0 adjustable switches', 'RGB lighting'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING KEYBOARDS/SteelSeries-Apex-Pro-TKL-Gen-3.jpg',
+      src: '/images/store/products/GAMING KEYBOARDS/SteelSeries-Apex-Pro-TKL-Gen-3.jpg',
       alt: 'SteelSeries Apex Pro TKL Gen 3 keyboard and wrist rest',
       identity: 'verified',
       rights: 'confirmed',
@@ -184,7 +184,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     description: 'A tenkeyless analog optical gaming keyboard with adjustable actuation and Rapid Trigger.',
     specifications: ['Tenkeyless form factor', 'Gen-2 analog optical switches', 'Rapid Trigger and adjustable actuation'],
     image: {
-      src: '/images/products/GAMING KEYBOARDS/Razer-Huntsman-V3-Pro-TKL.jpg',
+      src: '/images/store/products/GAMING KEYBOARDS/Razer-Huntsman-V3-Pro-TKL.jpg',
       alt: 'Razer Huntsman V3 Pro TKL keyboard; the supplied image is cropped at the right edge',
       identity: 'verified',
       rights: 'confirmed',
@@ -205,7 +205,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     platforms: 'PlayStation 5 and PC/Mac; additional transmitter required for Xbox',
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING HEADSETS/Astro-A20-Headset.jpg',
+      src: '/images/store/products/GAMING HEADSETS/Astro-A20-Headset.jpg',
       alt: 'Blue and white ASTRO A20 wireless gaming headset',
       identity: 'verified',
       rights: 'confirmed',
@@ -227,7 +227,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     platforms: 'PC, PS5, PS4, Xbox Series X|S, Xbox One, Nintendo Switch, Mac and mobile devices',
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING HEADSETS/HyperX-Cloud-III.jpg',
+      src: '/images/store/products/GAMING HEADSETS/HyperX-Cloud-III.jpg',
       alt: 'Black and red HyperX Cloud III headset with detachable microphone',
       identity: 'verified',
       rights: 'confirmed',
@@ -248,7 +248,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['USB connection', 'Supercardioid condenser microphone', 'RGB lighting'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING MICROPHONES/Razer-Seiren-V3-Chroma.jpg',
+      src: '/images/store/products/GAMING MICROPHONES/Razer-Seiren-V3-Chroma.jpg',
       alt: 'Razer Seiren V3 Chroma microphone on its desk stand',
       identity: 'verified',
       rights: 'confirmed',
@@ -269,7 +269,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['USB and XLR connections', 'Dynamic microphone', 'RGB lighting'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING MICROPHONES/FIFINE-AM8-with-BM88-Boom-Arm.jpg',
+      src: '/images/store/products/GAMING MICROPHONES/FIFINE-AM8-with-BM88-Boom-Arm.jpg',
       alt: 'FIFINE AM8 microphone shown on a boom arm',
       identity: 'verified',
       rights: 'confirmed',
@@ -290,7 +290,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['USB and XLR connections', 'Dynamic microphone'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING MICROPHONES/FIFINE-K688-with-BM88-Boom-Arm.jpg',
+      src: '/images/store/products/GAMING MICROPHONES/FIFINE-K688-with-BM88-Boom-Arm.jpg',
       alt: 'FIFINE K688 microphone shown on a boom arm',
       identity: 'verified',
       rights: 'confirmed',
@@ -311,7 +311,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['Three 14 mm condenser capsules', 'Cardioid, bidirectional, omnidirectional and stereo patterns', '48 kHz sample rate at 16-bit', 'Desktop stand included'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING MICROPHONES/Blue YETI USB MICROPHONE.png',
+      src: '/images/store/products/GAMING MICROPHONES/Blue YETI USB MICROPHONE.png',
       alt: 'Silver Blue Yeti USB microphone on its desktop stand',
       identity: 'verified',
       rights: 'confirmed',
@@ -333,7 +333,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     compatibility: 'Elgato currently lists this model as Wave:3 MK.2. The supplied image does not show which revision it depicts, so confirm the generation before purchasing.',
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING MICROPHONES/Elgato Wave3 USB Condenser Microphone (Black)..png',
+      src: '/images/store/products/GAMING MICROPHONES/Elgato Wave3 USB Condenser Microphone (Black)..png',
       alt: 'Black Elgato Wave:3 USB condenser microphone',
       identity: 'verified',
       rights: 'confirmed',
@@ -354,7 +354,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['USB connection', 'Condenser microphone', 'Integrated shock mount'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING MICROPHONES/HyperX-QuadCast-2.jpg',
+      src: '/images/store/products/GAMING MICROPHONES/HyperX-QuadCast-2.jpg',
       alt: 'HyperX QuadCast 2 USB microphone on its stand',
       identity: 'verified',
       rights: 'confirmed',
@@ -376,7 +376,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     platforms: 'Xbox consoles, Windows PC, iOS and Android',
     mobileImageZoom: true,
     image: {
-      src: '/images/products/CONTROLLERS/Xbox-Wireless-Controller-Carbon-Black.jpg',
+      src: '/images/store/products/CONTROLLERS/Xbox-Wireless-Controller-Carbon-Black.jpg',
       alt: 'Xbox Wireless Controller in Carbon Black',
       identity: 'verified',
       rights: 'confirmed',
@@ -397,7 +397,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['Wireless and USB connection', 'Remappable controls', 'Replaceable stick modules'],
     platforms: 'PlayStation 5 and compatible PC games; features vary by game and connection',
     image: {
-      src: '/images/products/CONTROLLERS/Sony-DualSense-Edge.jpg',
+      src: '/images/store/products/CONTROLLERS/Sony-DualSense-Edge.jpg',
       alt: 'White PlayStation DualSense Edge wireless controller',
       identity: 'verified',
       rights: 'confirmed',
@@ -418,7 +418,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['Razer HyperSpeed wireless', 'Hall effect thumbsticks', 'Remappable controls'],
     platforms: 'Xbox Series X|S, Xbox One and Windows PC',
     image: {
-      src: '/images/products/CONTROLLERS/Razer-Wolverine-V3-Pro.jpg',
+      src: '/images/store/products/CONTROLLERS/Razer-Wolverine-V3-Pro.jpg',
       alt: 'Black Razer Wolverine V3 Pro controller',
       identity: 'verified',
       rights: 'confirmed',
@@ -439,7 +439,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['15 customizable LCD keys'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING ACCESSORIES/Elgato-Stream-Deck-15-Key.jpg',
+      src: '/images/store/products/GAMING ACCESSORIES/Elgato-Stream-Deck-15-Key.jpg',
       alt: 'Elgato Stream Deck with fifteen LCD keys',
       identity: 'verified',
       rights: 'confirmed',
@@ -459,7 +459,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['RGB lighting', 'USB ports', '3.5 mm audio with virtual surround support'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING ACCESSORIES/RGB-Headset-Stand-Model-Unverified.jpg',
+      src: '/images/store/products/GAMING ACCESSORIES/RGB-Headset-Stand-Model-Unverified.jpg',
       alt: 'CORSAIR ST100 RGB headset stand',
       identity: 'verified',
       rights: 'confirmed',
@@ -479,7 +479,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     specifications: ['USB-A connection', 'USB 3.2 Gen 1 interface'],
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING ACCESSORIES/SanDisk-Ultra-Luxe-USB-Flash-Drive.jpg',
+      src: '/images/store/products/GAMING ACCESSORIES/SanDisk-Ultra-Luxe-USB-Flash-Drive.jpg',
       alt: 'SanDisk Ultra Luxe USB flash drive',
       identity: 'verified',
       rights: 'confirmed',
@@ -500,7 +500,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     compatibility: 'Kingston publishes different speed ratings by capacity, from 250 GB to 4 TB. The capacity of the drive shown is not visible in the supplied image, so confirm it before purchasing.',
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING ACCESSORIES/KINGSTON_NV2_M2_NVME_SSD.png',
+      src: '/images/store/products/GAMING ACCESSORIES/KINGSTON_NV2_M2_NVME_SSD.png',
       alt: 'Kingston NV2 PCIe 4.0 NVMe M.2 2280 solid state drive',
       identity: 'verified',
       rights: 'confirmed',
@@ -522,7 +522,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     compatibility: 'Western Digital lists two 2 TB WD Blue variants with different spindle speeds and cache sizes, so the performance figures for the drive shown are not confirmed.',
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING ACCESSORIES/WD_BLUE_2TB_35_INCH_HDD.png',
+      src: '/images/store/products/GAMING ACCESSORIES/WD_BLUE_2TB_35_INCH_HDD.png',
       alt: 'WD Blue 3.5-inch PC hard drive labelled 2TB',
       identity: 'verified',
       rights: 'confirmed',
@@ -543,7 +543,7 @@ export const peripheralProducts: PeripheralProduct[] = [
     compatibility: 'Achievable resolution and refresh rate depend on both connected devices. The cable length of the item shown is not stated on the supplied image.',
     mobileImageZoom: true,
     image: {
-      src: '/images/products/GAMING ACCESSORIES/UGREEN_HDMI_8K_CABLE.png',
+      src: '/images/store/products/GAMING ACCESSORIES/UGREEN_HDMI_8K_CABLE.png',
       alt: 'UGREEN HDMI 2.1 cable with an 8K Ultra HD badge',
       identity: 'verified',
       rights: 'confirmed',
