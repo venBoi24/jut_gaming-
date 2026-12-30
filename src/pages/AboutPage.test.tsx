@@ -2,6 +2,20 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { AboutPage } from './AboutPage'
 
+describe('About page images', () => {
+  it('uses optimized artwork with original fallbacks where available', () => {
+    const markup = renderToStaticMarkup(<AboutPage />)
+    const story = markup.split('id="my-story"')[1].split('</section>')[0]
+    const setup = markup.split('aria-labelledby="about-setup-heading"')[1].split('</section>')[0]
+
+    expect(story).toContain('/images/about/my%20story.webp')
+    expect(story).toContain('/images/about/my%20story.png')
+    expect(setup).toContain('/images/homepage/desktop/Neon%20MOZA%20Racing%20Sim%20Studio.webp')
+    expect(setup).toContain('/images/homepage/desktop/Neon%20MOZA%20Racing%20Sim%20Studio.png')
+    expect(markup).toContain('/images/games/ghost-recon/breakpoint.webp')
+  })
+})
+
 describe('About gameplay gallery', () => {
   it('shows the four local gameplay cards in order without loading players initially', () => {
     const markup = renderToStaticMarkup(<AboutPage />)

@@ -32,9 +32,9 @@ const games = [
 
 const videos = [
   { id: 'ets2-1', game: 'ETS 2', label: 'ETS 2 gameplay clip 1', image: '/images/games/ets2/ets%202%20update%202.jfif', src: '/videos/ets%202%20clip%201.mp4' },
-  { id: 'ets2-2', game: 'ETS 2', label: 'ETS 2 gameplay clip 2', image: '/images/games/ets2/ets%202%20update%201.jfif', src: '/videos/ets%202%20clip%202.MOV' },
+  { id: 'ets2-2', game: 'ETS 2', label: 'ETS 2 gameplay clip 2', image: '/images/games/ets2/ets%202%20update%201.jfif', src: '/videos/ets%202%20clip%202%20optimized.mp4' },
   { id: 'gta-v', game: 'GTA V', label: 'GTA V gameplay', image: '/images/games/gta-v/gta%20v%20update.jfif', src: '/videos/gta%20v.mp4' },
-  { id: 'breakpoint', game: 'Ghost Recon Breakpoint', label: 'Ghost Recon Breakpoint gameplay', image: '/images/games/ghost-recon/breakpoint%20update.jfif', src: '/videos/breakpoint.mp4' },
+  { id: 'breakpoint', game: 'Ghost Recon Breakpoint', label: 'Ghost Recon Breakpoint gameplay', image: '/images/games/ghost-recon/breakpoint%20update.jfif', src: '/videos/breakpoint.mp4', fallback: '/videos/breakpoint%20compatible.mp4' },
 ]
 
 const profileUrl = 'https://www.tiktok.com/@jutshotit'
@@ -91,7 +91,12 @@ function GameplayModal({ video, trigger, onClose }: {
   }, [trigger])
 
   const close = () => {
-    videoRef.current?.pause()
+    const player = videoRef.current
+    if (player) {
+      player.pause()
+      player.querySelectorAll('source').forEach((source) => source.removeAttribute('src'))
+      player.load()
+    }
     onClose()
   }
 
@@ -114,7 +119,9 @@ function GameplayModal({ video, trigger, onClose }: {
             <X size={22} aria-hidden="true" />
           </button>
         </div>
-        <video ref={videoRef} src={video.src} controls autoPlay playsInline preload="metadata" onPlay={() => setPlayBlocked(false)} onError={() => setFailed(true)} className="about-video-dialog__player">
+        <video ref={videoRef} controls autoPlay playsInline preload="none" onPlay={() => setPlayBlocked(false)} onError={() => setFailed(true)} className="about-video-dialog__player">
+          <source src={video.src} type={'fallback' in video ? 'video/mp4; codecs="hvc1"' : 'video/mp4'} />
+          {'fallback' in video && <source src={video.fallback} type="video/mp4" />}
           Your browser does not support HTML5 video.
         </video>
         {failed && <p role="alert" className="mt-3 text-sm text-white/75">This video could not be played in your browser.</p>}
@@ -260,7 +267,10 @@ export function AboutPage() {
       <section id="my-story" className="about-section px-5 sm:px-8" aria-labelledby="about-story-heading">
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 lg:grid-cols-2 lg:gap-20">
           <figure data-reveal="image" className="about-story-image">
-            <img src="/images/about/my%20story.png" alt="A JUT GAMING racing simulator with a wheel, monitor and gaming chair." loading="lazy" decoding="async" />
+            <picture>
+              <source type="image/webp" srcSet="/images/about/my%20story.webp" />
+              <img src="/images/about/my%20story.png" alt="A JUT GAMING racing simulator with a wheel, monitor and gaming chair." width={1672} height={941} loading="lazy" decoding="async" />
+            </picture>
           </figure>
           <div>
             <p className="about-eyebrow">01 / My story</p>
@@ -294,9 +304,12 @@ export function AboutPage() {
             {games.map((item) => {
               const game = getGameProfile(item.slug)
               if (!game) throw new Error(`Missing game profile: ${item.slug}`)
+              const aboutGame = item.slug === 'ghost-recon-breakpoint' && game.artwork
+                ? { ...game, artwork: { ...game.artwork, src: '/images/games/ghost-recon/breakpoint.webp' } }
+                : game
               return (
                 <article key={item.slug} className="group overflow-hidden border border-white/10 bg-[#0b0b10]">
-                  <GameArtwork game={game} className="aspect-[4/3] w-full" />
+                  <GameArtwork game={aboutGame} className="aspect-[4/3] w-full" />
                   <div className="p-6">
                     <p className="about-eyebrow">{item.category}</p>
                     <h3 className="display-type mt-3 text-3xl uppercase leading-none sm:text-4xl">{item.title}</h3>
@@ -316,7 +329,10 @@ export function AboutPage() {
             <p className="about-copy mt-6">The space behind the gameplay. A place to get immersed, take the wheel and explore the worlds on screen.</p>
         </div>
         <figure data-reveal="up" className="about-setup__visual">
-          <img src={homeHeroMedia.src} alt={homeHeroMedia.alt} width={homeHeroMedia.width} height={homeHeroMedia.height} loading="lazy" decoding="async" className="about-setup__image" />
+          <picture>
+            <source type="image/webp" srcSet="/images/homepage/desktop/Neon%20MOZA%20Racing%20Sim%20Studio.webp" />
+            <img src={homeHeroMedia.src} alt={homeHeroMedia.alt} width={homeHeroMedia.width} height={homeHeroMedia.height} loading="lazy" decoding="async" className="about-setup__image" />
+          </picture>
         </figure>
       </section>
 
