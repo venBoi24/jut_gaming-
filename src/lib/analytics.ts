@@ -9,7 +9,6 @@ type Source = 'search' | 'social' | 'referral' | 'unattributed'
 
 type TurnstileRenderOptions = {
   sitekey: string
-  size: 'invisible'
   action: 'page_view'
   execution: 'execute'
   appearance: 'interaction-only'
@@ -145,7 +144,6 @@ async function requestTurnstileToken(siteKey: string): Promise<string> {
     try {
       widgetId = turnstile.render(container, {
         sitekey: siteKey,
-        size: 'invisible',
         action: 'page_view',
         execution: 'execute',
         appearance: 'interaction-only',
