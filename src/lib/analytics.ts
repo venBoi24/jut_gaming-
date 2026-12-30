@@ -97,8 +97,9 @@ function loadTurnstile(): Promise<TurnstileApi> {
   return turnstileLoader
 }
 
-async function requestTurnstileToken(siteKey: string): Promise<string> {
+async function requestTurnstileToken(siteKey: string, signal: AbortSignal): Promise<string> {
   const turnstile = await loadTurnstile()
+  signal.throwIfAborted()
   const container = document.createElement('div')
   container.style.position = 'fixed'
   container.style.right = '16px'
@@ -117,6 +118,7 @@ async function requestTurnstileToken(siteKey: string): Promise<string> {
 
     const cleanup = () => {
       window.clearTimeout(timeout)
+      signal.removeEventListener('abort', cancel)
       if (widgetId) turnstile.remove(widgetId)
       container.remove()
     }
@@ -140,6 +142,8 @@ async function requestTurnstileToken(siteKey: string): Promise<string> {
         reject(error)
       }
     }
+    const cancel = () => fail(new Error('Turnstile challenge cancelled.'))
+    signal.addEventListener('abort', cancel)
 
     try {
       widgetId = turnstile.render(container, {
@@ -274,7 +278,7 @@ function shouldTrack(path: string): boolean {
     || /^\/store\/[a-zA-Z0-9_-]{1,160}$/.test(path)
 }
 
-async function recordPageView(path: string): Promise<void> {
+async function recordPageView(path: string, signal: AbortSignal): Promise<void> {
   if (
     import.meta.env.DEV
     || !productionSiteOrigin
@@ -293,7 +297,7 @@ async function recordPageView(path: string): Promise<void> {
   const now = Date.now()
   const ids = browserIds(now)
   const section = pageSection(path)
-  const turnstileToken = await requestTurnstileToken(turnstileSiteKey)
+  const turnstileToken = await requestTurnstileToken(turnstileSiteKey, signal)
   const { error } = await supabase.functions.invoke('track-page-view', {
     body: {
       visitorId: ids.visitorId,
@@ -316,9 +320,11 @@ export function PageViewTracker() {
   const { pathname } = useLocation()
   useEffect(() => {
     const pagePath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-    void recordPageView(pagePath).catch(() => {
-      console.warn('Page-view tracking is currently unavailable.')
+    const controller = new AbortController()
+    void recordPageView(pagePath, controller.signal).catch(() => {
+      if (!controller.signal.aborted) console.warn('Page-view tracking is currently unavailable.')
     })
+    return () => controller.abort()
   }, [pathname])
   return null
 }

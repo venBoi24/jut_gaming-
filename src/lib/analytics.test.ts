@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }))
+const { invoke, route } = vi.hoisted(() => ({
+  invoke: vi.fn(),
+  route: { pathname: '/gameplay', cleanup: () => {} },
+}))
 
 vi.mock('./supabase', () => ({ supabase: { functions: { invoke } } }))
-vi.mock('react', () => ({ useEffect: (effect: () => void) => effect() }))
-vi.mock('react-router-dom', () => ({ useLocation: () => ({ pathname: '/gameplay' }) }))
+vi.mock('react', () => ({ useEffect: (effect: () => () => void) => { route.cleanup = effect() } }))
+vi.mock('react-router-dom', () => ({ useLocation: () => ({ pathname: route.pathname }) }))
 
 type RenderOptions = {
   callback: (token: string) => void
@@ -20,6 +23,7 @@ describe('page-view Turnstile integration', () => {
   beforeEach(() => {
     vi.resetModules()
     vi.clearAllMocks()
+    route.pathname = '/gameplay'
     vi.stubEnv('DEV', false)
     vi.stubEnv('VITE_SITE_ORIGIN', 'https://example.test')
     vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'test-site-key')
@@ -86,6 +90,39 @@ describe('page-view Turnstile integration', () => {
     expect(invoke).not.toHaveBeenCalled()
     expect(remove).toHaveBeenCalledWith('widget-1')
     expect(removeContainer).toHaveBeenCalledOnce()
+  })
+
+  it('cancels a pending challenge on navigation and submits only the new page', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { PageViewTracker } = await import('./analytics')
+    PageViewTracker()
+    await vi.waitFor(() => expect(render).toHaveBeenCalledOnce())
+
+    route.cleanup()
+    expect(remove).toHaveBeenCalledWith('widget-1')
+    expect(removeContainer).toHaveBeenCalledOnce()
+
+    route.pathname = '/store'
+    PageViewTracker()
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2))
+    render.mock.calls[0][1].callback('stale-token')
+    render.mock.calls[1][1].callback('current-token')
+
+    await vi.waitFor(() => expect(invoke).toHaveBeenCalled())
+    expect(invoke).toHaveBeenCalledOnce()
+    expect(invoke).toHaveBeenCalledWith('track-page-view', {
+      body: expect.objectContaining({ pagePath: '/store', turnstileToken: 'current-token' }),
+    })
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('does not start a challenge for a page left before Turnstile was ready', async () => {
+    const { PageViewTracker } = await import('./analytics')
+    PageViewTracker()
+    route.cleanup()
+    await new Promise((resolve) => setTimeout(resolve))
+
+    expect(render).not.toHaveBeenCalled()
   })
 
   it('warns when the page-view submission fails after verification', async () => {

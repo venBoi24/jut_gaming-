@@ -60,6 +60,7 @@ function GameplayModal({ video, trigger, onClose }: {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const closingRef = useRef(false)
   const [failed, setFailed] = useState(false)
   const [playBlocked, setPlayBlocked] = useState(false)
   const reduceMotion = useReducedMotion()
@@ -91,6 +92,7 @@ function GameplayModal({ video, trigger, onClose }: {
   }, [trigger])
 
   const close = () => {
+    closingRef.current = true
     const player = videoRef.current
     if (player) {
       player.pause()
@@ -119,7 +121,7 @@ function GameplayModal({ video, trigger, onClose }: {
             <X size={22} aria-hidden="true" />
           </button>
         </div>
-        <video ref={videoRef} controls autoPlay playsInline preload="none" onPlay={() => setPlayBlocked(false)} onError={() => setFailed(true)} className="about-video-dialog__player">
+        <video ref={videoRef} controls autoPlay playsInline preload="none" onPlay={() => setPlayBlocked(false)} onError={() => { if (!closingRef.current) setFailed(true) }} className="about-video-dialog__player">
           <source src={video.src} type={'fallback' in video ? 'video/mp4; codecs="hvc1"' : 'video/mp4'} />
           {'fallback' in video && <source src={video.fallback} type="video/mp4" />}
           Your browser does not support HTML5 video.
