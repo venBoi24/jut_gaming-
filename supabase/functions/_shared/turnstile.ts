@@ -13,6 +13,7 @@ export async function verifyTurnstileToken(
   secret: string,
   expectedHostname: string,
   fetcher: typeof fetch = fetch,
+  expectedAction: 'page_view' | 'sign_in' = 'page_view',
 ): Promise<boolean> {
   const form = new URLSearchParams({
     secret,
@@ -46,5 +47,5 @@ export async function verifyTurnstileToken(
   return isRecord(result)
     && result.success === true
     && result.hostname === expectedHostname
-    && result.action === 'page_view'
+    && result.action === expectedAction
 }

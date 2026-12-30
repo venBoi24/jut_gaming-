@@ -54,7 +54,10 @@ export function StoreProductPage() {
       </section>
     )
   }
-  if (!loading && !user) {
+  if (loading) {
+    return <p role="status" className="min-h-[60vh] px-5 pt-32 text-center text-sm text-white/45">Checking your session…</p>
+  }
+  if (!user) {
     const categoryPath = peripheralProduct ? storeCategoryPath(peripheralProduct.category) : '/store/gaming-wheels'
     return <Navigate to={`${categoryPath}?returnTo=${encodeURIComponent(`${location.pathname}${location.search}`)}`} replace />
   }

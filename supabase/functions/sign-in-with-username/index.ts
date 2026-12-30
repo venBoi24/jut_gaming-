@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { isTurnstileToken, verifyTurnstileToken } from '../_shared/turnstile.ts'
 
 const allowedOrigin = Deno.env.get('SITE_ORIGIN') ?? 'http://localhost:5173'
 const corsHeaders = {
@@ -39,7 +40,7 @@ Deno.serve(async (request) => {
     if (contentLength > maxBodyBytes) return jsonResponse({ error: 'Invalid credentials.' }, 400)
     const body = await request.text()
     if (new TextEncoder().encode(body).byteLength > maxBodyBytes) return jsonResponse({ error: 'Invalid credentials.' }, 400)
-    const { username, password } = JSON.parse(body)
+    const { username, password, captchaToken } = JSON.parse(body)
     if (typeof username !== 'string' || typeof password !== 'string') {
       return jsonResponse({ error: 'Invalid credentials.' }, 400)
     }
@@ -47,6 +48,17 @@ Deno.serve(async (request) => {
     if (!/^[a-z0-9_]{3,5}$/.test(normalizedUsername) || password.length < 1 || password.length > 256) {
       return jsonResponse({ error: 'Invalid credentials.' }, 401)
     }
+    // The service-role sign-in below skips Supabase CAPTCHA, so verify here.
+    if (!isTurnstileToken(captchaToken)) return jsonResponse({ error: 'Verification failed.' }, 403)
+    const turnstileSecret = Deno.env.get('TURNSTILE_SECRET_KEY')
+    if (!turnstileSecret) return jsonResponse({ error: 'Verification unavailable.' }, 503)
+    let verified: boolean
+    try {
+      verified = await verifyTurnstileToken(captchaToken, turnstileSecret, new URL(allowedOrigin).hostname, fetch, 'sign_in')
+    } catch {
+      return jsonResponse({ error: 'Verification unavailable.' }, 503)
+    }
+    if (!verified) return jsonResponse({ error: 'Verification failed.' }, 403)
     const supabaseUrl = Deno.env.get('SUPABASE_URL')
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
     if (!supabaseUrl || !serviceRoleKey) return jsonResponse({ error: 'Invalid credentials.' }, 401)

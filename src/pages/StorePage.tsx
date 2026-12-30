@@ -113,7 +113,9 @@ export function StoreCategoryPage() {
           <CategoryNavigation current={category} />
         </div>
       </div>
-      {loading || user ? (
+      {loading ? (
+        <p role="status" className="bg-[#101116] px-5 py-20 text-center text-sm text-white/45">Checking your session…</p>
+      ) : user ? (
         category === 'Gaming Wheels' ? <WheelCollection /> : <PeripheralCollection category={category} />
       ) : (
         <StoreCategoryLock>

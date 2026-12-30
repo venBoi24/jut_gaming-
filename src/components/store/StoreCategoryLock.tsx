@@ -7,7 +7,7 @@ export function StoreCategoryLock({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="store-category-lock">
-      <div aria-hidden="true" className="store-category-lock__catalogue">
+      <div ref={(node) => { node?.toggleAttribute('inert', true) }} aria-hidden="true" className="store-category-lock__catalogue">
         {children}
       </div>
       <div className="store-category-lock__scrim" />

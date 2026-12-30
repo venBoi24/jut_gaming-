@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { normalizeUsername, validateUsername } from '../lib/username'
 import { AccountNavigation } from '../components/auth/AccountNavigation'
+import { useTurnstile, verificationRequiredMessage } from '../components/auth/useTurnstile'
+import { authErrorMessage } from '../lib/auth-errors'
 import {
   evaluatePasswordStrength,
   meetsPasswordStrength,
@@ -35,30 +37,60 @@ function Notice({ message, error = false }: { message: string; error?: boolean }
 function PasswordField({ label, name, minLength, onChange, autoComplete }: { label: string; name: string; minLength?: number; onChange?: (value: string) => void; autoComplete?: string }) { const [visible, setVisible] = useState(false); return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<span className="relative"><input name={name} type={visible ? 'text' : 'password'} required minLength={minLength} autoComplete={autoComplete} onChange={(event) => onChange?.(event.currentTarget.value)} className="min-h-12 w-full rounded-xl border border-white/15 bg-white/[.04] px-4 pr-20 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /><button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-3 text-[10px] font-bold uppercase tracking-wider text-white/50 hover:text-white">{visible ? 'Hide' : 'Show'}</button></span></label> }
 
 export function SignUpPage() {
-  const [message, setMessage] = useState(''); const [error, setError] = useState('')
-  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); const data = new FormData(event.currentTarget); const password = String(data.get('password')); if (password !== data.get('confirmPassword')) return setError('Passwords do not match.'); const username = normalizeUsername(String(data.get('username'))); const usernameError = validateUsername(username); if (usernameError) return setError(usernameError); const { error } = await supabase.auth.signUp({ email: String(data.get('email')), password, options: { emailRedirectTo: `${window.location.origin}/auth/callback`, data: { full_name: data.get('fullName'), username, phone: data.get('phone') } } }); if (error) setError(error.message.includes('username') ? 'That username is already in use.' : error.message); else setMessage('Account created. Check your email to verify your address before signing in.') }
-  return <Shell title="Create account"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Full name" name="fullName" autoComplete="name" /><Field label="Username" name="username" autoComplete="nickname" /><Field label="Phone number" name="phone" type="tel" autoComplete="tel" /><Field label="Email" name="email" type="email" autoComplete="email" /><PasswordField label="Password" name="password" autoComplete="new-password" /><PasswordField label="Confirm password" name="confirmPassword" autoComplete="new-password" />{error && <Notice message={error} error />}{message && <Notice message={message} />}<button className="mt-3 min-h-12 rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em] hover:bg-[#ff514a]">Create account</button><p className="text-center text-sm text-white/55">Already a member? <Link className="text-brand" to="/sign-in">Sign in</Link></p></form></Shell>
+  const [error, setError] = useState(''); const [submitting, setSubmitting] = useState(false); const [registered, setRegistered] = useState(false)
+  const turnstile = useTurnstile('sign_up')
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError('')
+    const data = new FormData(event.currentTarget)
+    const password = String(data.get('password'))
+    if (password !== data.get('confirmPassword')) return setError('Passwords do not match.')
+    const username = normalizeUsername(String(data.get('username')))
+    const usernameError = validateUsername(username)
+    if (usernameError) return setError(usernameError)
+    if (!turnstile.token) return setError(verificationRequiredMessage)
+    const fallback = 'Unable to create your account. Check your details and try again.'
+    setSubmitting(true)
+    try {
+      const { error: signUpError } = await supabase.auth.signUp({ email: String(data.get('email')), password, options: { captchaToken: turnstile.token, emailRedirectTo: `${window.location.origin}/auth/callback`, data: { full_name: data.get('fullName'), username, phone: data.get('phone') } } })
+      if (!signUpError) setRegistered(true)
+      else if (signUpError.message.includes('username')) setError('That username is already in use.')
+      else if (signUpError.code === 'weak_password') setError(signUpError.message)
+      else setError(authErrorMessage(signUpError, fallback))
+    } catch {
+      setError(fallback)
+    } finally {
+      turnstile.reset()
+      setSubmitting(false)
+    }
+  }
+  if (registered) return <Shell title="Check your email"><p role="status" className="mt-8 text-sm leading-6 text-green-300">Registration received. Open the verification link we sent to your email address, then sign in. If you already have an account, sign in or reset your password instead.</p><Link className="mt-8 inline-flex rounded-full bg-brand px-6 py-3 text-xs font-black uppercase tracking-[.15em]" to="/sign-in">Go to sign in</Link></Shell>
+  return <Shell title="Create account"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Full name" name="fullName" autoComplete="name" /><Field label="Username" name="username" autoComplete="nickname" /><Field label="Phone number" name="phone" type="tel" autoComplete="tel" /><Field label="Email" name="email" type="email" autoComplete="username" /><PasswordField label="Password" name="password" autoComplete="new-password" /><PasswordField label="Confirm password" name="confirmPassword" autoComplete="new-password" />{turnstile.widget}{error && <Notice message={error} error />}<button disabled={submitting} className="mt-3 min-h-12 rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em] hover:bg-[#ff514a] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Creating account…' : 'Create account'}</button><p className="text-center text-sm text-white/55">Already a member? <Link className="text-brand" to="/sign-in">Sign in</Link></p></form></Shell>
 }
 export function SignInPage() {
   const navigate = useNavigate(); const location = useLocation(); const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const turnstile = useTurnstile('sign_in')
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(''); setSubmitting(true)
+    event.preventDefault(); setError('')
+    if (!turnstile.token) return setError(verificationRequiredMessage)
+    const captchaToken = turnstile.token
+    const invalidCredentials = 'Invalid username/email or password. Please try again.'
+    setSubmitting(true)
     try {
       const data = new FormData(event.currentTarget)
       const identifier = String(data.get('username')).trim()
       const password = String(data.get('password'))
       const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
       if (isEmail) {
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email: identifier, password })
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email: identifier, password, options: { captchaToken } })
         if (signInError) {
-          setError('Invalid username/email or password. Please try again.')
+          setError(authErrorMessage(signInError, invalidCredentials))
           return
         }
       } else {
-        const result = await supabase.functions.invoke('sign-in-with-username', { body: { username: identifier, password } })
+        const result = await supabase.functions.invoke('sign-in-with-username', { body: { username: identifier, password, captchaToken } })
         if (result.error || !result.data?.session) {
-          setError('Invalid username/email or password. Please try again.')
+          setError(result.error ? authErrorMessage(result.error, invalidCredentials) : invalidCredentials)
           return
         }
         const { error: sessionError } = await supabase.auth.setSession(result.data.session)
@@ -78,32 +110,36 @@ export function SignInPage() {
     } catch {
       setError('Sign-in could not be completed. Please try again.')
     } finally {
+      turnstile.reset()
       setSubmitting(false)
     }
   }
-  return <Shell title="Sign in"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Username or email address" name="username" autoComplete="username" /><PasswordField label="Password" name="password" autoComplete="current-password" />{error && <Notice message={error} error />}<button disabled={submitting} className="mt-3 min-h-12 rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Signing in…' : 'Sign in'}</button><Link className="text-center text-sm text-brand" to="/forgot-password">Forgot password?</Link><p className="text-center text-sm text-white/55">New here? <Link className="text-brand" to="/sign-up">Create an account</Link></p></form></Shell>
+  return <Shell title="Sign in"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Username or email address" name="username" autoComplete="username" /><PasswordField label="Password" name="password" autoComplete="current-password" />{turnstile.widget}{error && <Notice message={error} error />}<button disabled={submitting} className="mt-3 min-h-12 rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Signing in…' : 'Sign in'}</button><Link className="text-center text-sm text-brand" to="/forgot-password">Forgot password?</Link><p className="text-center text-sm text-white/55">New here? <Link className="text-brand" to="/sign-up">Create an account</Link></p></form></Shell>
 }
 export function ForgotPasswordPage() {
   const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [submitting, setSubmitting] = useState(false)
   const requestInFlight = useRef(false)
+  const turnstile = useTurnstile('account_email')
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (requestInFlight.current) return
+    if (!turnstile.token) return setError(verificationRequiredMessage)
     requestInFlight.current = true
     setError(''); setSubmitting(true)
     const email = String(new FormData(e.currentTarget).get('email')).trim()
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: passwordResetRedirectUrl })
-      if (resetError) setError('Unable to send the reset link. Please try again.')
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: passwordResetRedirectUrl, captchaToken: turnstile.token })
+      if (resetError) setError(authErrorMessage(resetError, 'Unable to send the reset link. Please try again.'))
       else setMessage('If that email is registered, a reset link is on its way. Check your inbox.')
     } catch {
       setError('Unable to send the reset link. Please try again.')
     } finally {
+      turnstile.reset()
       requestInFlight.current = false
       setSubmitting(false)
     }
   }
-  return <Shell title="Reset password"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Email address" name="email" type="email" autoComplete="email" />{error && <Notice message={error} error />}{message && <Notice message={message} />}<button disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Sending…' : 'Send reset link'}</button><Link className="text-center text-sm text-brand" to="/sign-in">Back to sign in</Link></form></Shell>
+  return <Shell title="Reset password"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Email address" name="email" type="email" autoComplete="username" />{turnstile.widget}{error && <Notice message={error} error />}{message && <Notice message={message} />}<button disabled={submitting} className="min-h-12 rounded-full bg-brand text-xs font-black uppercase tracking-[.15em] disabled:opacity-60">{submitting ? 'Sending…' : 'Send reset link'}</button><Link className="text-center text-sm text-brand" to="/sign-in">Back to sign in</Link></form></Shell>
 }
 export function ResetPasswordPage() {
   const { user, loading, passwordRecoveryActive, clearPasswordRecovery } = useAuth()
@@ -343,6 +379,7 @@ export function AccountSettingsPage() {
   const [passwordResetStatus, setPasswordResetStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [passwordResetMessage, setPasswordResetMessage] = useState('')
   const passwordResetRequestInFlight = useRef(false)
+  const turnstile = useTurnstile('account_email')
   useEffect(() => { setAuthUser(user) }, [user])
   useEffect(() => {
     if (!cooldownUntil) return
@@ -363,10 +400,15 @@ export function AccountSettingsPage() {
     else { setAuthUser(data.user); setMessage('Email status refreshed.') }
   }
   async function changeEmail(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); const value = new FormData(event.currentTarget).get('email')?.toString().trim() || ''; if (!value) return; const { error: updateError } = await supabase.auth.updateUser({ email: value }, { emailRedirectTo: `${window.location.origin}/auth/callback` }); if (updateError) setError(updateError.message); else { setMessage('Check the confirmation email(s) to approve the new address.'); await refreshAuthStatus() } }
-  async function resendVerification() { if (!currentEmail || cooldownSeconds > 0) return; setError(''); setMessage(''); const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: currentEmail }); setCooldownUntil(Date.now() + 60000); if (resendError) setError('Unable to resend verification right now. Please wait and try again.'); else setMessage('Verification email sent. Check your inbox.') }
-  async function resendEmailChange() { if (!pendingEmail || cooldownSeconds > 0) return; setError(''); setMessage(''); const { error: resendError } = await supabase.auth.resend({ type: 'email_change', email: pendingEmail }); setCooldownUntil(Date.now() + 60000); if (resendError) setError('Unable to resend the confirmation right now. Please wait before trying again.'); else setMessage('Confirmation email sent. Check the relevant inboxes.') }
+  async function resendVerification() { if (!currentEmail || cooldownSeconds > 0) return; setError(''); setMessage(''); if (!turnstile.token) return setError(verificationRequiredMessage); const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: currentEmail, options: { captchaToken: turnstile.token } }); turnstile.reset(); setCooldownUntil(Date.now() + 60000); if (resendError) setError(authErrorMessage(resendError, 'Unable to resend verification right now. Please wait and try again.')); else setMessage('Verification email sent. Check your inbox.') }
+  async function resendEmailChange() { if (!pendingEmail || cooldownSeconds > 0) return; setError(''); setMessage(''); if (!turnstile.token) return setError(verificationRequiredMessage); const { error: resendError } = await supabase.auth.resend({ type: 'email_change', email: pendingEmail, options: { captchaToken: turnstile.token } }); turnstile.reset(); setCooldownUntil(Date.now() + 60000); if (resendError) setError(authErrorMessage(resendError, 'Unable to resend the confirmation right now. Please wait before trying again.')); else setMessage('Confirmation email sent. Check the relevant inboxes.') }
   async function sendPasswordResetEmail() {
     if (passwordResetRequestInFlight.current) return
+    if (!turnstile.token) {
+      setPasswordResetStatus('error')
+      setPasswordResetMessage(verificationRequiredMessage)
+      return
+    }
     passwordResetRequestInFlight.current = true
     setPasswordResetStatus('sending')
     setPasswordResetMessage('')
@@ -386,11 +428,12 @@ export function AccountSettingsPage() {
       }
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
         verifiedUser.email,
-        { redirectTo: passwordResetRedirectUrl },
+        { redirectTo: passwordResetRedirectUrl, captchaToken: turnstile.token },
       )
+      turnstile.reset()
       if (resetError) {
         setPasswordResetStatus('error')
-        setPasswordResetMessage('Unable to request a reset email right now. Please try again.')
+        setPasswordResetMessage(authErrorMessage(resetError, 'Unable to request a reset email right now. Please try again.'))
         return
       }
       setPasswordResetStatus('sent')
@@ -403,7 +446,7 @@ export function AccountSettingsPage() {
     }
   }
 
-  return <Shell title="Account settings"><AccountNavigation /><section className="mt-8 grid gap-4"><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email address</h2><p className="mt-4 text-sm text-white/65">Current active email: <span className="text-white">{currentEmail}</span></p>{pendingEmail && <p className="mt-2 text-sm text-amber-200">Pending email: <span className="text-white">{pendingEmail}</span></p>}<form onSubmit={changeEmail} className="mt-6 grid gap-4"><Field label="New email address" name="email" type="email" autoComplete="email" /><button disabled={Boolean(pendingEmail)} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:cursor-not-allowed disabled:opacity-50">{pendingEmail ? 'Confirmation pending' : 'Update email'}</button></form></div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email verification</h2>{pendingEmail ? <><p className="mt-4 text-sm font-bold uppercase tracking-[.12em] text-amber-200">Status: Pending verification</p><p className="mt-3 text-sm leading-6 text-white/65">The pending email is not your active login identifier yet. Complete the confirmation email(s), then refresh this status.</p><div className="mt-5 flex flex-wrap gap-3"><button type="button" onClick={() => void resendEmailChange()} disabled={cooldownSeconds > 0} className="min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.1em] disabled:cursor-wait disabled:opacity-50">{cooldownSeconds > 0 ? `Resend available in ${cooldownSeconds}s` : 'Resend confirmation'}</button><button type="button" onClick={() => void refreshAuthStatus()} disabled={refreshing} className="min-h-11 rounded-full border border-brand/50 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{refreshing ? 'Checking…' : 'Refresh status'}</button></div></> : <><p className="mt-4 text-sm text-white/65">Status: <span className="text-brand">{authUser?.email_confirmed_at ? 'Verified' : 'Verification pending'}</span></p>{!authUser?.email_confirmed_at && <button type="button" onClick={() => void resendVerification()} disabled={cooldownSeconds > 0} className="mt-5 min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{cooldownSeconds > 0 ? `Resend available in ${cooldownSeconds}s` : 'Resend verification email'}</button>}<button type="button" onClick={() => void refreshAuthStatus()} disabled={refreshing} className="ml-3 mt-5 min-h-11 rounded-full border border-brand/50 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{refreshing ? 'Checking…' : 'Refresh status'}</button></>}{error && <Notice message={error} error />}{message && <Notice message={message} />}</div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Password recovery</h2><p className="mt-4 text-sm text-white/65">Verified account email: <span className="break-all text-white">{currentEmail || 'Unavailable'}</span></p><p className="mt-2 text-sm text-white/65">Account verification: <span className={isCurrentEmailVerified ? 'text-green-300' : 'text-amber-200'}>{isCurrentEmailVerified ? 'Verified' : 'Not verified'}</span></p><p className="mt-3 text-sm leading-6 text-white/55">A secure recovery link will be requested for this account’s verified email. You cannot enter another address here.</p><button type="button" onClick={() => void sendPasswordResetEmail()} disabled={!isCurrentEmailVerified || passwordResetStatus === 'sending'} className="mt-5 min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:cursor-not-allowed disabled:opacity-50">{passwordResetStatus === 'sending' ? 'Requesting reset email…' : 'Send Password Reset Email'}</button>{passwordResetMessage && <Notice message={passwordResetMessage} error={passwordResetStatus === 'error'} />}</div><Link className="text-sm text-brand" to="/forgot-password">Forgot password?</Link></section></Shell>
+  return <Shell title="Account settings"><AccountNavigation /><section className="mt-8 grid gap-4"><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email address</h2><p className="mt-4 text-sm text-white/65">Current active email: <span className="text-white">{currentEmail}</span></p>{pendingEmail && <p className="mt-2 text-sm text-amber-200">Pending email: <span className="text-white">{pendingEmail}</span></p>}<form onSubmit={changeEmail} className="mt-6 grid gap-4"><Field label="New email address" name="email" type="email" autoComplete="email" /><button disabled={Boolean(pendingEmail)} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:cursor-not-allowed disabled:opacity-50">{pendingEmail ? 'Confirmation pending' : 'Update email'}</button></form></div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Email verification</h2>{pendingEmail ? <><p className="mt-4 text-sm font-bold uppercase tracking-[.12em] text-amber-200">Status: Pending verification</p><p className="mt-3 text-sm leading-6 text-white/65">The pending email is not your active login identifier yet. Complete the confirmation email(s), then refresh this status.</p><div className="mt-5 flex flex-wrap gap-3"><button type="button" onClick={() => void resendEmailChange()} disabled={cooldownSeconds > 0} className="min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.1em] disabled:cursor-wait disabled:opacity-50">{cooldownSeconds > 0 ? `Resend available in ${cooldownSeconds}s` : 'Resend confirmation'}</button><button type="button" onClick={() => void refreshAuthStatus()} disabled={refreshing} className="min-h-11 rounded-full border border-brand/50 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{refreshing ? 'Checking…' : 'Refresh status'}</button></div></> : <><p className="mt-4 text-sm text-white/65">Status: <span className="text-brand">{authUser?.email_confirmed_at ? 'Verified' : 'Verification pending'}</span></p>{!authUser?.email_confirmed_at && <button type="button" onClick={() => void resendVerification()} disabled={cooldownSeconds > 0} className="mt-5 min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{cooldownSeconds > 0 ? `Resend available in ${cooldownSeconds}s` : 'Resend verification email'}</button>}<button type="button" onClick={() => void refreshAuthStatus()} disabled={refreshing} className="ml-3 mt-5 min-h-11 rounded-full border border-brand/50 px-5 text-xs font-black uppercase tracking-[.1em] disabled:opacity-50">{refreshing ? 'Checking…' : 'Refresh status'}</button></>}{error && <Notice message={error} error />}{message && <Notice message={message} />}</div><div className="rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Password recovery</h2><p className="mt-4 text-sm text-white/65">Verified account email: <span className="break-all text-white">{currentEmail || 'Unavailable'}</span></p><p className="mt-2 text-sm text-white/65">Account verification: <span className={isCurrentEmailVerified ? 'text-green-300' : 'text-amber-200'}>{isCurrentEmailVerified ? 'Verified' : 'Not verified'}</span></p><p className="mt-3 text-sm leading-6 text-white/55">A secure recovery link will be requested for this account’s verified email. You cannot enter another address here.</p><div className="mt-5">{turnstile.widget}</div><button type="button" onClick={() => void sendPasswordResetEmail()} disabled={!isCurrentEmailVerified || passwordResetStatus === 'sending'} className="mt-5 min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:cursor-not-allowed disabled:opacity-50">{passwordResetStatus === 'sending' ? 'Requesting reset email…' : 'Send Password Reset Email'}</button>{passwordResetMessage && <Notice message={passwordResetMessage} error={passwordResetStatus === 'error'} />}</div><Link className="text-sm text-brand" to="/forgot-password">Forgot password?</Link></section></Shell>
 }
 
 export function AuthCallbackPage() {

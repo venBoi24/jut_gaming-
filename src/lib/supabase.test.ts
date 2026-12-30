@@ -1,0 +1,53 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const createClient = vi.fn((..._args: unknown[]) => ({}))
+vi.mock('@supabase/supabase-js', () => ({ createClient }))
+
+function memoryStorage(initial: Record<string, string> = {}) {
+  const storage = { ...initial } as Record<string, string>
+  Object.defineProperties(storage, {
+    getItem: { value: (key: string) => storage[key] ?? null },
+    setItem: { value: (key: string, value: string) => { storage[key] = value } },
+    removeItem: { value: (key: string) => { delete storage[key] } },
+  })
+  return storage as unknown as Storage
+}
+
+async function loadClient(sessionStorage: Storage, localStorage = memoryStorage()) {
+  vi.resetModules()
+  vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co')
+  vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'test-key')
+  vi.stubGlobal('window', { sessionStorage, localStorage })
+  await import('./supabase')
+  return (createClient.mock.lastCall?.[2] as { auth: { storage: Storage; storageKey: string } }).auth
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+describe('Supabase session persistence', () => {
+  it('keeps the session in this tab only, under a key that survives reloads', async () => {
+    const tab = memoryStorage()
+    const first = await loadClient(tab)
+    const reload = await loadClient(tab)
+    const otherTab = await loadClient(memoryStorage())
+
+    expect(first.storage).toBe(tab)
+    expect(reload.storageKey).toBe(first.storageKey)
+    expect(otherTab.storageKey).not.toBe(first.storageKey)
+  })
+
+  it('removes only the long-lived sessions saved by earlier releases', async () => {
+    const localStorage = memoryStorage({
+      'sb-project-auth-token': 'old',
+      'sb-project-auth-token-code-verifier': 'old',
+      'unrelated-preference': 'keep',
+    })
+
+    await loadClient(memoryStorage(), localStorage)
+
+    expect(Object.keys(localStorage)).toEqual(['unrelated-preference'])
+  })
+})

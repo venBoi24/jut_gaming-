@@ -5,7 +5,6 @@ import { homeHeroMedia, mobileHomeHeroMedia } from './data/heroMedia'
 import { SiteLayout } from './layouts/SiteLayout'
 import { checkAdminAccess } from './lib/admin'
 import { AdminAuthorizationProvider } from './lib/admin-auth'
-import { PageViewTracker } from './lib/analytics'
 import { AuthProvider, useAuth } from './lib/auth'
 
 const AdminDashboardPage = lazy(() =>
@@ -186,7 +185,6 @@ function App() {
     <AuthProvider>
     <>
       <PendingAdminSetupRedirect />
-      <PageViewTracker />
       {introVisible && <AppLaunchIntro onComplete={completeIntro} />}
       <div ref={appContentRef} aria-hidden={introVisible}>
         <Routes>
@@ -234,7 +232,7 @@ function App() {
                 },
                 {
                   heading: 'Public-page analytics',
-                  body: 'The production tracker automatically sends qualifying page views without an analytics consent banner or opt-out control. It sends events only for allowlisted public website routes and requires a server-verified Cloudflare Turnstile challenge before recording them. Each event contains a route path without query parameters, route section and content identifier, a random visitor UUID, a session UUID, a coarse device category, a referrer-derived source category, and server-generated timestamps. Repeated views of the same path within a session and minute are recorded as one event. The visitor and session identifiers are held in browser sessionStorage; a session identifier rotates after 30 minutes of inactivity. Raw referrer URLs, account/profile fields, passwords, and authentication tokens are not included in analytics_events.',
+                  body: 'Page-view tracking is currently paused, so browsing the website does not record new analytics events or create analytics identifiers. Events recorded before the pause were sent only for allowlisted public website routes after a server-verified Cloudflare Turnstile challenge. Each event contains a route path without query parameters, route section and content identifier, a random visitor UUID, a session UUID, a coarse device category, a referrer-derived source category, and server-generated timestamps. Repeated views of the same path within a session and minute are recorded as one event. The visitor and session identifiers were held in browser sessionStorage. Raw referrer URLs, account/profile fields, passwords, and authentication tokens are not included in analytics_events.',
                 },
                 {
                   heading: 'Analytics retention and preserved QA records',
@@ -246,11 +244,11 @@ function App() {
                 },
                 {
                   heading: 'Services and processing location',
-                  body: 'Supabase provides this project’s Auth, PostgreSQL, Storage, and Edge Function services. The Supabase project region is eu-west-1. Vercel hosts and delivers the website. Cloudflare Turnstile provides the page-view anti-abuse challenge and processes challenge-related browser and network signals; the application sends its short-lived response token to the Supabase Edge Function for verification and does not store the token in analytics_events. Supabase Edge Function logs can include request network metadata, including client IP information; those operational logs are separate from analytics_events. Vercel request-log fields and retention, the configured Auth email-delivery provider, and their processing regions have not been independently verified by this application audit.',
+                  body: 'Supabase provides this project’s Auth, PostgreSQL, Storage, and Edge Function services. The Supabase project region is eu-west-1. Vercel hosts and delivers the website. Cloudflare Turnstile provides an anti-abuse challenge on the sign-up, sign-in and account email forms and processes challenge-related browser and network signals; the application sends its short-lived response token to Supabase for verification and does not store it. Supabase Edge Function logs can include request network metadata, including client IP information; those operational logs are separate from analytics_events. Vercel request-log fields and retention, the configured Auth email-delivery provider, and their processing regions have not been independently verified by this application audit.',
                 },
                 {
                   heading: 'Browser storage and contact',
-                  body: 'Supabase Auth stores session state in browser localStorage. Analytics identifiers use sessionStorage; the tracker does not set an analytics cookie. The Contact page currently lists a public TikTok profile as the only verified contact channel. There is no dedicated privacy email or secure data-request form, and TikTok messaging availability is controlled by that platform. Do not send passwords, one-time codes, or sensitive identity documents through social media.',
+                  body: 'Supabase Auth stores session state in browser sessionStorage, so a sign-in belongs to one tab and normally ends when that tab is closed. Browser session restore or duplicating a tab can carry it over. The website does not set an analytics cookie. The Contact page currently lists a public TikTok profile as the only verified contact channel. There is no dedicated privacy email or secure data-request form, and TikTok messaging availability is controlled by that platform. Do not send passwords, one-time codes, or sensitive identity documents through social media.',
                 },
                 {
                   heading: 'Requests and notice scope',

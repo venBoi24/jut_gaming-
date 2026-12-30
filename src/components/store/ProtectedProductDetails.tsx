@@ -18,12 +18,11 @@ export function ProtectedProductDetails({ productId }: { productId: string }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!user) {
-      setDetails(null)
-      return
-    }
+    setDetails(null)
+    setError('')
+    setLoading(Boolean(user))
+    if (!user) return
     let active = true
-    setLoading(true)
     supabase
       .from('protected_product_details')
       .select('description,specifications,additional_information')

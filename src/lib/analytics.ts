@@ -2,34 +2,13 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { supabase } from './supabase'
 import { isRetryableTurnstileError } from './turnstile-errors'
+import { loadTurnstile } from './turnstile'
+
+// Page-view tracking is paused: PageViewTracker is not mounted in App.
 
 type Section = 'home' | 'games' | 'setup' | 'store' | 'gameplay' | 'other'
 type Device = 'mobile' | 'tablet' | 'desktop'
 type Source = 'search' | 'social' | 'referral' | 'unattributed'
-
-type TurnstileRenderOptions = {
-  sitekey: string
-  action: 'page_view'
-  execution: 'execute'
-  appearance: 'interaction-only'
-  retry: 'auto'
-  'retry-interval': number
-  callback: (token: string) => void
-  'error-callback': (errorCode: string) => void
-  'expired-callback': () => void
-}
-
-type TurnstileApi = {
-  render: (container: HTMLElement, options: TurnstileRenderOptions) => string
-  execute: (widgetId: string) => void
-  remove: (widgetId: string) => void
-}
-
-declare global {
-  interface Window {
-    turnstile?: TurnstileApi
-  }
-}
 
 const visitorStorageKey = 'jut-analytics-visitor-v1'
 const sessionStorageKey = 'jut-analytics-session-v1'
@@ -67,35 +46,6 @@ let memorySessionSource: Source = 'unattributed'
 let memoryLastSeen = 0
 let warnedStorageUnavailable = false
 let warnedTurnstileUnavailable = false
-let turnstileLoader: Promise<TurnstileApi> | null = null
-
-function loadTurnstile(): Promise<TurnstileApi> {
-  if (window.turnstile) return Promise.resolve(window.turnstile)
-  if (turnstileLoader) return turnstileLoader
-
-  turnstileLoader = new Promise((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-    script.async = true
-    script.defer = true
-    script.onload = () => {
-      if (window.turnstile) {
-        resolve(window.turnstile)
-      } else {
-        turnstileLoader = null
-        script.remove()
-        reject(new Error('Turnstile did not initialize.'))
-      }
-    }
-    script.onerror = () => {
-      turnstileLoader = null
-      script.remove()
-      reject(new Error('Turnstile could not be loaded.'))
-    }
-    document.head.append(script)
-  })
-  return turnstileLoader
-}
 
 async function requestTurnstileToken(siteKey: string, signal: AbortSignal): Promise<string> {
   const turnstile = await loadTurnstile()

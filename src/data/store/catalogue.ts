@@ -828,7 +828,11 @@ type PxnEntry = {
 const pc = 'PC'
 const multi = 'PC, PS4, Xbox One, Xbox Series X|S'
 const legacyMulti = `${multi}, PS3, Nintendo Switch`
+// Draft entries are never listed, so production builds must not ship them.
+// Publishing one means moving it outside these guarded blocks.
+const includeDrafts = import.meta.env.DEV
 const pxnEntries: PxnEntry[] = [
+  ...(includeDrafts ? [
   {
     slug: 'gt-one', name: 'PXN GT ONE Steering Wheel', subcategory: 'Steering Wheels',
     source: 'https://us.e-pxn.com/products/pxn-gt-one-steering-wheel',
@@ -883,6 +887,7 @@ const pxnEntries: PxnEntry[] = [
     platforms: multi,
     compatibility: 'Force feedback and pedal configuration verified on the official V10 Ultra page.',
   },
+  ] : []),
   {
     slug: 'v900-gen2', name: 'PXN V900 Gen2 Racing Wheel Set', subcategory: 'Racing Wheels',
     source: 'https://shop.e-pxn.com/products/pxn-v900-gen2-steering-wheel',
@@ -908,8 +913,10 @@ const pxnEntries: PxnEntry[] = [
       { name: 'USB-C to USB-A cable' }, { name: 'Micro-USB to USB-A cable' }, { name: 'User manual' },
     ],
   },
+  ...(includeDrafts ? [
   { slug: 'v12', name: 'PXN V12', subcategory: 'Racing Wheels', platforms: multi },
   { slug: 'v12-lite', name: 'PXN V12 Lite', subcategory: 'Racing Wheels', platforms: multi },
+  ] : []),
   {
     slug: 'v99', name: 'PXN V99 Force Feedback Racing Wheel Set', subcategory: 'Racing Wheels',
     source: 'https://us.e-pxn.com/products/pxn-v99-steering-wheel',
@@ -924,6 +931,7 @@ const pxnEntries: PxnEntry[] = [
       { name: 'PXN PD HM pedals', productId: 'pxn-pd-hm-pedals', note: 'Sold separately; PXN specifies an RJ45 connection to the wheel base for console use.', sourceUrl: 'https://us.e-pxn.com/products/pxn-v99-steering-wheel' },
     ],
   },
+  ...(includeDrafts ? [
   { slug: 'v10', name: 'PXN V10', subcategory: 'Racing Wheels', platforms: multi },
   { slug: 'v9', name: 'PXN V9', subcategory: 'Racing Wheels', specifications: ['USB wired'], platforms: legacyMulti },
   {
@@ -979,6 +987,7 @@ const pxnEntries: PxnEntry[] = [
   { slug: 'cb1', name: 'PXN CB1 Control Button Box', subcategory: 'Racing Controls and Accessories', platforms: pc },
   { slug: 'a10', name: 'PXN A10 Foldable Racing Wheel Stand', subcategory: 'Mounts and Clamps' },
   { slug: 'a11', name: 'PXN A11 Foldable Racing Wheel Stand', subcategory: 'Mounts and Clamps' },
+  ] : []),
 ]
 
 const pxn: WheelProduct[] = pxnEntries.map(({ slug, source, specifications, ...product }) => ({

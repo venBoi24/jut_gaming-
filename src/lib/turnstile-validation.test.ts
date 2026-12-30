@@ -54,6 +54,14 @@ describe('Turnstile server validation', () => {
     ).resolves.toBe(false)
   })
 
+  it('keeps sign-in and page-view tokens from being used for each other', async () => {
+    const hostname = 'jutgaming.vercel.app'
+    const fetcher = fetchResponse({ success: true, hostname, action: 'sign_in' })
+
+    await expect(verifyTurnstileToken('t', 's', hostname, fetcher, 'sign_in')).resolves.toBe(true)
+    await expect(verifyTurnstileToken('t', 's', hostname, fetcher)).resolves.toBe(false)
+  })
+
   it('fails closed when the verification provider is unavailable', async () => {
     await expect(
       verifyTurnstileToken(

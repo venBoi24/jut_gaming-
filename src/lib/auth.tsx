@@ -42,7 +42,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         invalidateAdminAuthorization('session-changed')
       }
     })
-    return () => listener.subscription.unsubscribe()
+    // A page restored by Back/Forward still holds its old in-memory session.
+    const revalidate = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      void supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    }
+    window.addEventListener('pageshow', revalidate)
+    return () => {
+      window.removeEventListener('pageshow', revalidate)
+      listener.subscription.unsubscribe()
+    }
   }, [])
   return <AuthContext.Provider value={{
     session,
