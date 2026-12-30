@@ -1,183 +1,307 @@
-import { ArrowRight, ExternalLink } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, ExternalLink, Gamepad2, Gauge, Monitor, Music2, Play, Video, X } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { GameArtwork } from '../components/games/GameArtwork'
-import { SectionHeading } from '../components/ui/SectionHeading'
 import { getGameProfile } from '../data/games'
+import { homeHeroMedia } from '../data/heroMedia'
 import { usePageMetadata } from '../hooks/usePageMetadata'
+import { useReducedMotion } from '../lib/motion'
+import './about.css'
 
-const gamingInterests = [
+const games = [
   {
-    number: '01',
     slug: 'euro-truck-simulator-2',
-    category: 'Simulation driving',
-    title: 'Euro Truck\nSimulator 2',
-    detail: 'A driving simulation interest.',
+    category: 'Simulation / 01',
+    title: 'Euro Truck Simulator 2',
+    description: 'Long roads, changing landscapes and the rhythm of the drive.',
   },
   {
-    number: '02',
     slug: 'ghost-recon-breakpoint',
-    category: 'Tactical action',
-    title: 'Ghost Recon\nBreakpoint',
-    detail: 'A tactical action interest.',
+    category: 'Tactical action / 02',
+    title: 'Ghost Recon Breakpoint',
+    description: 'Tactical missions, stealth and a world worth exploring.',
   },
   {
-    number: '03',
     slug: 'grand-theft-auto-v',
-    category: 'Open world',
-    title: 'Grand Theft\nAuto V',
-    detail: 'An open-world gaming interest.',
+    category: 'Open world / 03',
+    title: 'Grand Theft Auto V',
+    description: 'Open-world freedom, driving and unexpected moments in Los Santos.',
   },
 ]
 
-const destinations = [
-  { label: 'Explore Games', to: '/games' },
-  { label: 'Gameplay', to: '/gameplay' },
-  { label: 'Maps & Mods', to: '/maps-mods' },
-  { label: 'Gaming Store', to: '/store' },
+const videos = [
+  { id: 'ets2-1', game: 'ETS 2', label: 'ETS 2 gameplay clip 1', image: '/images/games/ets2/ets%202%20update%202.jfif', src: '/videos/ets%202%20clip%201.mp4' },
+  { id: 'ets2-2', game: 'ETS 2', label: 'ETS 2 gameplay clip 2', image: '/images/games/ets2/ets%202%20update%201.jfif', src: '/videos/ets%202%20clip%202.MOV' },
+  { id: 'gta-v', game: 'GTA V', label: 'GTA V gameplay', image: '/images/games/gta-v/gta%20v%20update.jfif', src: '/videos/gta%20v.mp4' },
+  { id: 'breakpoint', game: 'Ghost Recon Breakpoint', label: 'Ghost Recon Breakpoint gameplay', image: '/images/games/ghost-recon/breakpoint%20update.jfif', src: '/videos/breakpoint.mp4' },
 ]
+
+const profileUrl = 'https://www.tiktok.com/@jutshotit'
+
+type GameplayVideo = (typeof videos)[number]
+
+function scrollToSection(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const target = document.getElementById(event.currentTarget.hash.slice(1))
+  if (!target) return
+  event.preventDefault()
+  target.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start',
+  })
+}
+
+function GameplayModal({ video, trigger, onClose }: {
+  video: GameplayVideo
+  trigger: HTMLButtonElement
+  onClose: () => void
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [failed, setFailed] = useState(false)
+  const [playBlocked, setPlayBlocked] = useState(false)
+  const reduceMotion = useReducedMotion()
+  useEffect(() => {
+    const dialog = dialogRef.current
+    const player = videoRef.current
+    if (!dialog) return
+    let active = true
+    const bodyOverflow = document.body.style.overflow
+    const htmlOverflow = document.documentElement.style.overflow
+    const scrollX = window.scrollX
+    const scrollY = window.scrollY
+    dialog.showModal()
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    closeRef.current?.focus()
+    player?.play().catch(() => { if (active) setPlayBlocked(true) })
+    return () => {
+      active = false
+      player?.pause()
+      if (dialog.open) dialog.close()
+      document.body.style.overflow = bodyOverflow
+      document.documentElement.style.overflow = htmlOverflow
+      trigger.focus({ preventScroll: true })
+      if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+        window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' })
+      }
+    }
+  }, [trigger])
+
+  const close = () => {
+    videoRef.current?.pause()
+    onClose()
+  }
+
+  return createPortal(
+    <motion.dialog
+      ref={dialogRef}
+      className="about-video-dialog"
+      aria-labelledby="about-video-dialog-title"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.18 }}
+      onCancel={(event) => { event.preventDefault(); close() }}
+      onClick={(event) => { if (event.target === event.currentTarget) close() }}
+    >
+      <div className="about-video-dialog__content">
+        <div className="about-video-dialog__header">
+          <h3 id="about-video-dialog-title" className="display-type text-2xl uppercase">{video.label}</h3>
+          <button ref={closeRef} type="button" onClick={close} className="about-video-dialog__close" aria-label="Close gameplay video">
+            <X size={22} aria-hidden="true" />
+          </button>
+        </div>
+        <video ref={videoRef} src={video.src} controls autoPlay playsInline preload="metadata" onPlay={() => setPlayBlocked(false)} onError={() => setFailed(true)} className="about-video-dialog__player">
+          Your browser does not support HTML5 video.
+        </video>
+        {failed && <p role="alert" className="mt-3 text-sm text-white/75">This video could not be played in your browser.</p>}
+        {!failed && playBlocked && <p role="status" className="mt-3 text-sm text-white/75">Press play to start the video.</p>}
+      </div>
+    </motion.dialog>,
+    document.body,
+  )
+}
+
+function GameplayGallery() {
+  const [active, setActive] = useState<{ video: GameplayVideo; trigger: HTMLButtonElement } | null>(null)
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const galleryRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+
+  useEffect(() => {
+    const gallery = galleryRef.current
+    if (!gallery) return
+
+    const updateCurrentIndex = () => {
+      const maxScroll = gallery.scrollWidth - gallery.clientWidth
+      if (maxScroll <= 1 || gallery.scrollLeft <= 1) {
+        setCurrentIndex(0)
+        return
+      }
+      if (gallery.scrollLeft >= maxScroll - 1) {
+        setCurrentIndex(videos.length - 1)
+        return
+      }
+
+      const center = gallery.getBoundingClientRect().left + gallery.clientLeft + gallery.clientWidth / 2
+      let closestIndex = 0
+      let closestDistance = Infinity
+      Array.from(gallery.children).forEach((card, index) => {
+        const bounds = card.getBoundingClientRect()
+        const distance = Math.abs(bounds.left + bounds.width / 2 - center)
+        if (distance < closestDistance) {
+          closestIndex = index
+          closestDistance = distance
+        }
+      })
+      setCurrentIndex(closestIndex)
+    }
+
+    updateCurrentIndex()
+    gallery.addEventListener('scroll', updateCurrentIndex, { passive: true })
+    window.addEventListener('resize', updateCurrentIndex)
+    return () => {
+      gallery.removeEventListener('scroll', updateCurrentIndex)
+      window.removeEventListener('resize', updateCurrentIndex)
+    }
+  }, [])
+
+  const moveToCard = (index: number) => {
+    const gallery = galleryRef.current
+    const card = gallery?.children.item(index)
+    if (!gallery || !card) return
+    const galleryBounds = gallery.getBoundingClientRect()
+    const cardBounds = card.getBoundingClientRect()
+    gallery.scrollTo({
+      left: gallery.scrollLeft + cardBounds.left + cardBounds.width / 2
+        - (galleryBounds.left + gallery.clientLeft + gallery.clientWidth / 2),
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    })
+  }
+
+  return (
+    <>
+      <div className="about-video-nav">
+        <p>Swipe to explore gameplay</p>
+        <div className="about-video-nav__controls">
+          <button type="button" aria-label="Previous gameplay video" aria-controls="about-gameplay-gallery" disabled={currentIndex === 0} onClick={() => moveToCard(currentIndex - 1)}>
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+          <span aria-live="polite" aria-label={`Gameplay video ${currentIndex + 1} of ${videos.length}`}>{currentIndex + 1} / {videos.length}</span>
+          <button type="button" aria-label="Next gameplay video" aria-controls="about-gameplay-gallery" disabled={currentIndex === videos.length - 1} onClick={() => moveToCard(currentIndex + 1)}>
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <div ref={galleryRef} id="about-gameplay-gallery" className="about-video-grid" role="region" aria-label="Gameplay videos; scroll horizontally to see more" tabIndex={0}>
+        {videos.map((video) => (
+          <article key={video.id} className="about-video-card">
+            <button type="button" className="about-video-card__button" aria-label={`Play ${video.label}`} onClick={(event) => setActive({ video, trigger: event.currentTarget })}>
+              <span className={`about-video-card__image about-video-card__image--${video.id}`}>
+                <img src={video.image} alt="" loading="lazy" decoding="async" />
+                <span className="about-video-card__shade" aria-hidden="true" />
+                <span className="about-video-card__play"><Play size={21} fill="currentColor" aria-hidden="true" /></span>
+              </span>
+              <span className="about-video-card__details">
+                <span className="about-eyebrow">Gameplay</span>
+                <span className="display-type mt-2 block text-2xl uppercase leading-none">{video.game}</span>
+                <ArrowUpRight className="about-video-card__arrow" size={20} aria-hidden="true" />
+              </span>
+            </button>
+          </article>
+        ))}
+      </div>
+      <AnimatePresence>
+        {active && <GameplayModal key={active.video.id} video={active.video} trigger={active.trigger} onClose={() => setActive(null)} />}
+      </AnimatePresence>
+    </>
+  )
+}
 
 export function AboutPage() {
   usePageMetadata(
     'About JUT | JUT GAMING',
-    'Meet JUT GAMING and explore its verified interests in Euro Truck Simulator 2, Ghost Recon Breakpoint, GTA V and racing simulation.',
+    'Get to know JUT GAMING through the games, setup and gameplay behind the creator.',
   )
 
   return (
-    <div className="overflow-hidden">
-      <section
-        aria-labelledby="about-page-heading"
-        className="hero-cinematic relative isolate overflow-hidden border-b border-white/10 px-5 pt-20 sm:px-8 sm:pt-28 lg:px-0 lg:pt-20"
-      >
+    <div className="about-page overflow-hidden">
+      <section className="hero-cinematic relative isolate overflow-hidden border-b border-white/10 px-5 pt-24 sm:px-8 lg:px-0" aria-labelledby="about-page-heading">
         <div className="hero-cinematic__grid absolute inset-0" aria-hidden="true" />
-
-        <div className="hero-split__layout relative z-10 mx-auto grid w-full grid-cols-1 items-center gap-8 pb-16 pt-6 sm:py-12 lg:py-0">
+        <div className="hero-split__layout relative z-10 mx-auto grid w-full items-center gap-8 pb-12 pt-6 sm:py-12 lg:py-0">
           <div className="mx-auto w-full max-w-[860px] min-w-0 lg:pl-10 lg:pr-8 xl:pl-16 2xl:pl-20">
-            <p
-              className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-white/55 sm:text-xs"
-            >
-              <span className="h-px w-10 bg-brand" aria-hidden="true" />
-              JUT GAMING / CREATOR PROFILE
+            <p data-reveal="up" className="about-eyebrow mb-6 flex items-center gap-3">
+              <span className="h-px w-10 bg-brand" aria-hidden="true" /> JUT GAMING / Creator profile
             </p>
-
-            <h1
-              id="about-page-heading"
-              className="display-type max-w-[800px] text-[clamp(3.25rem,7.5vw,8rem)] uppercase leading-[0.82] tracking-[-0.045em]"
-            >
-              JUT GAMING
-              <span className="mt-2 block text-brand">AT THE WHEEL.</span>
+            <h1 id="about-page-heading" data-reveal="up" className="display-type max-w-[800px] break-words text-[clamp(2rem,5vw,5.75rem)] uppercase leading-[0.9] tracking-[-0.04em]">
+              Beyond the game. <span className="block text-brand">Into the experience.</span>
             </h1>
-
-            <p
-              className="mt-6 max-w-xl text-base leading-7 text-white/68 sm:text-lg"
-            >
-              A creator space for racing simulation, tactical action and open-world play, built
-              around the sessions, setups and games worth sharing.
+            <p data-reveal="up" className="mt-6 max-w-xl text-base leading-7 text-white/65 sm:text-lg">
+              Welcome to JUT GAMING: a creator space for immersive gameplay, open roads and the moments that make each session worth sharing.
             </p>
-
-            <div
-              data-reveal-stagger
-              className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
-            >
-              <Link
-                to="/games"
-                className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-brand px-6 text-sm font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#ff514a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto"
-              >
-                EXPLORE THE GAMES
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <Link
-                to="/gameplay"
-                className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full border border-white/20 bg-black/10 px-6 text-sm font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-md transition-colors hover:border-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto"
-              >
-                EXPLORE GAMEPLAY
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
+            <div data-reveal-stagger className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a href="#my-story" onClick={scrollToSection} className="about-button about-button--primary">Explore my world <ArrowDown size={16} aria-hidden="true" /></a>
+              <a href="#gameplay" onClick={scrollToSection} className="about-button about-button--outline"><Play size={15} fill="currentColor" aria-hidden="true" /> Watch gameplay</a>
             </div>
           </div>
-
-          <figure
-            data-reveal="up"
-            className="racing-stage racing-stage--about relative mx-auto w-full lg:ml-auto"
-          >
+          <figure data-reveal="up" className="racing-stage racing-stage--about relative mx-auto w-full lg:ml-auto">
             <picture>
               <source type="image/webp" srcSet="/images/about/jut%20driver.webp" />
-              <img
-                src="/images/about/jut%20driver.png"
-                alt="JUT GAMING creator seated at a racing simulator with the steering wheel and driving game screens visible."
-                width={1569}
-                height={1002}
-                loading="eager"
-                {...{ fetchpriority: 'high' }}
-                decoding="async"
-                className="racing-stage__image"
-              />
+              <img src="/images/about/jut%20driver.png" alt="JUT GAMING at a racing simulator." width={1569} height={1002} loading="eager" {...{ fetchpriority: 'high' }} decoding="async" className="racing-stage__image" />
             </picture>
-            <figcaption className="racing-stage__label">
-              <span>JUT GAMING</span>
-              <span className="text-brand" aria-hidden="true">/</span>
-              <span>RACING SIMULATION</span>
-            </figcaption>
+            <figcaption className="racing-stage__label">JUT GAMING <span className="text-brand" aria-hidden="true"> / </span> Creator profile</figcaption>
           </figure>
         </div>
       </section>
 
-      <section
-        className="px-5 py-20 sm:px-8 md:py-28"
-        aria-labelledby="about-introduction-heading"
-      >
-        <div className="mx-auto grid max-w-[1720px] gap-8 lg:grid-cols-[0.62fr_1.38fr] lg:gap-12">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand">
-            01 / Creator Introduction
-          </p>
+      <section id="my-story" className="about-section px-5 sm:px-8" aria-labelledby="about-story-heading">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-10 lg:grid-cols-2 lg:gap-20">
+          <figure data-reveal="image" className="about-story-image">
+            <img src="/images/about/my%20story.png" alt="A JUT GAMING racing simulator with a wheel, monitor and gaming chair." loading="lazy" decoding="async" />
+          </figure>
           <div>
-            <h2
-              id="about-introduction-heading"
-              className="display-type max-w-5xl text-4xl uppercase leading-[0.94] sm:text-5xl lg:text-7xl"
-            >
-              A focused mix of worlds and play styles.
-            </h2>
-            <p className="mt-7 max-w-3xl text-base leading-8 text-white/60 sm:text-lg">
-              JUT GAMING brings together the open roads of Euro Truck Simulator 2, the tactical
-              action of Ghost Recon Breakpoint, and the open-world setting of Grand Theft Auto V.
-              Each offers a different pace and experience to explore.
-            </p>
+            <p className="about-eyebrow">01 / My story</p>
+            <h2 id="about-story-heading" className="about-heading mt-4">It started <span className="text-brand">with a game.</span></h2>
+            <p className="about-copy mt-6">JUT GAMING is a space to share the games and experiences that bring different worlds to life. From the open road to tactical action, it is about enjoying the journey and sharing it with you.</p>
+            <div className="mt-8 grid grid-cols-2 gap-4 border-t border-white/10 pt-6 sm:grid-cols-4">
+              {[
+                { label: 'Gaming', icon: Gamepad2 },
+                { label: 'Racing sims', icon: Gauge },
+                { label: 'Setup', icon: Monitor },
+                { label: 'Content', icon: Video },
+              ].map(({ label, icon: Icon }) => (
+                <div key={label} className="flex items-center gap-2 sm:flex-col sm:items-start">
+                  <Icon size={22} className="text-brand" aria-hidden="true" />
+                  <span className="text-xs text-white/70">{label}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
-        <div className="mx-auto max-w-[1720px]">
-          <div>
-            <SectionHeading
-              eyebrow="02 / Gaming Identity"
-              title="Three distinct worlds of play."
-              copy="Driving simulation, tactical action and open-world play come together in the JUT GAMING identity."
-            />
+      <section className="about-section border-y border-white/10 bg-[#101116] px-5 sm:px-8" aria-labelledby="about-games-heading">
+        <div className="mx-auto max-w-[1440px]">
+          <p className="about-eyebrow">02 / The worlds</p>
+          <div className="mb-10 mt-4 flex flex-wrap items-end justify-between gap-5">
+            <h2 id="about-games-heading" className="about-heading">The games <span className="text-brand">I play.</span></h2>
+            <p className="max-w-md text-sm leading-6 text-white/55">Three different worlds. One place to share the experience.</p>
           </div>
-
-          <div className="grid gap-3 md:grid-cols-3">
-            {gamingInterests.map((interest) => {
-              const game = getGameProfile(interest.slug)
-              if (!game) throw new Error(`Missing game profile: ${interest.slug}`)
-
+          <div className="grid gap-4 md:grid-cols-3">
+            {games.map((item) => {
+              const game = getGameProfile(item.slug)
+              if (!game) throw new Error(`Missing game profile: ${item.slug}`)
               return (
-                <article
-                  key={interest.number}
-                  data-reveal="image"
-                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink p-5 sm:p-7 lg:p-9"
-                >
-                  <GameArtwork game={game} className="aspect-video w-full rounded-lg" />
-                  <div className="relative mt-6">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
-                      {interest.number} / {interest.category}
-                    </p>
-                    <h3 className="display-type mt-4 whitespace-pre-line text-3xl uppercase leading-[0.92] text-white md:text-[clamp(1.25rem,2.8vw,2.8rem)]">
-                      {interest.title}
-                    </h3>
+                <article key={item.slug} className="group overflow-hidden border border-white/10 bg-[#0b0b10]">
+                  <GameArtwork game={game} className="aspect-[4/3] w-full" />
+                  <div className="p-6">
+                    <p className="about-eyebrow">{item.category}</p>
+                    <h3 className="display-type mt-3 text-3xl uppercase leading-none sm:text-4xl">{item.title}</h3>
+                    <p className="mt-4 text-sm leading-6 text-white/55">{item.description}</p>
                   </div>
-                  <p className="relative mt-8 border-t border-white/10 pt-4 text-xs uppercase tracking-[0.1em] text-white/45">
-                    {interest.detail}
-                  </p>
                 </article>
               )
             })}
@@ -185,111 +309,39 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section
-        className="px-5 py-20 sm:px-8 md:py-28"
-        aria-labelledby="about-setup-heading"
-      >
-        <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-          <div>
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
-              03 / Racing &amp; Setup
-            </p>
-            <h2
-              id="about-setup-heading"
-              className="display-type max-w-3xl text-4xl uppercase leading-[0.94] sm:text-5xl lg:text-7xl"
-            >
-              The drive is part of the identity.
-            </h2>
-            <p className="mt-6 max-w-2xl text-base leading-7 text-white/60 sm:text-lg">
-              Racing simulation brings the road, the wheel and the setup into one experience. It
-              sits alongside tactical action and open-world play in the JUT GAMING mix.
-            </p>
-          </div>
-
-          <div className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3">
-            {[
-              { label: 'Content interest', value: 'Racing simulation' },
-              { label: 'Related focus', value: 'Gaming setup' },
-              { label: 'Hardware interest', value: 'MOZA' },
-            ].map((item) => (
-              <div key={item.label} className="min-h-36 bg-[#101116] p-5 sm:min-h-48 sm:p-6">
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-                  {item.label}
-                </p>
-                <p className="mt-8 display-type text-2xl uppercase leading-tight text-white sm:text-3xl">
-                  {item.value}
-                </p>
-              </div>
-            ))}
-          </div>
+      <section className="about-setup" aria-labelledby="about-setup-heading">
+        <div className="about-setup__copy">
+            <p className="about-eyebrow">03 / Behind the screen</p>
+            <h2 id="about-setup-heading" className="about-heading mt-4">The setup behind <span className="text-brand">the gameplay.</span></h2>
+            <p className="about-copy mt-6">The space behind the gameplay. A place to get immersed, take the wheel and explore the worlds on screen.</p>
         </div>
+        <figure data-reveal="up" className="about-setup__visual">
+          <img src={homeHeroMedia.src} alt={homeHeroMedia.alt} width={homeHeroMedia.width} height={homeHeroMedia.height} loading="lazy" decoding="async" className="about-setup__image" />
+        </figure>
       </section>
 
-      <section
-        className="border-y border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20"
-        aria-labelledby="about-community-heading"
-      >
-        <div className="mx-auto flex max-w-[1720px] flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
-              04 / Creator Community
-            </p>
-            <h2
-              id="about-community-heading"
-              className="display-type text-4xl uppercase leading-[0.94] sm:text-5xl lg:text-6xl"
-            >
-              Follow JUT GAMING.
-            </h2>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-white/55 sm:text-base">
-              Visit the verified JUT GAMING TikTok profile for the public creator channel.
-            </p>
-          </div>
-          <a
-            href="https://www.tiktok.com/@jutshotit"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Visit JUT GAMING on TikTok (opens in a new tab)"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full border border-white/20 px-6 text-xs font-black uppercase tracking-[0.13em] text-white transition-colors hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          >
-            TikTok / @jutshotit
-            <ExternalLink size={16} aria-hidden="true" />
-          </a>
-        </div>
-      </section>
-
-      <section className="px-5 py-20 sm:px-8 md:py-28">
-        <div
-          className="mx-auto max-w-[1720px] rounded-2xl border border-white/10 bg-[linear-gradient(120deg,rgba(238,62,55,0.09),rgba(21,21,30,0.45)_42%,rgba(11,12,16,0.9))] p-6 sm:p-10 lg:p-14"
-        >
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
-            Keep exploring
-          </p>
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <h2 className="display-type max-w-4xl text-4xl uppercase leading-[0.94] sm:text-6xl lg:text-7xl">
-                Find your next world of play.
-              </h2>
-              <p className="mt-5 max-w-2xl text-sm leading-6 text-white/55 sm:text-base">
-                Explore the dedicated JUT GAMING sections for games, gameplay, ETS2 maps and mods,
-                and the gaming store.
-              </p>
+      <section id="gameplay" className="about-section border-y border-white/10 bg-[#101116] px-5 sm:px-8" aria-labelledby="about-gameplay-heading">
+        <div className="mx-auto max-w-[1500px]">
+          <p className="about-eyebrow">04 / What I share</p>
+          <div className="mb-10 mt-4 flex flex-wrap items-end justify-between gap-5">
+            <h2 id="about-gameplay-heading" className="about-heading">Real gameplay.<br /><span className="text-brand">Real moments.</span></h2>
+            <div className="max-w-sm border-l-2 border-brand pl-4">
+              <p className="text-sm leading-6 text-white/55">From the road to the open world, watch moments from JUT GAMING.</p>
+              <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white hover:text-brand">
+                <Music2 size={16} aria-hidden="true" /> Visit @jutshotit <ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </div>
-            <nav aria-label="Explore JUT Gaming">
-              <ul className="grid grid-cols-2 gap-2 lg:min-w-[360px]">
-                {destinations.map((destination) => (
-                  <li key={destination.to}>
-                    <Link
-                      to={destination.to}
-                      className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-white/10 bg-ink/50 px-4 text-xs font-bold uppercase tracking-[0.08em] text-white/75 transition-colors hover:border-brand/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
-                    >
-                      {destination.label}
-                      <ArrowRight size={15} className="shrink-0 text-brand" aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
           </div>
+          <GameplayGallery />
+        </div>
+      </section>
+
+      <section className="about-section px-5 text-center sm:px-8" aria-labelledby="about-connect-heading">
+        <div className="mx-auto max-w-3xl">
+          <p className="about-eyebrow">05 / Connect</p>
+          <h2 id="about-connect-heading" className="about-heading mt-4">The journey doesn't <span className="text-brand">end here.</span></h2>
+          <p className="about-copy mx-auto mt-6 max-w-xl">Join JUT GAMING for more gameplay, shared experiences and moments from the worlds we play.</p>
+          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="about-button about-button--primary mt-8"><Music2 size={17} aria-hidden="true" /> Follow on TikTok <ExternalLink size={15} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>
         </div>
       </section>
     </div>

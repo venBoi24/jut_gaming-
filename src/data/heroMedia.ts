@@ -1,5 +1,5 @@
 export const homeHeroMedia = {
-  src: '/images/homepage/Neon%20MOZA%20Racing%20Sim%20Studio.png',
+  src: '/images/homepage/desktop/Neon%20MOZA%20Racing%20Sim%20Studio.png',
   width: 1835,
   height: 857,
   alt: 'JUT GAMING racing setup with a MOZA wheel, monitor and branded gaming chair.',

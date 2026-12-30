@@ -15,12 +15,7 @@ import { GameCard } from '../components/games/GameCard'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { gameProfiles } from '../data/games'
 import { homeHeroMedia, mobileHomeHeroMedia } from '../data/heroMedia'
-
-const gameplayPlaceholders = [
-  { number: '01', game: 'Verified clip pending' },
-  { number: '02', game: 'Verified clip pending' },
-  { number: '03', game: 'Verified clip pending' },
-]
+import './home-highlights.css'
 
 const featureItems = [
   {
@@ -310,49 +305,45 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="highlights" className="px-5 py-20 sm:px-8 md:py-28">
-        <div className="mx-auto max-w-[1720px]">
-          <div>
-            <SectionHeading
-              eyebrow="03 / Gameplay"
-              title="Selected highlights"
-              copy="A reserved editorial space for authentic JUT gameplay."
-            />
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {gameplayPlaceholders.map((item) => (
-              <div key={item.number}>
-                <article className="group">
-                  <div className="relative aspect-[9/16] overflow-hidden border border-white/10 bg-[#101116] sm:aspect-[4/5] md:aspect-[4/5]">
-                    <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(238,62,55,0.15),transparent_38%,rgba(250,250,248,0.035))]" />
-                    <div className="absolute inset-0 grid place-items-center">
-                      <div className="grid h-16 w-16 place-items-center rounded-full border border-white/15 bg-ink/70 text-white/45">
-                        <Play size={20} fill="currentColor" aria-hidden="true" />
-                      </div>
-                    </div>
-                    <div className="absolute bottom-5 left-5 right-5">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand/80">Authentic media needed</p>
-                      <p className="mt-2 text-xs text-white/40">{item.game}</p>
-                    </div>
-                  </div>
-                  <h3 className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-white/75">
-                    Highlight {item.number}
-                  </h3>
-                </article>
-              </div>
-            ))}
-          </div>
-
-          <div>
+      <section id="highlights" className="px-5 py-20 sm:px-8 md:py-28" aria-labelledby="homepage-highlights-heading">
+        <div className="mx-auto max-w-[1500px]">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-6 md:mb-10">
+            <div>
+              <p className="mb-4 flex items-center gap-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
+                03 / Gameplay <span className="h-px w-14 bg-brand" aria-hidden="true" />
+              </p>
+              <h2 id="homepage-highlights-heading" className="display-type text-[clamp(1.75rem,8vw,3rem)] uppercase leading-[0.92] sm:text-5xl lg:text-6xl">
+                Selected <span className="text-brand">highlights</span>
+              </h2>
+              <p className="mt-5 max-w-2xl text-base leading-7 text-white/60 sm:text-lg">
+                A reserved editorial space for authentic JUT gameplay.
+              </p>
+            </div>
             <Link
               to="/gameplay"
-              className="mt-8 inline-flex min-h-11 items-center gap-3 border-b border-brand/70 pb-2 text-xs font-bold uppercase tracking-[0.16em] transition hover:text-brand"
+              className="inline-flex min-h-12 items-center gap-5 border-2 border-brand px-6 text-xs font-bold uppercase tracking-[0.12em] transition-colors hover:bg-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
             >
-              Open gameplay
-              <ArrowRight size={15} aria-hidden="true" />
+              Watch more <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
+
+          <Link
+            to="/gameplay"
+            className="home-highlights__collage"
+            data-reveal="up"
+            aria-label="Explore Euro Truck Simulator 2, Grand Theft Auto V, and Ghost Recon Breakpoint gameplay"
+          >
+            <span className="home-highlights__panel home-highlights__panel--ets">
+              <img src="/images/games/ets2/ets%202%20update%202.jfif" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span className="home-highlights__panel home-highlights__panel--gta">
+              <img src="/images/games/gta-v/gta%20v%20update.jfif" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span className="home-highlights__panel home-highlights__panel--ghost">
+              <img src="/images/games/ghost-recon/breakpoint%20update.jfif" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span className="home-highlights__play" aria-hidden="true"><Play size={28} fill="currentColor" /></span>
+          </Link>
         </div>
       </section>
 
