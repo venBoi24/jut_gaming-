@@ -34,7 +34,7 @@ export function SiteLayout() {
   }, [location.hash, location.pathname, reduceMotion, routeLoading])
 
   return (
-    <div className="min-h-screen bg-ink text-white">
+    <div className="min-h-screen bg-ink pb-3 text-white md:pb-0">
       <Navigation />
       <main
         ref={mainRef}

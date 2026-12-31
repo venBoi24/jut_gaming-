@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Home,
+  Info,
   Menu,
   Store,
   ChevronDown,
@@ -32,9 +33,10 @@ const desktopNavScrollDelta = 16
 
 const mobileLinks = [
   { label: 'Home', to: '/', icon: Home, exact: true },
-  { label: 'Setup', to: '/setup', icon: Wrench, exact: false },
+  { label: 'About', to: '/about', icon: Info, exact: false },
   { label: 'Store', to: '/store', icon: Store, exact: false },
-  { label: 'Account', to: '/account', icon: UserCircle, exact: false },
+  { label: 'Setup', to: '/setup', icon: Wrench, exact: false },
+  { label: 'My Account', to: '/account', icon: UserCircle, exact: false },
 ]
 
 const menuLinks = [
@@ -455,54 +457,52 @@ export function Navigation() {
         ref={mobileNavigationRef}
         aria-label="Mobile navigation"
         aria-hidden={mobileNavHidden}
-        className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-[100] mx-auto flex h-[68px] w-[calc(100%-1.5rem)] max-w-[390px] items-center justify-evenly gap-0.5 rounded-[1.35rem] px-1.5 md:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-[100] border-t border-white/10 bg-[#171918] pb-[env(safe-area-inset-bottom)] md:hidden ${
           mobileNavHidden
-            ? 'pointer-events-none translate-y-[110px] opacity-0'
+            ? 'pointer-events-none translate-y-[calc(100%+24px)] opacity-0'
             : 'pointer-events-auto translate-y-0 opacity-100'
         }`}
         style={{
-          background: 'rgba(16, 17, 22, 0.88)',
-          border: '1px solid rgba(250, 250, 248, 0.12)',
-          boxShadow: '0 16px 45px rgba(0, 0, 0, 0.48)',
-          backdropFilter: 'blur(18px)',
-          WebkitBackdropFilter: 'blur(18px)',
           transition: reduceMotion ? 'none' : 'transform 240ms ease, opacity 240ms ease',
         }}
       >
-        {mobileLinks.map((link) => {
-          const Icon = link.icon
-          return (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.exact}
-              aria-label={link.label}
-              tabIndex={mobileNavHidden ? -1 : 0}
-              className={({ isActive }) =>
-                `relative flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[1rem] px-0.5 text-[9px] font-bold transition-colors ${
-                  isActive ? 'bg-brand/15 text-brand' : 'text-white/58 hover:bg-white/8 hover:text-white'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.span
-                      layoutId="mobile-active-route"
-                      initial={false}
-                      transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute bottom-0 h-[2px] w-5 rounded-full bg-brand"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Icon size={18} strokeWidth={2} aria-hidden="true" />
-                  <span className="max-w-full truncate">{link.label}</span>
-                  {isActive && <span className="sr-only">, current page</span>}
-                </>
-              )}
-            </NavLink>
-          )
-        })}
+        <div className="mx-auto grid h-16 max-w-[560px] grid-cols-5">
+          {mobileLinks.map((link) => {
+            const Icon = link.icon
+            const isStoreLink = link.to === '/store'
+            return (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.exact}
+                tabIndex={mobileNavHidden ? -1 : 0}
+                className={({ isActive }) =>
+                  `relative flex min-w-0 flex-col items-center justify-center gap-1 transition-colors ${
+                    isActive ? 'text-brand' : 'text-white/70 hover:text-white'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isStoreLink ? (
+                      <span className={`absolute -top-4 grid h-12 w-12 place-items-center rounded-full border-[3px] border-[#050604] bg-brand text-white ${isActive ? 'ring-2 ring-white' : ''}`}>
+                        <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
+                      </span>
+                    ) : (
+                      <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
+                    )}
+                    <span className={`whitespace-nowrap text-[clamp(9px,2.7vw,10px)] font-semibold leading-none ${isStoreLink ? 'absolute bottom-2.5' : ''}`}>
+                      {link.label}
+                    </span>
+                    {isActive && !isStoreLink && (
+                      <span className="absolute bottom-1 h-0.5 w-4 rounded-full bg-brand" aria-hidden="true" />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            )
+          })}
+        </div>
       </nav>
     </>
   )
