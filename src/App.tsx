@@ -55,6 +55,7 @@ function AdminRoute() {
     const returnTo = `${location.pathname}${location.search}`
     return <Navigate to={`/sign-in?returnTo=${encodeURIComponent(returnTo)}`} replace />
   }
+  if (user.app_metadata?.role !== 'admin') return <Navigate to="/" replace />
   return <AdminAuthorizationProvider>
     <Suspense fallback={<AdminDashboardLoading />}>
       <AdminDashboardPage />
@@ -89,6 +90,9 @@ function AdminDashboardLoading() {
 }
 
 function AdminAccessDeniedPage() {
+  const { user, loading } = useAuth()
+  if (loading) return <AdminRouteLoading />
+  if (user?.app_metadata?.role !== 'admin') return <Navigate to="/" replace />
   return <main className="grid min-h-screen place-items-center bg-[#0b0c10] px-4 py-10 text-white">
     <section className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#15151e]/90 p-6 shadow-2xl sm:p-9">
       <p className="text-[9px] font-bold uppercase tracking-[.22em] text-brand">Restricted workspace</p>

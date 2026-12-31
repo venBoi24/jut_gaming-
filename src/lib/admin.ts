@@ -1,3 +1,4 @@
+import type { User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 
 export type AdminUser = {
@@ -141,6 +142,11 @@ export async function checkAdminAccess(): Promise<AdminAccessResult> {
   }
 
   return data?.authorized === true ? 'authorized' : 'denied'
+}
+
+export async function checkAdminAccessForUser(user: Pick<User, 'app_metadata'> | null): Promise<AdminAccessResult> {
+  if (user?.app_metadata?.role !== 'admin') return 'denied'
+  return checkAdminAccess()
 }
 
 export async function checkAdminInvitation(): Promise<AdminInvitationCheck> {

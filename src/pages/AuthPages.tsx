@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
+import type { User } from '@supabase/supabase-js'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -15,6 +16,7 @@ import {
 import {
   adminRequest,
   checkAdminAccess,
+  checkAdminAccessForUser,
   checkAdminInvitation,
   completeAdminInvitation,
 } from '../lib/admin'
@@ -145,27 +147,34 @@ export function SignInPage() {
       const identifier = String(data.get('username')).trim()
       const password = String(data.get('password'))
       const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
+      let signedInUser: User | null = null
       if (isEmail) {
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email: identifier, password, options: { captchaToken } })
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({ email: identifier, password, options: { captchaToken } })
         if (signInError) {
           setError(authErrorMessage(signInError, invalidCredentials))
           return
         }
+        signedInUser = signInData.user
       } else {
         const result = await supabase.functions.invoke('sign-in-with-username', { body: { username: identifier, password, captchaToken } })
         if (result.error || !result.data?.session) {
           setError(result.error ? authErrorMessage(result.error, invalidCredentials) : invalidCredentials)
           return
         }
-        const { error: sessionError } = await supabase.auth.setSession(result.data.session)
+        const { data: sessionData, error: sessionError } = await supabase.auth.setSession(result.data.session)
         if (sessionError) {
           setError('Unable to start your session.')
           return
         }
+        signedInUser = sessionData.user
       }
 
+      if (!signedInUser) {
+        setError('Unable to confirm your signed-in account. Please try again.')
+        return
+      }
       const destination = safeReturnTo(location.search)
-      const access = await checkAdminAccess()
+      const access = await checkAdminAccessForUser(signedInUser)
       if (access === 'authorized') {
         navigate(destination.startsWith('/admin/') ? destination : '/admin/users', { replace: true })
       } else {
@@ -364,13 +373,13 @@ export function ResetPasswordPage() {
       setSuccess(true)
       form.reset()
       setPasswordStrength(evaluatePasswordStrength(''))
-      const { error: refreshError } = await supabase.auth.refreshSession()
-      if (refreshError) {
+      const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession()
+      if (refreshError || !refreshData.user) {
         setMessage('Your password was updated, but your session could not be refreshed. Sign in again with the new password.')
         return
       }
       try {
-        if (await checkAdminAccess() === 'authorized') {
+        if (await checkAdminAccessForUser(refreshData.user) === 'authorized') {
           await adminRequest<{ success: boolean }>({ action: 'password-updated' })
         }
       } catch {
