@@ -9,6 +9,13 @@ import { useTurnstile, verificationRequiredMessage } from '../components/auth/us
 import { BrandLogo } from '../components/ui/BrandLogo'
 import { authErrorMessage } from '../lib/auth-errors'
 import {
+  clearPendingSignup,
+  consumeConfirmedSignup,
+  getPendingSignup,
+  rememberConfirmedSignup,
+  rememberPendingSignup,
+} from '../lib/signup-confirmation'
+import {
   evaluatePasswordStrength,
   meetsPasswordStrength,
   passwordRequirements,
@@ -40,11 +47,18 @@ function Notice({ message, error = false }: { message: string; error?: boolean }
 function PasswordField({ label, name, minLength, onChange, autoComplete }: { label: string; name: string; minLength?: number; onChange?: (value: string) => void; autoComplete?: string }) { const [visible, setVisible] = useState(false); return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<span className="relative"><input name={name} type={visible ? 'text' : 'password'} required minLength={minLength} autoComplete={autoComplete} onChange={(event) => onChange?.(event.currentTarget.value)} className="min-h-12 w-full rounded-xl border border-white/15 bg-white/[.04] px-4 pr-20 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /><button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-0 min-w-11 text-[10px] font-bold uppercase tracking-wider text-white/50 hover:text-white">{visible ? 'Hide' : 'Show'}</button></span></label> }
 
 export function SignUpPage() {
+  const navigate = useNavigate()
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [registered, setRegistered] = useState<'confirmed' | 'confirmation' | null>(null)
+  const [registered, setRegistered] = useState<'confirmed' | 'confirmation' | null>(
+    () => getPendingSignup() ? 'confirmation' : null,
+  )
   const requestInFlight = useRef(false)
   const turnstile = useTurnstile('sign_up', 'compact')
+
+  useEffect(() => {
+    if (consumeConfirmedSignup()) navigate('/sign-in', { replace: true })
+  }, [navigate])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -61,6 +75,7 @@ export function SignUpPage() {
     if (usernameError) return setError(usernameError)
     if (!turnstile.token) return setError(verificationRequiredMessage)
     const fallback = 'Unable to create your account. Check your details and try again.'
+    const startedAt = Date.now()
     requestInFlight.current = true
     setSubmitting(true)
     try {
@@ -73,7 +88,12 @@ export function SignUpPage() {
           data: { full_name: `${firstName} ${lastName}`, username },
         },
       })
-      if (!signUpError) setRegistered(result.session ? 'confirmed' : 'confirmation')
+      if (!signUpError) {
+        if (result.session) clearPendingSignup()
+        else if (result.user?.id) rememberPendingSignup(result.user.id, startedAt)
+        else console.warn('Signup response did not include an account identifier. Use the sign-in link after verification.')
+        setRegistered(result.session ? 'confirmed' : 'confirmation')
+      }
       else if (signUpError.message.includes('username')) setError('That username is already in use.')
       else if (signUpError.code === 'weak_password') setError(signUpError.message)
       else setError(authErrorMessage(signUpError, fallback))
@@ -91,11 +111,12 @@ export function SignUpPage() {
       <p role="status" className="mt-8 text-sm leading-6 text-green-300">
         {registered === 'confirmed'
           ? 'Your account is ready.'
-          : 'Registration received. Open the verification link we sent to your email address, then sign in. If you already have an account, sign in or reset your password instead.'}
+          : 'Registration received. Open the verification link in your email, then return to this tab and refresh to sign in. You can also use the sign-in link below. If you already have an account, sign in or reset your password instead.'}
       </p>
-      <Link className="mt-8 inline-flex rounded-full bg-brand px-6 py-3 text-xs font-black uppercase tracking-[.15em]" to={registered === 'confirmed' ? '/account' : '/sign-in'}>
+      <Link onClick={clearPendingSignup} className="mt-8 inline-flex rounded-full bg-brand px-6 py-3 text-xs font-black uppercase tracking-[.15em]" to={registered === 'confirmed' ? '/account' : '/sign-in'}>
         {registered === 'confirmed' ? 'My account' : 'Go to sign in'}
       </Link>
+      {registered === 'confirmation' && <button type="button" onClick={() => { clearPendingSignup(); setRegistered(null) }} className="ml-4 mt-4 text-sm text-brand">Try registration again</button>}
     </Shell>
   )
 
@@ -554,7 +575,7 @@ export function AuthCallbackPage() {
   const { user, loading, passwordRecoveryActive, markPasswordRecovery } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const callbackTaskKey = useRef('')
+  const callbackStarted = useRef(false)
   const mounted = useRef(false)
   const [callbackError, setCallbackError] = useState('')
   const [callbackComplete, setCallbackComplete] = useState(false)
@@ -568,10 +589,8 @@ export function AuthCallbackPage() {
   }, [])
 
   useEffect(() => {
-    if (loading) return
-    const taskKey = `${searchParams.toString()}|${window.location.hash}`
-    if (callbackTaskKey.current === taskKey) return
-    callbackTaskKey.current = taskKey
+    if (loading || callbackStarted.current) return
+    callbackStarted.current = true
     async function completeCallback() {
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
       const code = searchParams.get('code')
@@ -585,6 +604,7 @@ export function AuthCallbackPage() {
         if (event === 'PASSWORD_RECOVERY') recoveryEventObserved = true
       })
       let emailChangeProof = false
+      let signupProof = false
       const expectedEmail = previousUser?.new_email
       const previousEmail = previousUser?.email
       try {
@@ -604,6 +624,28 @@ export function AuthCallbackPage() {
             return
           }
           emailChangeProof = type === 'email_change'
+          signupProof = type === 'signup'
+        } else if (type === 'signup') {
+          const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash')
+          const accessToken = hashParams.get('access_token')
+          const refreshToken = hashParams.get('refresh_token')
+          if (tokenHash) {
+            const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'signup' })
+            if (error) {
+              if (mounted.current) setCallbackError('This confirmation link is invalid, expired, or already used.')
+              return
+            }
+          } else if (accessToken && refreshToken) {
+            const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
+            if (error) {
+              if (mounted.current) setCallbackError('This confirmation session is invalid or has expired.')
+              return
+            }
+          } else {
+            if (mounted.current) setCallbackError('This confirmation link is invalid, expired, or already used.')
+            return
+          }
+          signupProof = true
         } else if (type === 'email_change') {
           const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash')
           const accessToken = hashParams.get('access_token')
@@ -649,7 +691,12 @@ export function AuthCallbackPage() {
           return
         }
 
-        if (type === 'invite' || type === 'signup') {
+        if (type === 'signup' && (!signupProof || !data.user.email_confirmed_at)) {
+          if (mounted.current) setCallbackError('Supabase did not confirm this email. Request a new verification link.')
+          return
+        }
+
+        if (type === 'invite' || (type === 'signup' && data.user.app_metadata?.admin_invitation_pending === true)) {
           try {
             const invitation = await checkAdminInvitation()
             if (mounted.current && invitation.eligible) {
@@ -710,6 +757,7 @@ export function AuthCallbackPage() {
           return
         }
 
+        if (type === 'signup') rememberConfirmedSignup(data.user.id)
         if (mounted.current) {
           setConfirmedUser(data.user)
           setCallbackComplete(true)
@@ -725,14 +773,19 @@ export function AuthCallbackPage() {
   const checking = loading || (!callbackComplete && !callbackError)
   const activeUser = confirmedUser || user
   const isEmailChange = callbackType === 'email_change'
+  const isSignup = callbackType === 'signup'
   const emailChangePending = Boolean(activeUser?.new_email)
   const successTitle = isEmailChange ? 'Email address updated' : 'Email confirmation complete'
-  const successMessage = isEmailChange ? 'Your email address was updated successfully. You can continue to JUT GAMING.' : 'Your email address is verified. You can continue to JUT GAMING.'
+  const successMessage = isEmailChange
+    ? 'Your email address was updated successfully. You can continue to JUT GAMING.'
+    : isSignup
+      ? 'Your email address is verified. Return to your original JUT GAMING tab and refresh to sign in, or sign in here.'
+      : 'Your email address is verified. You can continue to JUT GAMING.'
   const emailChangeIncomplete = isEmailChange && !emailChangePending && !emailChangeVerified
   return <Shell title={checking ? 'Checking email' : callbackError ? 'Confirmation unavailable' : emailChangePending ? 'Email confirmation pending' : emailChangeIncomplete ? 'Confirmation incomplete' : activeUser?.email_confirmed_at ? successTitle : 'Verification pending'}>
     <p className="mt-8 text-sm leading-6 text-white/65">
       {checking ? 'Confirming your secure session…' : callbackError || (emailChangePending ? 'This confirmation was received, but the new email is not active yet. Complete the remaining confirmation step, then return to Account Settings.' : emailChangeIncomplete ? 'Supabase did not confirm that the pending email became active. Refresh Account Settings and complete any remaining confirmation step.' : (activeUser?.email_confirmed_at ? successMessage : 'This link may be expired or invalid. Request a new verification email from your account.'))}
     </p>
-    <Link to={activeUser ? '/account/settings' : '/sign-in'} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]">{activeUser ? 'Continue to Account Settings' : 'Return to sign in'}</Link>
+    <Link to={activeUser && !isSignup ? '/account/settings' : '/sign-in'} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]">{activeUser && !isSignup ? 'Continue to Account Settings' : 'Return to sign in'}</Link>
   </Shell>
 }

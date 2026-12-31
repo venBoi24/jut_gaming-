@@ -36,5 +36,11 @@ try {
 export const supabase = createClient(
   supabaseUrl,
   supabasePublishableKey,
-  { auth: sessionAuthOptions() },
+  { auth: {
+    ...sessionAuthOptions(),
+    detectSessionInUrl: (url, params) => (
+      !(url.pathname === '/auth/callback' && params.type === 'signup')
+      && Boolean(params.access_token || params.error || params.error_description || params.error_code)
+    ),
+  } },
 )

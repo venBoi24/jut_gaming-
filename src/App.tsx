@@ -252,7 +252,7 @@ function App() {
                 },
                 {
                   heading: 'Browser storage and contact',
-                  body: 'Supabase Auth stores session state in browser sessionStorage, so a sign-in belongs to one tab and normally ends when that tab is closed. Browser session restore or duplicating a tab can carry it over. The website does not set an analytics cookie. The Contact page currently lists a public TikTok profile as the only verified contact channel. There is no dedicated privacy email or secure data-request form, and TikTok messaging availability is controlled by that platform. Do not send passwords, one-time codes, or sensitive identity documents through social media.',
+                  body: 'Supabase Auth stores session state in browser sessionStorage, so a sign-in belongs to one tab and normally ends when that tab is closed. Browser session restore or duplicating a tab can carry it over. During registration, a temporary account identifier and time are kept in the original tab, and a confirmation marker is stored in localStorage so the tab can offer sign-in after email verification. These markers contain no passwords or session tokens and expire after 24 hours; expired markers are removed when next checked. The website does not set an analytics cookie. The Contact page currently lists a public TikTok profile as the only verified contact channel. There is no dedicated privacy email or secure data-request form, and TikTok messaging availability is controlled by that platform. Do not send passwords, one-time codes, or sensitive identity documents through social media.',
                 },
                 {
                   heading: 'Requests and notice scope',

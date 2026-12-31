@@ -19,7 +19,11 @@ async function loadClient(sessionStorage: Storage, localStorage = memoryStorage(
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'test-key')
   vi.stubGlobal('window', { sessionStorage, localStorage })
   await import('./supabase')
-  return (createClient.mock.lastCall?.[2] as { auth: { storage: Storage; storageKey: string } }).auth
+  return (createClient.mock.lastCall?.[2] as { auth: {
+    storage: Storage
+    storageKey: string
+    detectSessionInUrl: (url: URL, params: Record<string, string>) => boolean
+  } }).auth
 }
 
 afterEach(() => {
@@ -49,5 +53,14 @@ describe('Supabase session persistence', () => {
     await loadClient(memoryStorage(), localStorage)
 
     expect(Object.keys(localStorage)).toEqual(['unrelated-preference'])
+  })
+
+  it('lets the signup callback verify its own session without changing other auth callbacks', async () => {
+    const { detectSessionInUrl } = await loadClient(memoryStorage())
+    const callback = new URL('https://example.com/auth/callback')
+    expect(detectSessionInUrl(callback, { type: 'signup', access_token: 'test' })).toBe(false)
+    expect(detectSessionInUrl(callback, { type: 'recovery', access_token: 'test' })).toBe(true)
+    expect(detectSessionInUrl(callback, { type: 'email_change', access_token: 'test' })).toBe(true)
+    expect(detectSessionInUrl(callback, { error: 'expired' })).toBe(true)
   })
 })
