@@ -1,26 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadTurnstile, type TurnstileRenderOptions } from '../../lib/turnstile'
 
-// Cloudflare's public always-pass test key, used only by local development builds.
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
-  || (import.meta.env.DEV ? '1x00000000000000000000AA' : '')
 
 export const verificationRequiredMessage = 'Complete the security verification, then try again.'
 
 export function useTurnstile(
   action: TurnstileRenderOptions['action'],
-  size: TurnstileRenderOptions['size'] = 'flexible',
+  size: TurnstileRenderOptions['size'] | 'responsive' = 'flexible',
 ) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
+  const [responsiveSize, setResponsiveSize] = useState<'normal' | 'compact' | null>(null)
   const [token, setToken] = useState('')
   const [problem, setProblem] = useState('')
   const [attempt, setAttempt] = useState(0)
   const generation = useRef(0)
+  const renderSize = size === 'responsive' ? responsiveSize : size
+
+  useEffect(() => {
+    if (size !== 'responsive' || !container) return
+    const updateSize = () => setResponsiveSize(container.clientWidth >= 300 ? 'normal' : 'compact')
+    updateSize()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateSize)
+      return () => window.removeEventListener('resize', updateSize)
+    }
+    const observer = new ResizeObserver(updateSize)
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [container, size])
 
   useEffect(() => {
     setToken('')
     setProblem('')
-    if (!container) return
+    if (!container || !renderSize) return
     if (!siteKey) {
       setProblem('Security verification is not available right now.')
       return
@@ -35,7 +48,7 @@ export function useTurnstile(
         sitekey: siteKey,
         action,
         theme: 'dark',
-        size,
+        size: renderSize,
         callback: (value) => {
           if (!isCurrent()) return
           setProblem('')
@@ -60,7 +73,7 @@ export function useTurnstile(
       active = false
       if (widgetId) window.turnstile?.remove(widgetId)
     }
-  }, [container, action, attempt, size])
+  }, [container, action, attempt, renderSize])
 
   // Tokens are single use, so a new widget is needed after every request.
   const reset = useCallback(() => {
@@ -70,7 +83,7 @@ export function useTurnstile(
   }, [])
 
   const widget = <div className="grid gap-2">
-    <div ref={setContainer} className={size === 'compact' ? 'min-h-[140px]' : 'min-h-[65px]'} />
+    <div ref={setContainer} className={renderSize === 'compact' ? 'min-h-[140px]' : 'min-h-[65px]'} />
     {problem && <p role="alert" className="text-sm text-red-300">{problem} <button type="button" onClick={reset} className="font-bold text-brand underline">Retry verification</button></p>}
   </div>
 

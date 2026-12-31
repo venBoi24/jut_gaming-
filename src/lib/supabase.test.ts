@@ -13,16 +13,16 @@ function memoryStorage(initial: Record<string, string> = {}) {
   return storage as unknown as Storage
 }
 
-async function loadClient(sessionStorage: Storage, localStorage = memoryStorage()) {
+async function loadClient(sessionStorage: Storage, localStorage = memoryStorage(), location = new URL('https://example.com/')) {
   vi.resetModules()
   vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co')
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'test-key')
-  vi.stubGlobal('window', { sessionStorage, localStorage })
+  vi.stubGlobal('window', { sessionStorage, localStorage, location })
   await import('./supabase')
   return (createClient.mock.lastCall?.[2] as { auth: {
     storage: Storage
     storageKey: string
-    detectSessionInUrl: (url: URL, params: Record<string, string>) => boolean
+    detectSessionInUrl: false | ((url: URL, params: Record<string, string>) => boolean)
   } }).auth
 }
 
@@ -57,10 +57,17 @@ describe('Supabase session persistence', () => {
 
   it('lets the signup callback verify its own session without changing other auth callbacks', async () => {
     const { detectSessionInUrl } = await loadClient(memoryStorage())
+    if (!detectSessionInUrl) throw new Error('Expected URL detection for non-Google callbacks.')
     const callback = new URL('https://example.com/auth/callback')
     expect(detectSessionInUrl(callback, { type: 'signup', access_token: 'test' })).toBe(false)
     expect(detectSessionInUrl(callback, { type: 'recovery', access_token: 'test' })).toBe(true)
     expect(detectSessionInUrl(callback, { type: 'email_change', access_token: 'test' })).toBe(true)
     expect(detectSessionInUrl(callback, { error: 'expired' })).toBe(true)
+  })
+
+  it('lets the Google callback process both implicit and PKCE responses itself', async () => {
+    const callback = new URL('https://example.com/auth/callback?flow=google')
+    const { detectSessionInUrl } = await loadClient(memoryStorage(), memoryStorage(), callback)
+    expect(detectSessionInUrl).toBe(false)
   })
 })

@@ -8,6 +8,7 @@ import { AccountNavigation } from '../components/auth/AccountNavigation'
 import { useTurnstile, verificationRequiredMessage } from '../components/auth/useTurnstile'
 import { BrandLogo } from '../components/ui/BrandLogo'
 import { authErrorMessage } from '../lib/auth-errors'
+import { completeGoogleOAuth, safeAuthDestination, startGoogleOAuth } from '../lib/google-oauth'
 import {
   clearPendingSignup,
   consumeConfirmedSignup,
@@ -31,12 +32,7 @@ import {
 const passwordResetRedirectUrl = 'https://jutgaming.vercel.app/reset-password'
 
 function safeReturnTo(search: string): string {
-  const returnTo = new URLSearchParams(search).get('returnTo')
-  if (!returnTo?.startsWith('/') || returnTo.startsWith('//')) return '/'
-  const target = new URL(returnTo, window.location.origin)
-  return target.origin === window.location.origin
-    ? `${target.pathname}${target.search}${target.hash}`
-    : '/'
+  return safeAuthDestination(new URLSearchParams(search).get('returnTo'))
 }
 
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
@@ -46,10 +42,51 @@ function Field({ label, name, type = 'text', required = true, defaultValue, auto
 function Notice({ message, error = false }: { message: string; error?: boolean }) { return <p role={error ? 'alert' : 'status'} className={`mt-4 text-sm ${error ? 'text-red-300' : 'text-green-300'}`}>{message}</p> }
 function PasswordField({ label, name, minLength, onChange, autoComplete }: { label: string; name: string; minLength?: number; onChange?: (value: string) => void; autoComplete?: string }) { const [visible, setVisible] = useState(false); return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<span className="relative"><input name={name} type={visible ? 'text' : 'password'} required minLength={minLength} autoComplete={autoComplete} onChange={(event) => onChange?.(event.currentTarget.value)} className="min-h-12 w-full rounded-xl border border-white/15 bg-white/[.04] px-4 pr-20 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /><button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-0 min-w-11 text-[10px] font-bold uppercase tracking-wider text-white/50 hover:text-white">{visible ? 'Hide' : 'Show'}</button></span></label> }
 
+function GoogleButton({ destination, label, disabled, busy, onBusyChange }: {
+  destination: string; label: string; disabled: boolean; busy: boolean; onBusyChange: (busy: boolean) => void
+}) {
+  const { user } = useAuth()
+  const [error, setError] = useState('')
+  const inFlight = useRef(false)
+  useEffect(() => {
+    function resume(event: PageTransitionEvent) {
+      if (!event.persisted || !inFlight.current) return
+      inFlight.current = false
+      onBusyChange(false)
+      setError('Google sign-in was interrupted. Please try again.')
+    }
+    window.addEventListener('pageshow', resume)
+    return () => window.removeEventListener('pageshow', resume)
+  }, [onBusyChange])
+  if (user) return <Link to="/account" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-6 text-sm font-bold text-white hover:border-brand">Already signed in — My account</Link>
+  async function start() {
+    if (inFlight.current) return
+    inFlight.current = true
+    onBusyChange(true)
+    setError('')
+    try {
+      await startGoogleOAuth(destination)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Google sign-in could not be started. Please try again.')
+      inFlight.current = false
+      onBusyChange(false)
+    }
+  }
+  return <>
+    <button type="button" onClick={() => void start()} disabled={disabled || busy} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl border border-white/20 bg-white px-5 text-sm font-bold text-[#202124] hover:bg-[#f1f3f4] disabled:cursor-wait disabled:opacity-60">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.7 1.22 9.2 3.6l6.85-6.85C35.9 2.4 30.5 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.73 17.73 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94a11.07 11.07 0 0 1-4.8 7.27l7.73 6C44.38 38.12 46.98 31.98 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59a14.41 14.41 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.72l-7.73-6c-2.15 1.45-4.92 2.32-8.17 2.32-6.27 0-11.57-4.23-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
+      {busy ? 'Connecting to Google…' : label}
+    </button>
+    {error && <Notice message={error} error />}
+  </>
+}
+
 export function SignUpPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [googleSubmitting, setGoogleSubmitting] = useState(false)
   const [registered, setRegistered] = useState<'confirmed' | 'confirmation' | null>(
     () => getPendingSignup() ? 'confirmation' : null,
   )
@@ -144,9 +181,11 @@ export function SignUpPage() {
             {turnstile.widget}
           </div>
           {error && <Notice message={error} error />}
-          <button type="submit" disabled={submitting} className="mt-2 min-h-12 rounded-xl bg-brand px-6 text-xs font-black uppercase tracking-[.15em] hover:bg-[#ff514a] disabled:cursor-wait disabled:opacity-60">
+          <button type="submit" disabled={submitting || googleSubmitting} className="mt-2 min-h-12 rounded-xl bg-brand px-6 text-xs font-black uppercase tracking-[.15em] hover:bg-[#ff514a] disabled:cursor-wait disabled:opacity-60">
             {submitting ? 'Creating account…' : 'Create account'}
           </button>
+          <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.15em] text-white/40" aria-hidden="true"><span className="h-px flex-1 bg-white/10" />or<span className="h-px flex-1 bg-white/10" /></div>
+          <GoogleButton destination={safeAuthDestination(new URLSearchParams(location.search).get('returnTo'), '/account')} label="Sign up with Google" disabled={submitting} busy={googleSubmitting} onBusyChange={setGoogleSubmitting} />
           <p className="text-center text-sm text-white/60">Already a member? <Link className="font-bold text-brand" to="/sign-in">Sign in</Link></p>
         </form>
       </div>
@@ -156,7 +195,8 @@ export function SignUpPage() {
 export function SignInPage() {
   const navigate = useNavigate(); const location = useLocation(); const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const turnstile = useTurnstile('sign_in', 'compact')
+  const [googleSubmitting, setGoogleSubmitting] = useState(false)
+  const turnstile = useTurnstile('sign_in', 'responsive')
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError('')
     if (!turnstile.token) return setError(verificationRequiredMessage)
@@ -226,12 +266,13 @@ export function SignInPage() {
             {turnstile.widget}
           </div>
           {error && <Notice message={error} error />}
-          <button type="submit" disabled={submitting} className="min-h-12 rounded-xl bg-brand px-6 text-xs font-black uppercase tracking-[.15em] hover:bg-[#ff514a] disabled:cursor-wait disabled:opacity-60">
+          <button type="submit" disabled={submitting || googleSubmitting} className="min-h-12 rounded-xl bg-brand px-6 text-xs font-black uppercase tracking-[.15em] hover:bg-[#ff514a] disabled:cursor-wait disabled:opacity-60">
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>
           <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.15em] text-white/40" aria-hidden="true">
             <span className="h-px flex-1 bg-white/10" />or<span className="h-px flex-1 bg-white/10" />
           </div>
+          <GoogleButton destination={safeReturnTo(location.search)} label="Continue with Google" disabled={submitting} busy={googleSubmitting} onBusyChange={setGoogleSubmitting} />
           <Link className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-6 text-xs font-black uppercase tracking-[.15em] text-white hover:border-brand" to="/sign-up">Create account</Link>
         </form>
       </div>
@@ -595,6 +636,7 @@ export function AuthCallbackPage() {
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
       const code = searchParams.get('code')
       const type = searchParams.get('type') || hashParams.get('type') || ''
+      const googleFlow = searchParams.get('flow') === 'google'
       if (window.location.search || window.location.hash) {
         window.history.replaceState(window.history.state, '', window.location.pathname)
       }
@@ -608,6 +650,16 @@ export function AuthCallbackPage() {
       const expectedEmail = previousUser?.new_email
       const previousEmail = previousUser?.email
       try {
+        if (googleFlow) {
+          if (mounted.current) setCallbackType('google')
+          const result = await completeGoogleOAuth(searchParams, hashParams)
+          const access = await checkAdminAccessForUser(result.user)
+          const destination = access === 'authorized'
+            ? (result.destination.startsWith('/admin/') ? result.destination : '/admin/users')
+            : (result.destination.startsWith('/admin') ? '/' : result.destination)
+          if (mounted.current) navigate(destination, { replace: true })
+          return
+        }
         const providerError = searchParams.get('error_description')
           || hashParams.get('error_description')
           || searchParams.get('error')
@@ -762,8 +814,8 @@ export function AuthCallbackPage() {
           setConfirmedUser(data.user)
           setCallbackComplete(true)
         }
-      } catch {
-        if (mounted.current) setCallbackError('This confirmation link could not be verified. Request a new link and try again.')
+      } catch (error) {
+        if (mounted.current) setCallbackError(googleFlow && error instanceof Error ? error.message : 'This confirmation link could not be verified. Request a new link and try again.')
       } finally {
         recoveryListener.subscription.unsubscribe()
       }
@@ -774,6 +826,7 @@ export function AuthCallbackPage() {
   const activeUser = confirmedUser || user
   const isEmailChange = callbackType === 'email_change'
   const isSignup = callbackType === 'signup'
+  const isGoogle = callbackType === 'google'
   const emailChangePending = Boolean(activeUser?.new_email)
   const successTitle = isEmailChange ? 'Email address updated' : 'Email confirmation complete'
   const successMessage = isEmailChange
@@ -782,10 +835,10 @@ export function AuthCallbackPage() {
       ? 'Your email address is verified. Return to your original JUT GAMING tab and refresh to sign in, or sign in here.'
       : 'Your email address is verified. You can continue to JUT GAMING.'
   const emailChangeIncomplete = isEmailChange && !emailChangePending && !emailChangeVerified
-  return <Shell title={checking ? 'Checking email' : callbackError ? 'Confirmation unavailable' : emailChangePending ? 'Email confirmation pending' : emailChangeIncomplete ? 'Confirmation incomplete' : activeUser?.email_confirmed_at ? successTitle : 'Verification pending'}>
+  return <Shell title={checking ? (searchParams.get('flow') === 'google' ? 'Checking secure session' : 'Checking email') : callbackError ? (isGoogle ? 'Google sign-in unavailable' : 'Confirmation unavailable') : emailChangePending ? 'Email confirmation pending' : emailChangeIncomplete ? 'Confirmation incomplete' : activeUser?.email_confirmed_at ? successTitle : 'Verification pending'}>
     <p className="mt-8 text-sm leading-6 text-white/65">
       {checking ? 'Confirming your secure session…' : callbackError || (emailChangePending ? 'This confirmation was received, but the new email is not active yet. Complete the remaining confirmation step, then return to Account Settings.' : emailChangeIncomplete ? 'Supabase did not confirm that the pending email became active. Refresh Account Settings and complete any remaining confirmation step.' : (activeUser?.email_confirmed_at ? successMessage : 'This link may be expired or invalid. Request a new verification email from your account.'))}
     </p>
-    <Link to={activeUser && !isSignup ? '/account/settings' : '/sign-in'} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]">{activeUser && !isSignup ? 'Continue to Account Settings' : 'Return to sign in'}</Link>
+    <Link to={activeUser && !isSignup && !isGoogle ? '/account/settings' : '/sign-in'} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em]">{activeUser && !isSignup && !isGoogle ? 'Continue to Account Settings' : 'Return to sign in'}</Link>
   </Shell>
 }

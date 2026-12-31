@@ -25,6 +25,7 @@ describe('registration form', () => {
     expect(inputs[5]).toContain('autoComplete="new-password"')
     expect(markup).not.toMatch(/phone|marketer/i)
     expect(markup).toContain('Verification widget')
+    expect(markup).toContain('Sign up with Google')
   })
 
   describe('sign-in form', () => {
@@ -39,6 +40,8 @@ describe('registration form', () => {
       expect(inputs[0]).toContain('autoComplete="username"')
       expect(inputs[1]).toContain('autoComplete="current-password"')
       expect(markup).toContain('Verification widget')
+      expect(markup).toContain('Continue with Google')
+      expect(useTurnstile).toHaveBeenLastCalledWith('sign_in', 'responsive')
       expect(markup).toContain('href="/forgot-password"')
       expect(markup).toContain('href="/sign-up"')
     })

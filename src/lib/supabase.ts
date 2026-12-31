@@ -38,7 +38,11 @@ export const supabase = createClient(
   supabasePublishableKey,
   { auth: {
     ...sessionAuthOptions(),
-    detectSessionInUrl: (url, params) => (
+    detectSessionInUrl: typeof window !== 'undefined'
+      && window.location.pathname === '/auth/callback'
+      && new URLSearchParams(window.location.search).get('flow') === 'google'
+      ? false
+      : (url, params) => (
       !(url.pathname === '/auth/callback' && params.type === 'signup')
       && Boolean(params.access_token || params.error || params.error_description || params.error_code)
     ),

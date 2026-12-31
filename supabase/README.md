@@ -6,6 +6,14 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 
 [Supabase](https://supabase.com) is an open source Postgres development platform.
 
+## Google sign-in
+
+The local `20270101000000_google_profile_registration.sql` migration is not applied. The existing profile trigger requires a username, which Google normally does not supply. The proposed replacement allocates a unique five-character username for new Google users; they can change it in their profile. The migration does not update existing profiles and preserves the existing non-Google insert branch. Review and test it on an isolated database, verify a recovery plan, and obtain explicit approval before applying it to any shared or production database.
+
+The frontend uses the existing Supabase client and its implicit flow, with `/auth/callback?flow=google` as the redirect. It verifies the returned user's confirmed email before storing an implicit-flow session. If a PKCE code is exchanged, it checks the resulting user and attempts local sign-out on verification failure. Configure the exact callback (including its query string, or an appropriate reviewed wildcard) in Supabase Auth's allowed redirects for each trusted origin. Configure Google credentials only in Supabase; never expose the client secret to the browser. The initiating tab must retain session storage through the redirect.
+
+Supabase can automatically link identities with the same verified email and may remove unconfirmed identities. Supabase Auth can also update overlapping user metadata from the provider when linking or signing in. Those operations can change existing Auth records independently of this migration. The application does not implement email-based linking. Check these behaviors against the deployed Auth version, test with authorized accounts in an isolated project, and resolve any conflict with data-preservation requirements before production rollout.
+
 ## Admin Dashboard
 
 Admin authorization requires the server-controlled Auth `app_metadata.role = "admin"` value and the sole matching UUID in `public.admin_identity`. Edge Functions verify the current Auth user on every request, and the RLS helper reads the current Auth metadata so removing the role blocks direct database access even when an old access token still contains the Admin claim. The browser never assigns either value. Do not provision an Admin until the intended existing Auth user has been identified and matched to its profile by UUID.
@@ -23,6 +31,8 @@ Privileged account operations run in the `admin-dashboard` Edge Function. It ver
 **Page-view tracking is paused:** `PageViewTracker` is not mounted, so no new events are recorded and Admin analytics shows no new data. Turnstile is used only by the sign-up, sign-in and account email forms (actions `sign_up`, `sign_in`, `account_email`).
 
 Sign-up, email sign-in, password recovery and resend requests pass the token to Supabase Auth, which verifies it **only when CAPTCHA protection is enabled** (Authentication > Attack Protection, provider Turnstile, with the Turnstile secret). `sign-in-with-username` verifies the token itself. Roll out in this order: deploy the frontend, deploy `sign-in-with-username`, then enable Supabase CAPTCHA.
+
+For local authentication, set `VITE_TURNSTILE_SITE_KEY` in the ignored `.env.local` file to the site key for the same widget used by the target Supabase Auth configuration. The widget must allow the local hostname. Without a site key, the forms report that verification is unavailable; they do not silently use a test key. The username sign-in function also requires its configured `SITE_ORIGIN` to match the browser origin and checks the corresponding hostname, so a production-only origin does not support local username sign-in.
 
 ## Removing profile phone data
 
