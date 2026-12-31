@@ -5,7 +5,6 @@ export type AdminUser = {
   email: string
   full_name: string
   username: string
-  phone: string
   avatar_path: string | null
   avatar_url: string | null
   created_at: string

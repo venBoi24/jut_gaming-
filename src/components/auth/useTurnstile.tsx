@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadTurnstile, type TurnstileRenderOptions } from '../../lib/turnstile'
 
 // Cloudflare's public always-pass test key, used only by local development builds.
@@ -7,11 +7,15 @@ const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
 export const verificationRequiredMessage = 'Complete the security verification, then try again.'
 
-export function useTurnstile(action: TurnstileRenderOptions['action']) {
+export function useTurnstile(
+  action: TurnstileRenderOptions['action'],
+  size: TurnstileRenderOptions['size'] = 'flexible',
+) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
   const [token, setToken] = useState('')
   const [problem, setProblem] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const generation = useRef(0)
 
   useEffect(() => {
     setToken('')
@@ -22,47 +26,51 @@ export function useTurnstile(action: TurnstileRenderOptions['action']) {
       return
     }
     let active = true
+    const currentGeneration = ++generation.current
+    const isCurrent = () => active && generation.current === currentGeneration
     let widgetId: string | null = null
     loadTurnstile().then((turnstile) => {
-      if (!active) return
+      if (!isCurrent()) return
       widgetId = turnstile.render(container, {
         sitekey: siteKey,
         action,
         theme: 'dark',
-        size: 'flexible',
+        size,
         callback: (value) => {
-          if (!active) return
+          if (!isCurrent()) return
           setProblem('')
           setToken(value)
         },
-        'error-callback': () => {
-          if (!active) return
+        'error-callback': (code) => {
+          if (!isCurrent()) return
           setToken('')
-          setProblem('Security verification failed.')
+          const errorCode = /^\d{6}$/.test(code) ? ` (code ${code})` : ''
+          setProblem(`Security verification failed${errorCode}. Check your connection or browser and retry.`)
         },
         'expired-callback': () => {
-          if (!active) return
+          if (!isCurrent()) return
           setToken('')
           setProblem('Security verification expired.')
         },
       })
     }).catch(() => {
-      if (active) setProblem('Security verification could not load. Check your connection.')
+      if (isCurrent()) setProblem('Security verification could not load. Check your connection.')
     })
     return () => {
       active = false
       if (widgetId) window.turnstile?.remove(widgetId)
     }
-  }, [container, action, attempt])
+  }, [container, action, attempt, size])
 
   // Tokens are single use, so a new widget is needed after every request.
   const reset = useCallback(() => {
+    generation.current += 1
     setToken('')
     setAttempt((value) => value + 1)
   }, [])
 
   const widget = <div className="grid gap-2">
-    <div ref={setContainer} className="min-h-[65px]" />
+    <div ref={setContainer} className={size === 'compact' ? 'min-h-[140px]' : 'min-h-[65px]'} />
     {problem && <p role="alert" className="text-sm text-red-300">{problem} <button type="button" onClick={reset} className="font-bold text-brand underline">Retry verification</button></p>}
   </div>
 

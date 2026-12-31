@@ -58,8 +58,8 @@ function UserManagementPreview() {
   const [refreshNotice, setRefreshNotice] = useState(false)
   const [selected, setSelected] = useState<AdminUser | null>(null)
   const users: AdminUser[] = [
-    { id: 'preview-user-1', email: 'player.one@example.test', full_name: 'Jordan Lee', username: 'jordanplays', phone: '', avatar_path: null, avatar_url: null, created_at: '2025-02-14T12:00:00Z', email_confirmed_at: '2025-02-14T12:10:00Z', last_sign_in_at: '2025-04-02T09:30:00Z', status: 'active', status_managed_here: false },
-    { id: 'preview-user-2', email: 'player.two@example.test', full_name: 'Taylor Morgan', username: 'tmorgan', phone: '', avatar_path: null, avatar_url: null, created_at: '2025-03-01T08:00:00Z', email_confirmed_at: null, last_sign_in_at: null, status: 'suspended', status_managed_here: true },
+    { id: 'preview-user-1', email: 'player.one@example.test', full_name: 'Jordan Lee', username: 'jordanplays', avatar_path: null, avatar_url: null, created_at: '2025-02-14T12:00:00Z', email_confirmed_at: '2025-02-14T12:10:00Z', last_sign_in_at: '2025-04-02T09:30:00Z', status: 'active', status_managed_here: false },
+    { id: 'preview-user-2', email: 'player.two@example.test', full_name: 'Taylor Morgan', username: 'tmorgan', avatar_path: null, avatar_url: null, created_at: '2025-03-01T08:00:00Z', email_confirmed_at: null, last_sign_in_at: null, status: 'suspended', status_managed_here: true },
   ]
   const filteredUsers = users.filter((user) =>
     matchesAdminUserSearch(user, search)
@@ -457,7 +457,6 @@ function LiveUserManagement() {
                       </td>
                       <td className="px-5 py-4">
                         <p className="max-w-[220px] truncate text-sm text-white/75">{user.email || 'No email'}</p>
-                        <p className="mt-1 text-xs text-white/40">{user.phone || 'No phone'}</p>
                       </td>
                       <td className="px-5 py-4 text-sm text-white/60">{new Date(user.created_at).toLocaleDateString()}</td>
                       <td className="px-5 py-4"><VerificationBadge verified={Boolean(user.email_confirmed_at)} /></td>
@@ -605,7 +604,6 @@ function UserDetailsDialog({
             </div>
             <dl className="mt-5 grid gap-3 sm:grid-cols-2">
               <Detail label="Username" value={user.username ? `@${user.username}` : 'Not provided'} />
-              <Detail label="Phone" value={user.phone || 'Not provided'} />
               <Detail label="Registered" value={formatDate(user.created_at)} />
               <Detail label="Email verified" value={formatDate(user.email_confirmed_at)} />
               <Detail label="Last sign-in" value={formatDate(user.last_sign_in_at)} />

@@ -85,7 +85,6 @@ Deno.serve(async (request) => {
         data: {
           full_name: 'JUT GAMING Admin',
           username,
-          phone: '',
         },
       },
     )

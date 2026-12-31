@@ -228,7 +228,7 @@ function App() {
                 },
                 {
                   heading: 'Account and profile information',
-                  body: 'Supabase Auth processes account email, password authentication, and session information. The application sends passwords to Supabase Auth; it does not put passwords in profile records or Admin activity logs. A profile may contain the name, username, phone number, and avatar path supplied by the account holder. Supabase Auth also provides registration and last-sign-in timestamps to the private Admin interface.',
+                  body: 'Supabase Auth processes account email, password authentication, and session information. The application sends passwords to Supabase Auth; it does not put passwords in profile records or Admin activity logs. A profile may contain the name, username, and avatar path supplied by the account holder. Supabase Auth also provides registration and last-sign-in timestamps to the private Admin interface.',
                 },
                 {
                   heading: 'Public-page analytics',

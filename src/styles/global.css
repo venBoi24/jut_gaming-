@@ -29,6 +29,13 @@ body {
   overflow-x: hidden;
 }
 
+code,
+kbd,
+pre,
+samp {
+  font-family: inherit;
+}
+
 @media (max-width: 360px) {
   .admin-mobile-nav-label {
     display: none;

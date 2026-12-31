@@ -4,7 +4,7 @@ export type TurnstileRenderOptions = {
   execution?: 'render' | 'execute'
   appearance?: 'always' | 'interaction-only'
   theme?: 'dark'
-  size?: 'flexible'
+  size?: 'flexible' | 'compact'
   retry?: 'auto'
   'retry-interval'?: number
   callback: (token: string) => void

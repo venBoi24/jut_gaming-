@@ -20,7 +20,6 @@ type AdminUser = {
   email: string
   full_name: string
   username: string
-  phone: string
   avatar_path: string | null
   avatar_url: string | null
   created_at: string
@@ -68,7 +67,7 @@ async function listUsers(body: Record<string, unknown>) {
     const [profilesResult, statusesResult] = await Promise.all([
       adminClient
         .from('profiles')
-        .select('id,full_name,username,phone,avatar_path')
+        .select('id,full_name,username,avatar_path')
         .in('id', batch),
       adminClient
         .from('admin_account_status')
@@ -119,7 +118,6 @@ async function listUsers(body: Record<string, unknown>) {
       email: user.email ?? '',
       full_name: String(profile?.full_name ?? user.user_metadata?.full_name ?? ''),
       username: String(profile?.username ?? user.user_metadata?.username ?? ''),
-      phone: String(profile?.phone ?? user.user_metadata?.phone ?? ''),
       avatar_path: typeof profile?.avatar_path === 'string' ? profile.avatar_path : null,
       avatar_url: null,
       created_at: user.created_at,
@@ -182,7 +180,7 @@ async function getUser(userId: string) {
   const [{ data: profile, error: profileError }, { data: status, error: statusError }] =
     await Promise.all([
       adminClient.from('profiles')
-        .select('id,full_name,username,phone,avatar_path')
+        .select('id,full_name,username,avatar_path')
         .eq('id', userId)
         .maybeSingle(),
       adminClient.from('admin_account_status')
@@ -216,7 +214,6 @@ async function getUser(userId: string) {
     email: user.email ?? '',
     full_name: profile?.full_name ?? user.user_metadata?.full_name ?? '',
     username: profile?.username ?? user.user_metadata?.username ?? '',
-    phone: profile?.phone ?? user.user_metadata?.phone ?? '',
     avatar_url: avatarUrl,
     created_at: user.created_at,
     email_confirmed_at: user.email_confirmed_at ?? null,

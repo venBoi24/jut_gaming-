@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { normalizeUsername, validateUsername } from '../lib/username'
 import { AccountNavigation } from '../components/auth/AccountNavigation'
 import { useTurnstile, verificationRequiredMessage } from '../components/auth/useTurnstile'
+import { BrandLogo } from '../components/ui/BrandLogo'
 import { authErrorMessage } from '../lib/auth-errors'
 import {
   evaluatePasswordStrength,
@@ -32,44 +33,107 @@ function safeReturnTo(search: string): string {
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return <section className="min-h-[calc(100vh-80px)] px-5 pb-20 pt-32 sm:px-8"><div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-[#101116]/90 p-6 shadow-2xl sm:p-10"><p className="text-xs font-bold uppercase tracking-[.24em] text-brand">JUT GAMING / Account</p><h1 className="display-type mt-4 text-5xl uppercase leading-none">{title}</h1>{children}</div></section>
 }
-function Field({ label, name, type = 'text', required = true, defaultValue, autoComplete }: { label: string; name: string; type?: string; required?: boolean; defaultValue?: string; autoComplete?: string }) { return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<input name={name} type={type} required={required} defaultValue={defaultValue} autoComplete={autoComplete} className="min-h-12 rounded-xl border border-white/15 bg-white/[.04] px-4 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /></label> }
+function Field({ label, name, type = 'text', required = true, defaultValue, autoComplete }: { label: string; name: string; type?: string; required?: boolean; defaultValue?: string; autoComplete?: string }) { return <label className="grid min-w-0 gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<input name={name} type={type} required={required} defaultValue={defaultValue} autoComplete={autoComplete} className="min-h-12 min-w-0 w-full rounded-xl border border-white/15 bg-white/[.04] px-4 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /></label> }
 function Notice({ message, error = false }: { message: string; error?: boolean }) { return <p role={error ? 'alert' : 'status'} className={`mt-4 text-sm ${error ? 'text-red-300' : 'text-green-300'}`}>{message}</p> }
-function PasswordField({ label, name, minLength, onChange, autoComplete }: { label: string; name: string; minLength?: number; onChange?: (value: string) => void; autoComplete?: string }) { const [visible, setVisible] = useState(false); return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<span className="relative"><input name={name} type={visible ? 'text' : 'password'} required minLength={minLength} autoComplete={autoComplete} onChange={(event) => onChange?.(event.currentTarget.value)} className="min-h-12 w-full rounded-xl border border-white/15 bg-white/[.04] px-4 pr-20 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /><button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-3 text-[10px] font-bold uppercase tracking-wider text-white/50 hover:text-white">{visible ? 'Hide' : 'Show'}</button></span></label> }
+function PasswordField({ label, name, minLength, onChange, autoComplete }: { label: string; name: string; minLength?: number; onChange?: (value: string) => void; autoComplete?: string }) { const [visible, setVisible] = useState(false); return <label className="grid gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<span className="relative"><input name={name} type={visible ? 'text' : 'password'} required minLength={minLength} autoComplete={autoComplete} onChange={(event) => onChange?.(event.currentTarget.value)} className="min-h-12 w-full rounded-xl border border-white/15 bg-white/[.04] px-4 pr-20 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /><button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-0 min-w-11 text-[10px] font-bold uppercase tracking-wider text-white/50 hover:text-white">{visible ? 'Hide' : 'Show'}</button></span></label> }
 
 export function SignUpPage() {
-  const [error, setError] = useState(''); const [submitting, setSubmitting] = useState(false); const [registered, setRegistered] = useState(false)
-  const turnstile = useTurnstile('sign_up')
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [registered, setRegistered] = useState<'confirmed' | 'confirmation' | null>(null)
+  const requestInFlight = useRef(false)
+  const turnstile = useTurnstile('sign_up', 'compact')
+
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError('')
+    event.preventDefault()
+    if (requestInFlight.current) return
+    setError('')
     const data = new FormData(event.currentTarget)
-    const password = String(data.get('password'))
+    const firstName = String(data.get('firstName') ?? '').trim()
+    const lastName = String(data.get('lastName') ?? '').trim()
+    if (!firstName || !lastName) return setError('Enter your first and last name.')
+    const password = String(data.get('password') ?? '')
     if (password !== data.get('confirmPassword')) return setError('Passwords do not match.')
-    const username = normalizeUsername(String(data.get('username')))
+    const username = normalizeUsername(String(data.get('username') ?? ''))
     const usernameError = validateUsername(username)
     if (usernameError) return setError(usernameError)
     if (!turnstile.token) return setError(verificationRequiredMessage)
     const fallback = 'Unable to create your account. Check your details and try again.'
+    requestInFlight.current = true
     setSubmitting(true)
     try {
-      const { error: signUpError } = await supabase.auth.signUp({ email: String(data.get('email')), password, options: { captchaToken: turnstile.token, emailRedirectTo: `${window.location.origin}/auth/callback`, data: { full_name: data.get('fullName'), username, phone: data.get('phone') } } })
-      if (!signUpError) setRegistered(true)
+      const { data: result, error: signUpError } = await supabase.auth.signUp({
+        email: String(data.get('email') ?? '').trim(),
+        password,
+        options: {
+          captchaToken: turnstile.token,
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: { full_name: `${firstName} ${lastName}`, username },
+        },
+      })
+      if (!signUpError) setRegistered(result.session ? 'confirmed' : 'confirmation')
       else if (signUpError.message.includes('username')) setError('That username is already in use.')
       else if (signUpError.code === 'weak_password') setError(signUpError.message)
       else setError(authErrorMessage(signUpError, fallback))
     } catch {
+      console.error('Registration request could not be completed.')
       setError(fallback)
     } finally {
       turnstile.reset()
+      requestInFlight.current = false
       setSubmitting(false)
     }
   }
-  if (registered) return <Shell title="Check your email"><p role="status" className="mt-8 text-sm leading-6 text-green-300">Registration received. Open the verification link we sent to your email address, then sign in. If you already have an account, sign in or reset your password instead.</p><Link className="mt-8 inline-flex rounded-full bg-brand px-6 py-3 text-xs font-black uppercase tracking-[.15em]" to="/sign-in">Go to sign in</Link></Shell>
-  return <Shell title="Create account"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Full name" name="fullName" autoComplete="name" /><Field label="Username" name="username" autoComplete="nickname" /><Field label="Phone number" name="phone" type="tel" autoComplete="tel" /><Field label="Email" name="email" type="email" autoComplete="username" /><PasswordField label="Password" name="password" autoComplete="new-password" /><PasswordField label="Confirm password" name="confirmPassword" autoComplete="new-password" />{turnstile.widget}{error && <Notice message={error} error />}<button disabled={submitting} className="mt-3 min-h-12 rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em] hover:bg-[#ff514a] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Creating account…' : 'Create account'}</button><p className="text-center text-sm text-white/55">Already a member? <Link className="text-brand" to="/sign-in">Sign in</Link></p></form></Shell>
+  if (registered) return (
+    <Shell title={registered === 'confirmed' ? 'Account created' : 'Check your email'}>
+      <p role="status" className="mt-8 text-sm leading-6 text-green-300">
+        {registered === 'confirmed'
+          ? 'Your account is ready.'
+          : 'Registration received. Open the verification link we sent to your email address, then sign in. If you already have an account, sign in or reset your password instead.'}
+      </p>
+      <Link className="mt-8 inline-flex rounded-full bg-brand px-6 py-3 text-xs font-black uppercase tracking-[.15em]" to={registered === 'confirmed' ? '/account' : '/sign-in'}>
+        {registered === 'confirmed' ? 'My account' : 'Go to sign in'}
+      </Link>
+    </Shell>
+  )
+
+  return (
+    <section className="min-h-[calc(100vh-80px)] bg-[#050604] px-4 pb-20 pt-28 sm:px-8 sm:pt-36">
+      <div className="mx-auto w-full max-w-xl rounded-3xl border border-white/10 bg-[#171918] p-5 shadow-2xl sm:p-9">
+        <div className="text-center">
+          <BrandLogo className="mx-auto h-16 w-16 object-contain" />
+          <p className="mt-3 text-xs font-bold uppercase tracking-[.2em] text-brand">JUT GAMING / Account</p>
+          <h1 className="display-type mt-3 text-4xl uppercase leading-none sm:text-5xl">Create your account</h1>
+          <p className="mt-3 text-sm text-white/60">Join the JUT GAMING community.</p>
+        </div>
+        <form onSubmit={submit} className="mt-8 grid gap-4">
+          <div className="grid gap-4 min-[400px]:grid-cols-2">
+            <Field label="First name" name="firstName" autoComplete="given-name" />
+            <Field label="Last name" name="lastName" autoComplete="family-name" />
+          </div>
+          <Field label="Username" name="username" autoComplete="nickname" />
+          <p className="-mt-2 text-xs text-white/50">Use 3–5 letters, numbers or underscores.</p>
+          <Field label="Email" name="email" type="email" autoComplete="username" />
+          <PasswordField label="Password" name="password" minLength={6} autoComplete="new-password" />
+          <PasswordField label="Confirm password" name="confirmPassword" minLength={6} autoComplete="new-password" />
+          <div className="grid gap-2">
+            <p className="text-xs font-bold uppercase tracking-[.12em] text-white/60">Human verification</p>
+            {turnstile.widget}
+          </div>
+          {error && <Notice message={error} error />}
+          <button type="submit" disabled={submitting} className="mt-2 min-h-12 rounded-xl bg-brand px-6 text-xs font-black uppercase tracking-[.15em] hover:bg-[#ff514a] disabled:cursor-wait disabled:opacity-60">
+            {submitting ? 'Creating account…' : 'Create account'}
+          </button>
+          <p className="text-center text-sm text-white/60">Already a member? <Link className="font-bold text-brand" to="/sign-in">Sign in</Link></p>
+        </form>
+      </div>
+    </section>
+  )
 }
 export function SignInPage() {
   const navigate = useNavigate(); const location = useLocation(); const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const turnstile = useTurnstile('sign_in')
+  const turnstile = useTurnstile('sign_in', 'compact')
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError('')
     if (!turnstile.token) return setError(verificationRequiredMessage)
@@ -114,7 +178,35 @@ export function SignInPage() {
       setSubmitting(false)
     }
   }
-  return <Shell title="Sign in"><form onSubmit={submit} className="mt-8 grid gap-4"><Field label="Username or email address" name="username" autoComplete="username" /><PasswordField label="Password" name="password" autoComplete="current-password" />{turnstile.widget}{error && <Notice message={error} error />}<button disabled={submitting} className="mt-3 min-h-12 rounded-full bg-brand px-6 text-xs font-black uppercase tracking-[.15em] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Signing in…' : 'Sign in'}</button><Link className="text-center text-sm text-brand" to="/forgot-password">Forgot password?</Link><p className="text-center text-sm text-white/55">New here? <Link className="text-brand" to="/sign-up">Create an account</Link></p></form></Shell>
+  return (
+    <section className="min-h-[calc(100vh-80px)] bg-[#050604] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-28 sm:px-8 sm:pt-36">
+      <div className="mx-auto w-full max-w-md rounded-3xl border border-white/10 bg-[#171918] p-5 shadow-2xl sm:p-9">
+        <div className="text-center">
+          <BrandLogo className="mx-auto h-16 w-16 object-contain" />
+          <p className="mt-3 text-xs font-bold uppercase tracking-[.2em] text-brand">JUT GAMING / Account</p>
+          <h1 className="display-type mt-3 text-4xl uppercase leading-none sm:text-5xl">Welcome back</h1>
+          <p className="mt-3 text-sm text-white/60">Sign in to continue your JUT GAMING experience.</p>
+        </div>
+        <form onSubmit={submit} className="mt-8 grid gap-4">
+          <Field label="Username or email address" name="username" autoComplete="username" />
+          <PasswordField label="Password" name="password" autoComplete="current-password" />
+          <Link className="-mt-2 inline-flex min-h-11 items-center justify-self-end text-sm font-bold text-brand hover:text-white" to="/forgot-password">Forgot password?</Link>
+          <div className="grid gap-2">
+            <p className="text-xs font-bold uppercase tracking-[.12em] text-white/60">Human verification</p>
+            {turnstile.widget}
+          </div>
+          {error && <Notice message={error} error />}
+          <button type="submit" disabled={submitting} className="min-h-12 rounded-xl bg-brand px-6 text-xs font-black uppercase tracking-[.15em] hover:bg-[#ff514a] disabled:cursor-wait disabled:opacity-60">
+            {submitting ? 'Signing in…' : 'Sign in'}
+          </button>
+          <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.15em] text-white/40" aria-hidden="true">
+            <span className="h-px flex-1 bg-white/10" />or<span className="h-px flex-1 bg-white/10" />
+          </div>
+          <Link className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-6 text-xs font-black uppercase tracking-[.15em] text-white hover:border-brand" to="/sign-up">Create account</Link>
+        </form>
+      </div>
+    </section>
+  )
 }
 export function ForgotPasswordPage() {
   const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [submitting, setSubmitting] = useState(false)
@@ -303,11 +395,11 @@ export function ResetPasswordPage() {
 }
 export function AccountPage() {
   const { user, loading, signOut } = useAuth(); const navigate = useNavigate()
-  const [profile, setProfile] = useState({ full_name: '', username: '', phone: '', avatar_path: '' }); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [signOutError, setSignOutError] = useState(''); const [signingOut, setSigningOut] = useState(false); const [avatarPreview, setAvatarPreview] = useState(''); const [avatarUrl, setAvatarUrl] = useState(''); const [editing, setEditing] = useState(false); const [saving, setSaving] = useState(false); const [profileLoading, setProfileLoading] = useState(false); const [profileLoaded, setProfileLoaded] = useState(false)
-  async function loadProfile() { if (!user) return; setProfileLoading(true); setProfileLoaded(false); setError(''); const { data: authData, error: authError } = await supabase.auth.getUser(); if (authError || !authData.user || authData.user.id !== user.id) { setProfileLoading(false); setError('Your authenticated session could not be verified. Please sign in again.'); return } const { data, error } = await supabase.from('profiles').select('full_name,username,phone,avatar_path').eq('id', authData.user.id).maybeSingle(); setProfileLoading(false); if (error) { setError(error.code === '42501' ? 'Your profile cannot be read because your account does not currently have profile access.' : `Unable to load your profile: ${error.message}`); return } if (!data) { setError('Your profile record has not been created yet.'); return } setProfile({ ...data, phone: data.phone || '', avatar_path: data.avatar_path || '' }); setProfileLoaded(true) }
+  const [profile, setProfile] = useState({ full_name: '', username: '', avatar_path: '' }); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [signOutError, setSignOutError] = useState(''); const [signingOut, setSigningOut] = useState(false); const [avatarPreview, setAvatarPreview] = useState(''); const [avatarUrl, setAvatarUrl] = useState(''); const [editing, setEditing] = useState(false); const [saving, setSaving] = useState(false); const [profileLoading, setProfileLoading] = useState(false); const [profileLoaded, setProfileLoaded] = useState(false)
+  async function loadProfile() { if (!user) return; setProfileLoading(true); setProfileLoaded(false); setError(''); const { data: authData, error: authError } = await supabase.auth.getUser(); if (authError || !authData.user || authData.user.id !== user.id) { setProfileLoading(false); setError('Your authenticated session could not be verified. Please sign in again.'); return } const { data, error } = await supabase.from('profiles').select('full_name,username,avatar_path').eq('id', authData.user.id).maybeSingle(); setProfileLoading(false); if (error) { setError(error.code === '42501' ? 'Your profile cannot be read because your account does not currently have profile access.' : `Unable to load your profile: ${error.message}`); return } if (!data) { setError('Your profile record has not been created yet.'); return } setProfile({ ...data, avatar_path: data.avatar_path || '' }); setProfileLoaded(true) }
   useEffect(() => { loadProfile() }, [user])
   useEffect(() => { let active = true; if (!profile.avatar_path) { setAvatarUrl(''); return () => { active = false } }; supabase.storage.from('avatars').createSignedUrl(profile.avatar_path, 60).then(({ data }) => { if (active) setAvatarUrl(data?.signedUrl || '') }); return () => { active = false } }, [profile.avatar_path])
-  async function save(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); if (!user) return setError('Your session has expired. Please sign in again.'); const data = new FormData(event.currentTarget); const fullName = String(data.get('fullName')).trim(); const username = normalizeUsername(String(data.get('username'))); const phone = String(data.get('phone')).trim(); const usernameError = validateUsername(username); if (usernameError) return setError(usernameError); const changes: { full_name?: string; username?: string; phone?: string } = {}; if (fullName !== profile.full_name) changes.full_name = fullName; if (username !== profile.username) changes.username = username; if (phone !== profile.phone) changes.phone = phone; if (Object.keys(changes).length === 0) { setEditing(false); return } setSaving(true); const { error } = await supabase.from('profiles').update(changes).eq('id', user.id); setSaving(false); if (error) setError(error.code === '23505' ? 'That username is already in use.' : error.message); else { await loadProfile(); setMessage('Profile updated.'); setEditing(false); window.dispatchEvent(new Event('jut-profile-updated')) } }
+  async function save(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setMessage(''); if (!user) return setError('Your session has expired. Please sign in again.'); const data = new FormData(event.currentTarget); const fullName = String(data.get('fullName')).trim(); const username = normalizeUsername(String(data.get('username'))); const usernameError = validateUsername(username); if (usernameError) return setError(usernameError); const changes: { full_name?: string; username?: string } = {}; if (fullName !== profile.full_name) changes.full_name = fullName; if (username !== profile.username) changes.username = username; if (Object.keys(changes).length === 0) { setEditing(false); return } setSaving(true); const { error } = await supabase.from('profiles').update(changes).eq('id', user.id); setSaving(false); if (error) setError(error.code === '23505' ? 'That username is already in use.' : error.message); else { await loadProfile(); setMessage('Profile updated.'); setEditing(false); window.dispatchEvent(new Event('jut-profile-updated')) } }
   async function avatarUpload(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file || !user) return
@@ -362,7 +454,7 @@ export function AccountPage() {
   if (profileLoading || !profileLoaded) return <Shell title="My profile"><p className="mt-8 text-sm text-white/65">{profileLoading ? 'Loading your profile…' : error}</p>{!profileLoading && error && <button type="button" onClick={() => void loadProfile()} className="mt-6 min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em]">Retry</button>}</Shell>
   const avatar = avatarPreview || avatarUrl
   const initials = (profile.username || profile.full_name || user.email || 'A').slice(0, 1).toUpperCase()
-  return <Shell title="My profile"><AccountNavigation /><div className="mt-8 flex flex-col gap-6 rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"><div className="flex items-center gap-4"><div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full border border-white/15 bg-white/5 text-3xl font-black text-brand">{avatar ? <img src={avatar} alt="Profile avatar" className="h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = 'none' }} /> : initials}</div><div><p className="text-xl font-bold text-white">{profile.full_name || 'Not provided'}</p><p className="mt-1 text-sm text-white/55">@{profile.username || 'Not provided'}</p><p className="mt-2 inline-flex rounded-full border border-brand/40 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-brand">{user.email_confirmed_at ? 'Email verified' : 'Verification pending'}</p></div></div><button type="button" onClick={() => { setEditing(true); setMessage(''); setError('') }} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em]">Edit profile</button></div>{editing ? <form key={`${profile.username}-${profile.full_name}-${profile.phone}`} onSubmit={save} className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-[#15151e] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Edit profile</h2><div className="flex items-center gap-4"><div className="grid h-16 w-16 place-items-center overflow-hidden rounded-full border border-white/15 bg-white/5 text-xl font-black text-brand">{avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : initials}</div><label className="cursor-pointer rounded-full border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-[.1em] hover:border-brand">Edit photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={avatarUpload} className="sr-only" /></label></div><Field label="Full name" name="fullName" defaultValue={profile.full_name} autoComplete="name" /><Field label="Username" name="username" defaultValue={profile.username} autoComplete="nickname" /><Field label="Phone number" name="phone" type="tel" defaultValue={profile.phone} autoComplete="tel" />{error && <Notice message={error} error />}{message && <Notice message={message} />}<div className="flex flex-wrap gap-3"><button disabled={saving} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:opacity-60">{saving ? 'Saving…' : 'Save changes'}</button><button type="button" onClick={() => { setEditing(false); setAvatarPreview(''); setError(''); setMessage('') }} className="min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.12em]">Cancel</button></div></form> : <><div className="mt-6 grid gap-4 sm:grid-cols-2"><InfoCard title="Personal information"><InfoRow label="Full name" value={profile.full_name} /><InfoRow label="Username" value={profile.username ? `@${profile.username}` : ''} /><InfoRow label="Phone number" value={profile.phone} /></InfoCard><InfoCard title="Account information"><InfoRow label="Email address" value={user.email} /><InfoRow label="Email status" value={user.email_confirmed_at ? 'Verified' : 'Verification pending'} />  <InfoRow label="Member since" value={user.created_at ? new Date(user.created_at).toLocaleDateString() : ''} /></InfoCard>  </div></>}<button type="button" disabled={signingOut} onClick={() => void handleSignOut()} className="mt-8 rounded-full border border-white/20 px-6 py-3 text-xs font-black uppercase tracking-[.15em] hover:border-brand disabled:cursor-wait disabled:opacity-50">{signingOut ? 'Signing out…' : 'Log out'}</button>{signOutError && <Notice message={signOutError} error />}</Shell>
+  return <Shell title="My profile"><AccountNavigation /><div className="mt-8 flex flex-col gap-6 rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"><div className="flex items-center gap-4"><div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full border border-white/15 bg-white/5 text-3xl font-black text-brand">{avatar ? <img src={avatar} alt="Profile avatar" className="h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = 'none' }} /> : initials}</div><div><p className="text-xl font-bold text-white">{profile.full_name || 'Not provided'}</p><p className="mt-1 text-sm text-white/55">@{profile.username || 'Not provided'}</p><p className="mt-2 inline-flex rounded-full border border-brand/40 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-brand">{user.email_confirmed_at ? 'Email verified' : 'Verification pending'}</p></div></div><button type="button" onClick={() => { setEditing(true); setMessage(''); setError('') }} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em]">Edit profile</button></div>{editing ? <form key={`${profile.username}-${profile.full_name}`} onSubmit={save} className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-[#15151e] p-5 sm:p-6"><h2 className="display-type text-2xl uppercase">Edit profile</h2><div className="flex items-center gap-4"><div className="grid h-16 w-16 place-items-center overflow-hidden rounded-full border border-white/15 bg-white/5 text-xl font-black text-brand">{avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : initials}</div><label className="cursor-pointer rounded-full border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-[.1em] hover:border-brand">Edit photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={avatarUpload} className="sr-only" /></label></div><Field label="Full name" name="fullName" defaultValue={profile.full_name} autoComplete="name" /><Field label="Username" name="username" defaultValue={profile.username} autoComplete="nickname" />{error && <Notice message={error} error />}{message && <Notice message={message} />}<div className="flex flex-wrap gap-3"><button disabled={saving} className="min-h-11 rounded-full bg-brand px-5 text-xs font-black uppercase tracking-[.12em] disabled:opacity-60">{saving ? 'Saving…' : 'Save changes'}</button><button type="button" onClick={() => { setEditing(false); setAvatarPreview(''); setError(''); setMessage('') }} className="min-h-11 rounded-full border border-white/20 px-5 text-xs font-black uppercase tracking-[.12em]">Cancel</button></div></form> : <><div className="mt-6 grid gap-4 sm:grid-cols-2"><InfoCard title="Personal information"><InfoRow label="Full name" value={profile.full_name} /><InfoRow label="Username" value={profile.username ? `@${profile.username}` : ''} /></InfoCard><InfoCard title="Account information"><InfoRow label="Email address" value={user.email} /><InfoRow label="Email status" value={user.email_confirmed_at ? 'Verified' : 'Verification pending'} />  <InfoRow label="Member since" value={user.created_at ? new Date(user.created_at).toLocaleDateString() : ''} /></InfoCard>  </div></>}<button type="button" disabled={signingOut} onClick={() => void handleSignOut()} className="mt-8 rounded-full border border-white/20 px-6 py-3 text-xs font-black uppercase tracking-[.15em] hover:border-brand disabled:cursor-wait disabled:opacity-50">{signingOut ? 'Signing out…' : 'Log out'}</button>{signOutError && <Notice message={signOutError} error />}</Shell>
 }
 
 function InfoCard({ title, children }: { title: string; children: React.ReactNode }) { return <section className="rounded-2xl border border-white/10 bg-white/[.03] p-5"><h2 className="display-type text-2xl uppercase">{title}</h2><div className="mt-4 grid gap-4">{children}</div></section> }
