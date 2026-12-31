@@ -1,12 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { SignInPage, SignUpPage } from './AuthPages'
+import { useTurnstile } from '../components/auth/useTurnstile'
+import { AccountSettingsPage, ForgotPasswordPage, SignInPage, SignUpPage } from './AuthPages'
 
 vi.mock('../lib/supabase', () => ({ supabase: {} }))
 vi.mock('../lib/auth', () => ({ useAuth: () => ({ user: null }) }))
 vi.mock('../components/auth/useTurnstile', () => ({
-  useTurnstile: () => ({ token: '', reset: vi.fn(), widget: <div>Verification widget</div> }),
+  useTurnstile: vi.fn(() => ({ token: '', reset: vi.fn(), widget: <div>Verification widget</div> })),
   verificationRequiredMessage: 'Complete the security verification, then try again.',
 }))
 
@@ -40,6 +41,16 @@ describe('registration form', () => {
       expect(markup).toContain('Verification widget')
       expect(markup).toContain('href="/forgot-password"')
       expect(markup).toContain('href="/sign-up"')
+    })
+  })
+
+  describe('account email verification', () => {
+    it('uses the compact widget for password recovery and account settings', () => {
+      renderToStaticMarkup(<MemoryRouter><ForgotPasswordPage /></MemoryRouter>)
+      expect(useTurnstile).toHaveBeenLastCalledWith('account_email', 'compact')
+
+      renderToStaticMarkup(<MemoryRouter><AccountSettingsPage /></MemoryRouter>)
+      expect(useTurnstile).toHaveBeenLastCalledWith('account_email', 'compact')
     })
   })
 })

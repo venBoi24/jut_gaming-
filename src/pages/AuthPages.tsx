@@ -211,7 +211,7 @@ export function SignInPage() {
 export function ForgotPasswordPage() {
   const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [submitting, setSubmitting] = useState(false)
   const requestInFlight = useRef(false)
-  const turnstile = useTurnstile('account_email')
+  const turnstile = useTurnstile('account_email', 'compact')
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (requestInFlight.current) return
@@ -471,7 +471,7 @@ export function AccountSettingsPage() {
   const [passwordResetStatus, setPasswordResetStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [passwordResetMessage, setPasswordResetMessage] = useState('')
   const passwordResetRequestInFlight = useRef(false)
-  const turnstile = useTurnstile('account_email')
+  const turnstile = useTurnstile('account_email', 'compact')
   useEffect(() => { setAuthUser(user) }, [user])
   useEffect(() => {
     if (!cooldownUntil) return
