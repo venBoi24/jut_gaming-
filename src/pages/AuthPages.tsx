@@ -40,7 +40,7 @@ function safeReturnTo(search: string): string {
 }
 
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="min-h-[calc(100vh-80px)] px-5 pb-20 pt-32 sm:px-8"><div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-[#101116]/90 p-6 shadow-2xl sm:p-10"><p className="text-xs font-bold uppercase tracking-[.24em] text-brand">JUT GAMING / Account</p><h1 className="display-type mt-4 text-5xl uppercase leading-none">{title}</h1>{children}</div></section>
+  return <section className="site-section min-h-[calc(100vh-80px)] px-5 pb-20 pt-32 sm:px-8"><div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-[#101116]/90 p-6 shadow-2xl sm:p-10"><p className="text-xs font-bold uppercase tracking-[.24em] text-brand">JUT GAMING / Account</p><h1 className="display-type mt-4 text-5xl uppercase leading-none">{title}</h1>{children}</div></section>
 }
 function Field({ label, name, type = 'text', required = true, defaultValue, autoComplete }: { label: string; name: string; type?: string; required?: boolean; defaultValue?: string; autoComplete?: string }) { return <label className="grid min-w-0 gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60">{label}<input name={name} type={type} required={required} defaultValue={defaultValue} autoComplete={autoComplete} className="min-h-12 min-w-0 w-full rounded-xl border border-white/15 bg-white/[.04] px-4 text-base font-normal normal-case tracking-normal text-white outline-none focus:border-brand" /></label> }
 function Notice({ message, error = false }: { message: string; error?: boolean }) { return <p role={error ? 'alert' : 'status'} className={`mt-4 text-sm ${error ? 'text-red-300' : 'text-green-300'}`}>{message}</p> }
@@ -121,7 +121,7 @@ export function SignUpPage() {
   )
 
   return (
-    <section className="min-h-[calc(100vh-80px)] bg-[#050604] px-4 pb-20 pt-28 sm:px-8 sm:pt-36">
+    <section className="site-section min-h-[calc(100vh-80px)] bg-[#050604] px-4 pb-20 pt-28 sm:px-8 sm:pt-36">
       <div className="mx-auto w-full max-w-xl rounded-3xl border border-white/10 bg-[#171918] p-5 shadow-2xl sm:p-9">
         <div className="text-center">
           <BrandLogo className="mx-auto h-16 w-16 object-contain" />
@@ -209,7 +209,7 @@ export function SignInPage() {
     }
   }
   return (
-    <section className="min-h-[calc(100vh-80px)] bg-[#050604] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-28 sm:px-8 sm:pt-36">
+    <section className="site-section min-h-[calc(100vh-80px)] bg-[#050604] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-28 sm:px-8 sm:pt-36">
       <div className="mx-auto w-full max-w-md rounded-3xl border border-white/10 bg-[#171918] p-5 shadow-2xl sm:p-9">
         <div className="text-center">
           <BrandLogo className="mx-auto h-16 w-16 object-contain" />

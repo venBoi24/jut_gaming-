@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 export function NotFoundPage() {
   return (
-    <section className="grid min-h-[calc(100vh-80px)] place-items-center px-5 pb-16 pt-32 sm:px-8">
+    <section className="site-section grid min-h-[calc(100vh-80px)] place-items-center px-5 pb-16 pt-32 sm:px-8">
       <div className="text-center">
         <p className="mb-5 text-xs font-bold uppercase tracking-[0.24em] text-brand">404</p>
         <h1 className="display-type text-5xl uppercase leading-none sm:text-7xl">Page Not Found</h1>

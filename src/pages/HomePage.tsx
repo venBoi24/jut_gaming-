@@ -94,7 +94,7 @@ function DesktopHeroSlideshow() {
   const { activeSlide, visibleSlides } = useHeroSlideshow(desktopHeroSlides, '(min-width: 1024px)')
 
   return (
-    <section className="home-hero relative isolate hidden overflow-hidden lg:block" aria-label="Welcome to JUT Gaming">
+    <section className="home-hero home-section home-section--hero relative isolate hidden overflow-hidden lg:block" aria-label="Welcome to JUT Gaming">
       <div className="home-hero__images" aria-hidden="true">
         {desktopHeroSlides.map((src, index) => {
           if (!visibleSlides.includes(index)) return null
@@ -187,7 +187,7 @@ export function HomePage() {
 
   return (
     <div id="top" className="overflow-hidden">
-      <section className="mobile-truck-hero relative isolate overflow-hidden md:hidden">
+      <section className="mobile-truck-hero home-section home-section--hero relative isolate overflow-hidden md:hidden">
         <div className="mobile-truck-hero__visual">
           <picture>
             <source
@@ -259,7 +259,7 @@ export function HomePage() {
       </section>
 
       <section
-        className="hero-cinematic relative isolate hidden overflow-hidden px-5 pt-24 sm:px-8 md:block md:pt-28 lg:hidden"
+        className="hero-cinematic home-section home-section--hero relative isolate hidden overflow-hidden px-5 pt-24 sm:px-8 md:block md:pt-28 lg:hidden"
       >
         <div className="hero-cinematic__grid absolute inset-0" aria-hidden="true" />
         <div className="hero-split__layout relative z-10 mx-auto grid w-full grid-cols-1 items-center gap-8 py-10 md:py-14 lg:grid-cols-2 lg:gap-0 lg:py-0">
@@ -291,8 +291,8 @@ export function HomePage() {
 
       <DesktopHeroSlideshow />
 
-      <section className="relative z-20 px-5 sm:px-8" aria-label="JUT Gaming highlights">
-        <div className="feature-glass mx-auto mt-8 grid max-w-[1720px] grid-cols-2 overflow-hidden rounded-[1.5rem] md:mt-8 md:grid-cols-4">
+      <section className="home-feature-section relative z-20" aria-label="JUT Gaming highlights">
+        <div className="feature-glass mx-auto grid max-w-[1720px] grid-cols-2 overflow-hidden rounded-[1.5rem] md:grid-cols-4">
           {featureItems.map((item, index) => {
             const Icon = item.icon
             return (
@@ -328,7 +328,7 @@ export function HomePage() {
       <section
         id="about"
         aria-labelledby="homepage-about-heading"
-        className="relative isolate overflow-hidden border-y border-white/10 bg-[#101116] px-5 py-16 sm:px-8 sm:py-20 lg:py-24"
+        className="home-section relative isolate overflow-hidden bg-[#101116] px-5 py-16 sm:px-8 sm:py-20 lg:py-24"
       >
         <div className="relative mx-auto grid max-w-[1720px] items-center gap-8 sm:gap-10 lg:grid-cols-[0.96fr_1.04fr] lg:gap-16">
           <figure
@@ -384,7 +384,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="games" className="scroll-mt-24 border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
+      <section id="games" className="home-section scroll-mt-24 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
           <div>
             <div className="mb-10 max-w-3xl md:mb-14">
@@ -420,7 +420,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="highlights" className="px-5 py-20 sm:px-8 md:py-28" aria-labelledby="homepage-highlights-heading">
+      <section id="highlights" className="home-section px-5 py-20 sm:px-8 md:py-28" aria-labelledby="homepage-highlights-heading">
         <div className="mx-auto max-w-[1500px]">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-6 md:mb-10">
             <div>
@@ -462,7 +462,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="maps-mods" className="border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
+      <section id="maps-mods" className="home-section bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
           <div>
             <SectionHeading
@@ -507,7 +507,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="setup" className="px-5 py-20 sm:px-8 md:py-28">
+      <section id="setup" className="home-section px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
           <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr]">
             <div>
@@ -545,7 +545,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="store" className="border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
+      <section id="store" className="home-section bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
           <div>
             <SectionHeading
@@ -591,7 +591,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="contact" className="px-5 py-20 sm:px-8 md:py-28">
+      <section id="contact" className="home-section px-5 py-20 sm:px-8 md:py-28">
         <div>
           <div className="mx-auto flex max-w-[1720px] flex-col gap-8 border-t border-white/10 pt-12 md:flex-row md:items-end md:justify-between">
             <div>

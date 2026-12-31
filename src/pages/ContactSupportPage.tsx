@@ -54,7 +54,7 @@ export function ContactSupportPage() {
   )
 
   return (
-    <section className="px-5 pb-16 pt-32 sm:px-8 sm:pt-36">
+    <section className="site-section px-5 pb-16 pt-32 sm:px-8 sm:pt-36">
       <div className="mx-auto max-w-[1720px]">
         <div className="max-w-3xl">
           <p className="mb-5 text-xs font-bold uppercase tracking-[0.24em] text-brand">

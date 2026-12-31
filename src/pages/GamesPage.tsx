@@ -12,7 +12,7 @@ export function GamesPage() {
 
   return (
     <div className="overflow-hidden">
-      <section className="relative isolate border-b border-white/10 bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36">
+      <section className="site-section relative isolate border-b border-white/10 bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_76%_35%,rgba(238,62,55,0.12),transparent_35%)]" />
         <div className="relative mx-auto max-w-[1720px]">
           <p className="mb-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.24em] text-brand sm:text-xs">
@@ -49,7 +49,7 @@ export function GamesPage() {
         </div>
       </section>
 
-      <section id="game-cards" className="scroll-mt-24 bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
+      <section id="game-cards" className="site-section scroll-mt-24 bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
         <div className="mx-auto max-w-[1720px]">
           <div>
             <div className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -76,7 +76,7 @@ export function GamesPage() {
         </div>
       </section>
 
-      <section className="px-5 py-14 sm:px-8 md:py-20">
+      <section className="site-section px-5 py-14 sm:px-8 md:py-20">
         <div className="mx-auto flex max-w-[1720px] flex-col gap-6 rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">

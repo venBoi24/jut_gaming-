@@ -46,7 +46,7 @@ export function StoreProductPage() {
   )
   if (!product) {
     return (
-      <section className="min-h-[60vh] px-5 pb-16 pt-32 sm:px-8">
+      <section className="site-section min-h-[60vh] px-5 pb-16 pt-32 sm:px-8">
         <div className="mx-auto max-w-7xl">
           <h1 className="display-type text-4xl uppercase">Product not found</h1>
           <Link to="/store" className="mt-6 inline-flex min-h-11 items-center text-sm text-brand underline">Return to Store</Link>
@@ -77,7 +77,7 @@ export function StoreProductPage() {
 
   return (
     <div className="overflow-hidden">
-      <section className="bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-14 pt-28 sm:px-8 sm:pt-36 md:pt-10">
+      <section className="site-section bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-14 pt-28 sm:px-8 sm:pt-36 md:pt-10">
         <div className="mx-auto max-w-[1720px]">
           <nav aria-label="Breadcrumb" className="text-xs leading-6 text-white/55">
             <Link to="/store" className="hover:text-brand">Store</Link>

@@ -238,7 +238,7 @@ export function AboutPage() {
 
   return (
     <div className="about-page overflow-hidden">
-      <section className="hero-cinematic relative isolate overflow-hidden border-b border-white/10 px-5 pt-24 sm:px-8 lg:px-0" aria-labelledby="about-page-heading">
+      <section className="site-section hero-cinematic relative isolate overflow-hidden border-b border-white/10 px-5 pt-24 sm:px-8 lg:px-0" aria-labelledby="about-page-heading">
         <div className="hero-cinematic__grid absolute inset-0" aria-hidden="true" />
         <div className="hero-split__layout relative z-10 mx-auto grid w-full items-center gap-8 pb-12 pt-6 sm:py-12 lg:py-0">
           <div className="mx-auto w-full max-w-[860px] min-w-0 lg:pl-10 lg:pr-8 xl:pl-16 2xl:pl-20">
@@ -266,7 +266,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section id="my-story" className="about-section px-5 sm:px-8" aria-labelledby="about-story-heading">
+      <section id="my-story" className="site-section about-section px-5 sm:px-8" aria-labelledby="about-story-heading">
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 lg:grid-cols-2 lg:gap-20">
           <figure data-reveal="image" className="about-story-image">
             <picture>
@@ -295,7 +295,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="about-section border-y border-white/10 bg-[#101116] px-5 sm:px-8" aria-labelledby="about-games-heading">
+      <section className="site-section about-section border-y border-white/10 bg-[#101116] px-5 sm:px-8" aria-labelledby="about-games-heading">
         <div className="mx-auto max-w-[1440px]">
           <p className="about-eyebrow">02 / The worlds</p>
           <div className="mb-10 mt-4 flex flex-wrap items-end justify-between gap-5">
@@ -324,7 +324,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="about-setup" aria-labelledby="about-setup-heading">
+      <section className="site-section about-setup" aria-labelledby="about-setup-heading">
         <div className="about-setup__copy">
             <p className="about-eyebrow">03 / Behind the screen</p>
             <h2 id="about-setup-heading" className="about-heading mt-4">The setup behind <span className="text-brand">the gameplay.</span></h2>
@@ -338,7 +338,7 @@ export function AboutPage() {
         </figure>
       </section>
 
-      <section id="gameplay" className="about-section border-y border-white/10 bg-[#101116] px-5 sm:px-8" aria-labelledby="about-gameplay-heading">
+      <section id="gameplay" className="site-section about-section border-y border-white/10 bg-[#101116] px-5 sm:px-8" aria-labelledby="about-gameplay-heading">
         <div className="mx-auto max-w-[1500px]">
           <p className="about-eyebrow">04 / What I share</p>
           <div className="mb-10 mt-4 flex flex-wrap items-end justify-between gap-5">
@@ -354,7 +354,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="about-section px-5 text-center sm:px-8" aria-labelledby="about-connect-heading">
+      <section className="site-section about-section px-5 text-center sm:px-8" aria-labelledby="about-connect-heading">
         <div className="mx-auto max-w-3xl">
           <p className="about-eyebrow">05 / Connect</p>
           <h2 id="about-connect-heading" className="about-heading mt-4">The journey doesn't <span className="text-brand">end here.</span></h2>

@@ -56,7 +56,7 @@ export function MapsModsPage() {
 
   return (
     <div className="overflow-hidden">
-      <section className="hero-fallback relative isolate min-h-svh overflow-hidden border-b border-white/10 px-5 pt-24 sm:px-8 sm:pt-32 md:min-h-[680px] lg:min-h-[740px]">
+      <section className="site-section hero-fallback relative isolate min-h-svh overflow-hidden border-b border-white/10 px-5 pt-24 sm:px-8 sm:pt-32 md:min-h-[680px] lg:min-h-[740px]">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="absolute -right-36 top-12 h-[420px] w-[420px] rounded-full border border-white/[0.05] sm:right-[8%] sm:h-[580px] sm:w-[580px]" />
           <div className="absolute right-[5%] top-32 h-[280px] w-[280px] rounded-full border border-brand/15 sm:right-[17%] sm:h-[390px] sm:w-[390px]" />
@@ -119,7 +119,7 @@ export function MapsModsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="maps-in-focus-heading" className="px-5 py-20 sm:px-8 md:py-28">
+      <section aria-labelledby="maps-in-focus-heading" className="site-section px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto max-w-[1720px]">
           <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
@@ -174,7 +174,7 @@ export function MapsModsPage() {
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
+      <section className="site-section border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto grid max-w-[1720px] gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
@@ -210,7 +210,7 @@ export function MapsModsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="compatibility-heading" className="px-5 py-20 sm:px-8 md:py-28">
+      <section aria-labelledby="compatibility-heading" className="site-section px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
@@ -240,7 +240,7 @@ export function MapsModsPage() {
         </div>
       </section>
 
-      <section className="border-t border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
+      <section className="site-section border-t border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
         <div className="mx-auto flex max-w-[1720px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-brand">

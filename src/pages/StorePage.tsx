@@ -52,7 +52,7 @@ export function StorePage() {
   const reduceMotion = useReducedMotion()
   return (
     <div className="overflow-x-clip">
-      <section className="relative isolate border-b border-white/10 bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36 md:pt-12">
+      <section className="site-section relative isolate border-b border-white/10 bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36 md:pt-12">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_76%_35%,rgba(238,62,55,0.12),transparent_35%)]" />
         <div className="relative mx-auto max-w-[1720px] lg:grid lg:grid-cols-[1fr_0.85fr] lg:items-center lg:gap-12">
           <div>
@@ -82,7 +82,7 @@ export function StorePage() {
           />
         </div>
       </section>
-      <section className="border-b border-white/10 bg-[#101116] px-5 py-10 sm:px-8">
+      <section className="site-section border-b border-white/10 bg-[#101116] px-5 py-10 sm:px-8">
         <div className="mx-auto max-w-[1720px]">
           <h2 className="display-type text-3xl uppercase sm:text-4xl">Store categories</h2>
           <CategoryNavigation />
@@ -104,7 +104,7 @@ export function StoreCategoryPage() {
 
   return (
     <div className="overflow-x-clip">
-      <div className="border-b border-white/10 bg-[#101116] px-5 pb-8 pt-28 sm:px-8 sm:pt-36 md:pt-12">
+      <div className="site-section border-b border-white/10 bg-[#101116] px-5 pb-8 pt-28 sm:px-8 sm:pt-36 md:pt-12">
         <div className="mx-auto max-w-[1720px]">
           <nav aria-label="Breadcrumb" className="text-xs leading-6 text-white/55">
             <Link to="/store" className="hover:text-brand">Store</Link>
@@ -129,7 +129,7 @@ export function StoreCategoryPage() {
 function PeripheralCollection({ category }: { category: PeripheralCategory }) {
   const products = peripheralProducts.filter((product) => product.category === category && product.publicationStatus === 'published')
   return (
-    <section className="bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
+    <section className="site-section bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
       <div className="mx-auto max-w-[1720px]">
         <div className="border-b border-white/10 pb-6">
           <h1 className="display-type text-4xl uppercase sm:text-5xl">{category}</h1>
@@ -190,7 +190,7 @@ function WheelCollection() {
 
   return (
     <div className="overflow-x-clip">
-      <section id="gaming-wheels" className="scroll-mt-24 bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
+      <section id="gaming-wheels" className="site-section scroll-mt-24 bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
         <div className="mx-auto max-w-[1720px]">
           <div className="border-b border-white/10 pb-6">
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Phase 01 / Sim racing</p>

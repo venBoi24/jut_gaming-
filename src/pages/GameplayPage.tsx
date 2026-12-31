@@ -24,7 +24,7 @@ export function GameplayPage() {
 
   return (
     <div className="overflow-hidden">
-      <section className="hero-fallback relative isolate min-h-svh overflow-hidden border-b border-white/10 px-5 pt-24 sm:px-8 sm:pt-32 md:min-h-[680px] lg:min-h-[740px]">
+      <section className="site-section hero-fallback relative isolate min-h-svh overflow-hidden border-b border-white/10 px-5 pt-24 sm:px-8 sm:pt-32 md:min-h-[680px] lg:min-h-[740px]">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="absolute -right-28 top-16 h-[380px] w-[380px] rounded-full border border-white/[0.06] sm:right-[10%] sm:h-[540px] sm:w-[540px]" />
           <div className="absolute right-[8%] top-32 h-[250px] w-[250px] rounded-full border border-brand/20 sm:right-[18%] sm:h-[360px] sm:w-[360px]" />
@@ -83,7 +83,7 @@ export function GameplayPage() {
       <section
         id="gameplay-library"
         aria-labelledby="gameplay-library-heading"
-        className="scroll-mt-24 px-5 py-20 sm:px-8 md:py-28"
+        className="site-section scroll-mt-24 px-5 py-20 sm:px-8 md:py-28"
       >
         <div className="mx-auto max-w-[1720px]">
           <div>
@@ -164,7 +164,7 @@ export function GameplayPage() {
 
       <ProtectedContentSection type="GAMEPLAY" />
 
-      <section className="border-y border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
+      <section className="site-section border-y border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
         <div className="mx-auto flex max-w-[1720px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-brand">

@@ -79,7 +79,7 @@ function RelatedGames({ game }: { game: GameProfile }) {
   const related = gameProfiles.filter((entry) => entry.slug !== game.slug)
 
   return (
-    <section className="border-t border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
+    <section className="site-section border-t border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
       <div className="mx-auto max-w-[1720px]">
         <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
           Keep exploring
@@ -114,7 +114,7 @@ export function GameDetailPage() {
 
   return (
     <div className="overflow-hidden">
-      <section className="relative isolate border-b border-white/10 bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36">
+      <section className="site-section relative isolate border-b border-white/10 bg-[linear-gradient(120deg,#050604_0%,#0b0c10_58%,#15151e_100%)] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_40%,rgba(238,62,55,0.12),transparent_38%)]" />
         <div className="relative mx-auto max-w-[1720px]">
           <Link
@@ -160,7 +160,7 @@ export function GameDetailPage() {
         </div>
       </section>
 
-      <section className="px-5 py-14 sm:px-8 md:py-20">
+      <section className="site-section px-5 py-14 sm:px-8 md:py-20">
         <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
           <div className="grid content-start gap-8">
             <div>
@@ -200,7 +200,7 @@ export function GameDetailPage() {
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
+      <section className="site-section border-y border-white/10 bg-[#101116] px-5 py-14 sm:px-8 md:py-20">
         <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
@@ -242,7 +242,7 @@ export function GameDetailPage() {
       </section>
 
       {game.requirements.length > 0 && (
-        <section className="px-5 py-14 sm:px-8 md:py-20">
+        <section className="site-section px-5 py-14 sm:px-8 md:py-20">
           <div className="mx-auto max-w-[1720px]">
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
               Official PC store listings
@@ -285,7 +285,7 @@ export function GameDetailPage() {
 
       <section
         id="gameplay-media"
-        className="scroll-mt-24 border-y border-white/10 bg-[#101116] px-5 py-14 sm:px-8 md:py-20"
+        className="site-section scroll-mt-24 border-y border-white/10 bg-[#101116] px-5 py-14 sm:px-8 md:py-20"
       >
         <div className="mx-auto grid max-w-[1720px] items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
@@ -318,7 +318,7 @@ export function GameDetailPage() {
       </section>
 
       {(game.modifications?.length || game.addOns?.length) && (
-        <section className="px-5 py-14 sm:px-8 md:py-20">
+        <section className="site-section px-5 py-14 sm:px-8 md:py-20">
           <div className="mx-auto grid max-w-[1720px] gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <div>
               <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
