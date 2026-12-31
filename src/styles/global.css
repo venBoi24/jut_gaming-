@@ -190,11 +190,19 @@ a:focus-visible,
 }
 
 .mobile-truck-hero__visual img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center top;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+}
+
+.mobile-truck-hero__visual img.is-active {
+  opacity: 1;
 }
 
 .mobile-truck-hero__visual::after {
@@ -223,6 +231,50 @@ a:focus-visible,
 
 .hero-cinematic {
   background: linear-gradient(115deg, #050604 0%, #0b0c10 58%, #15151e 100%);
+}
+
+.home-hero {
+  min-height: max(32rem, 75svh);
+  background: #08090d;
+}
+
+.home-hero__images,
+.home-hero__images::after,
+.home-hero__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.home-hero__image {
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+}
+
+.home-hero__image.is-active {
+  opacity: 1;
+}
+
+.home-hero__images::after {
+  content: "";
+  background:
+    linear-gradient(90deg, rgba(5, 6, 9, 0.96) 0%, rgba(5, 6, 9, 0.82) 31%, rgba(5, 6, 9, 0.28) 72%, rgba(5, 6, 9, 0.18) 100%),
+    linear-gradient(0deg, #0b0b10 0%, transparent 25%, rgba(5, 6, 9, 0.32) 100%);
+}
+
+.home-hero__content {
+  min-height: max(32rem, 75svh);
+  padding-block: 7rem 4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__image,
+  .mobile-truck-hero__visual img {
+    transition: none;
+  }
 }
 
 .store-hero-bundle {

@@ -10,12 +10,149 @@ import {
   Truck,
   Wrench,
 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GameCard } from '../components/games/GameCard'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { gameProfiles } from '../data/games'
 import { homeHeroMedia, mobileHomeHeroMedia } from '../data/heroMedia'
+import { useReducedMotion } from '../lib/motion'
 import './home-highlights.css'
+
+const desktopHeroSlides = [
+  homeHeroMedia.src.replace(/\.png$/i, '.webp'),
+  '/images/games/ets2/ets%202%20update%201.webp',
+  '/images/games/ghost-recon/breakpoint.webp',
+  '/images/games/gta-v/gta%20v.webp',
+] as const
+
+const mobileHeroSlides = [
+  mobileHomeHeroMedia.src.replace(/\.png$/i, '.webp'),
+  '/images/games/ets2/ets%202%20update%202.webp',
+  '/images/games/ghost-recon/breakpoint%20update.webp',
+  '/images/games/gta-v/gta%20v%20update.webp',
+] as const
+
+function useHeroSlideshow(slides: readonly string[], mediaQuery: string) {
+  const reduceMotion = useReducedMotion()
+  const [enabled, setEnabled] = useState(false)
+  const [activeSlide, setActiveSlide] = useState(0)
+  const [visibleSlides, setVisibleSlides] = useState<number[]>([0])
+
+  useEffect(() => {
+    const query = window.matchMedia(mediaQuery)
+    const update = () => setEnabled(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [mediaQuery])
+
+  useEffect(() => {
+    if (!enabled || reduceMotion) return
+
+    let cancelled = false
+    let frame = 0
+    let timer = 0
+    let image: HTMLImageElement | undefined
+    const started = window.performance.now()
+    const loadNext = (index: number, attempts: number) => {
+      if (cancelled || attempts >= slides.length - 1) return
+
+      image = new Image()
+      image.onload = () => {
+        if (cancelled) return
+        setVisibleSlides((slides) => slides.includes(index) ? slides : [...slides, index])
+        timer = window.setTimeout(() => {
+          frame = window.requestAnimationFrame(() => {
+            frame = window.requestAnimationFrame(() => setActiveSlide(index))
+          })
+        }, Math.max(0, 6500 - (window.performance.now() - started)))
+      }
+      image.onerror = () => {
+        console.error(`Unable to load homepage slideshow image: ${slides[index]}`)
+        loadNext((index + 1) % slides.length, attempts + 1)
+      }
+      image.src = slides[index]
+    }
+
+    loadNext((activeSlide + 1) % slides.length, 0)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+      window.cancelAnimationFrame(frame)
+      if (image) {
+        image.onload = null
+        image.onerror = null
+      }
+    }
+  }, [activeSlide, enabled, reduceMotion, slides])
+
+  return { activeSlide, visibleSlides }
+}
+
+function DesktopHeroSlideshow() {
+  const { activeSlide, visibleSlides } = useHeroSlideshow(desktopHeroSlides, '(min-width: 1024px)')
+
+  return (
+    <section className="home-hero relative isolate hidden overflow-hidden lg:block" aria-label="Welcome to JUT Gaming">
+      <div className="home-hero__images" aria-hidden="true">
+        {desktopHeroSlides.map((src, index) => {
+          if (!visibleSlides.includes(index)) return null
+          const className = `home-hero__image${index === activeSlide ? ' is-active' : ''}`
+          return index === 0 ? (
+            <picture key={src}>
+              <source media="(min-width: 1024px)" srcSet={src} type="image/webp" />
+              <img alt="" className={className} decoding="async" />
+            </picture>
+          ) : (
+            <img key={src} src={src} alt="" className={className} decoding="async" />
+          )
+        })}
+      </div>
+      <div className="home-hero__content relative z-10 mx-auto flex w-full max-w-[1720px] items-center">
+        <HeroCopy className="w-full max-w-[680px] px-10 xl:px-16 2xl:px-20" />
+      </div>
+    </section>
+  )
+}
+
+function HeroCopy({ className }: { className: string }) {
+  return (
+    <div className={className}>
+      <p className="mb-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.28em] text-white/55 sm:text-xs">
+        <span className="h-px w-10 bg-brand" />
+        Welcome to
+      </p>
+      <h1 className="display-type max-w-[800px] text-[clamp(3.25rem,7.5vw,8rem)] uppercase leading-[0.82] tracking-[-0.045em]">
+        JUT GAMING
+      </h1>
+      <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-brand sm:text-xs">
+        RACING <span className="px-1 text-white/35">•</span> SIMULATION{' '}
+        <span className="px-1 text-white/35">•</span> GAMEPLAY{' '}
+        <span className="px-1 text-white/35">•</span> SETUP
+      </p>
+      <p className="mt-6 max-w-xl text-base leading-7 text-white/68 sm:text-lg">
+        A creator hub for gameplay, sims, racing and my gaming setup. Real gameplay, honest setups and the games I enjoy.
+      </p>
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <Link
+          to="/gameplay"
+          className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand px-6 text-sm font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#ff514a] focus-visible:outline-brand"
+        >
+          <Play size={16} fill="currentColor" aria-hidden="true" />
+          Watch Latest
+        </Link>
+        <Link
+          to="/games"
+          className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-white/20 bg-black/10 px-6 text-sm font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-md transition hover:border-white/50"
+        >
+          Explore Games
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  )
+}
 
 const featureItems = [
   {
@@ -45,6 +182,9 @@ const featureItems = [
 ]
 
 export function HomePage() {
+  const { activeSlide: mobileSlide, visibleSlides: visibleMobileSlides } =
+    useHeroSlideshow(mobileHeroSlides, '(max-width: 767px)')
+
   return (
     <div id="top" className="overflow-hidden">
       <section className="mobile-truck-hero relative isolate overflow-hidden md:hidden">
@@ -57,21 +197,40 @@ export function HomePage() {
             />
             <source media="(max-width: 767px)" srcSet={mobileHomeHeroMedia.src} />
             <img
-              alt={mobileHomeHeroMedia.alt}
+              alt={mobileSlide === 0 ? mobileHomeHeroMedia.alt : ''}
+              aria-hidden={mobileSlide !== 0}
               width={mobileHomeHeroMedia.width}
               height={mobileHomeHeroMedia.height}
               loading="eager"
               {...{ fetchpriority: 'high' }}
               decoding="async"
               data-reveal="none"
+              className={mobileSlide === 0 ? 'is-active' : ''}
             />
           </picture>
+          {mobileHeroSlides.slice(1).map((src, index) => {
+            const slideIndex = index + 1
+            return visibleMobileSlides.includes(slideIndex) ? (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                className={mobileSlide === slideIndex ? 'is-active' : ''}
+              />
+            ) : null
+          })}
         </div>
         <div className="mobile-truck-hero__content relative z-10 mx-auto max-w-lg px-5 pb-10">
-          <p data-reveal="up" className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand">
+          <p data-reveal="up" className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.28em] text-white/75">
+            <span className="h-px w-10 bg-brand" />
+            Welcome to
+          </p>
+          <p data-reveal="up" className="mt-3 text-[10px] font-bold uppercase tracking-[0.22em] text-brand">
             Gameplay <span className="text-white/60">•</span> Setup <span className="text-white/60">•</span> Mods
           </p>
-          <h1 data-reveal="up" className="display-type mt-3 text-[clamp(3.75rem,15vw,5.25rem)] uppercase leading-[0.86] tracking-[-0.045em]">
+          <h1 data-reveal="up" className="display-type mt-2 text-[clamp(3.75rem,15vw,5.25rem)] uppercase leading-[0.86] tracking-[-0.045em]">
             JUT GAMING
           </h1>
           <p data-reveal="up" className="mt-4 text-[11px] font-bold uppercase leading-5 tracking-[0.09em] text-white/85">
@@ -100,57 +259,11 @@ export function HomePage() {
       </section>
 
       <section
-        className="hero-cinematic relative isolate hidden overflow-hidden px-5 pt-24 sm:px-8 md:block md:pt-28 lg:px-0 lg:pt-20"
+        className="hero-cinematic relative isolate hidden overflow-hidden px-5 pt-24 sm:px-8 md:block md:pt-28 lg:hidden"
       >
         <div className="hero-cinematic__grid absolute inset-0" aria-hidden="true" />
         <div className="hero-split__layout relative z-10 mx-auto grid w-full grid-cols-1 items-center gap-8 py-10 md:py-14 lg:grid-cols-2 lg:gap-0 lg:py-0">
-          <div className="hero-split__copy mx-auto w-full max-w-[860px] min-w-0 px-5 sm:px-8 lg:pl-10 lg:pr-8 xl:pl-16 2xl:pl-20">
-            <p
-              className="mb-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.28em] text-white/55 sm:text-xs"
-            >
-              <span className="h-px w-10 bg-brand" />
-              Welcome to
-            </p>
-
-            <h1
-              className="display-type max-w-[800px] text-[clamp(3.25rem,7.5vw,8rem)] uppercase leading-[0.82] tracking-[-0.045em]"
-            >
-              JUT GAMING
-            </h1>
-
-            <p
-              className="mt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-brand sm:text-xs"
-            >
-              RACING <span className="px-1 text-white/35">•</span> SIMULATION{' '}
-              <span className="px-1 text-white/35">•</span> GAMEPLAY{' '}
-              <span className="px-1 text-white/35">•</span> SETUP
-            </p>
-
-            <p
-              className="mt-6 max-w-xl text-base leading-7 text-white/68 sm:text-lg"
-            >
-              A creator hub for gameplay, sims, racing and my gaming setup. Real gameplay, honest setups and the games I enjoy.
-            </p>
-
-            <div
-              className="mt-8 flex flex-col gap-3 sm:flex-row"
-            >
-              <Link
-                to="/gameplay"
-                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand px-6 text-sm font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#ff514a] focus-visible:outline-brand"
-              >
-                <Play size={16} fill="currentColor" aria-hidden="true" />
-                Watch Latest
-              </Link>
-              <Link
-                to="/games"
-                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-white/20 bg-black/10 px-6 text-sm font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-md transition hover:border-white/50"
-              >
-                Explore Games
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
+          <HeroCopy className="hero-split__copy mx-auto w-full max-w-[860px] min-w-0 px-5 sm:px-8 lg:pl-10 lg:pr-8 xl:pl-16 2xl:pl-20" />
 
           <div
             className="racing-stage relative mx-auto w-full max-w-[680px] lg:mx-0 lg:max-w-none"
@@ -158,10 +271,10 @@ export function HomePage() {
             <picture>
               <source
                 type="image/webp"
-                media="(min-width: 768px)"
+                media="(min-width: 768px) and (max-width: 1023px)"
                 srcSet={homeHeroMedia.src.replace(/\.png$/i, '.webp')}
               />
-              <source media="(min-width: 768px)" srcSet={homeHeroMedia.src} />
+              <source media="(min-width: 768px) and (max-width: 1023px)" srcSet={homeHeroMedia.src} />
               <img
                 alt={homeHeroMedia.alt}
                 width={homeHeroMedia.width}
@@ -175,6 +288,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <DesktopHeroSlideshow />
 
       <section className="relative z-20 px-5 sm:px-8" aria-label="JUT Gaming highlights">
         <div className="feature-glass mx-auto mt-8 grid max-w-[1720px] grid-cols-2 overflow-hidden rounded-[1.5rem] md:mt-8 md:grid-cols-4">

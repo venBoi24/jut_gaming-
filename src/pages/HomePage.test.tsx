@@ -20,3 +20,29 @@ describe('Homepage gameplay highlights', () => {
     expect(highlights).not.toContain('<iframe')
   })
 })
+
+describe('Mobile homepage hero', () => {
+  it('starts with the existing mobile truck and preserves its navigation links', () => {
+    const markup = renderToStaticMarkup(<MemoryRouter><HomePage /></MemoryRouter>)
+    const hero = markup.split('class="mobile-truck-hero ')[1].split('</section>')[0]
+
+    expect(hero).toContain('/images/homepage/mobile/Black%20Scania%20Truck%20at%20Sunset.webp')
+    expect(hero).toMatch(/Welcome to[\s\S]*Gameplay[\s\S]*<h1[^>]*>JUT GAMING<\/h1>/)
+    expect(hero).toContain('href="/gameplay"')
+    expect(hero).toContain('href="/games"')
+    expect(hero.match(/class="is-active"/g)).toHaveLength(1)
+  })
+})
+
+describe('Desktop homepage hero', () => {
+  it('starts with the setup image and preserves the gameplay and games links', () => {
+    const markup = renderToStaticMarkup(<MemoryRouter><HomePage /></MemoryRouter>)
+    const hero = markup.split('aria-label="Welcome to JUT Gaming"')[1].split('</section>')[0]
+
+    expect(hero).toContain('/images/homepage/desktop/Neon%20MOZA%20Racing%20Sim%20Studio.webp')
+    expect(hero).toContain('href="/gameplay"')
+    expect(hero).toContain('href="/games"')
+    expect(hero.match(/class="home-hero__image(?:\s|")/g)).toHaveLength(1)
+    expect(hero).not.toContain('Pause slideshow')
+  })
+})
