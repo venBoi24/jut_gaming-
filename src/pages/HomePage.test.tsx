@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { homeHeroSlideshowMedia } from '../data/heroMedia'
 import { HomePage } from './HomePage'
 
 describe('Homepage gameplay highlights', () => {
@@ -26,7 +27,7 @@ describe('Mobile homepage hero', () => {
     const markup = renderToStaticMarkup(<MemoryRouter><HomePage /></MemoryRouter>)
     const hero = markup.split('class="mobile-truck-hero ')[1].split('</section>')[0]
 
-    expect(hero).toContain('/images/homepage/mobile/Black%20Scania%20Truck%20at%20Sunset.webp')
+    expect(hero).toContain('/images/homepage/slides/mobile-truck.webp')
     expect(hero).toMatch(/Welcome to[\s\S]*Gameplay[\s\S]*<h1[^>]*>JUT GAMING<\/h1>/)
     expect(hero).toContain('href="/gameplay"')
     expect(hero).toContain('href="/games"')
@@ -39,10 +40,17 @@ describe('Desktop homepage hero', () => {
     const markup = renderToStaticMarkup(<MemoryRouter><HomePage /></MemoryRouter>)
     const hero = markup.split('aria-label="Welcome to JUT Gaming"')[1].split('</section>')[0]
 
-    expect(hero).toContain('/images/homepage/desktop/Neon%20MOZA%20Racing%20Sim%20Studio.webp')
+    expect(hero).toContain('/images/homepage/slides/desktop-setup.webp')
     expect(hero).toContain('href="/gameplay"')
     expect(hero).toContain('href="/games"')
     expect(hero.match(/class="home-hero__image(?:\s|")/g)).toHaveLength(1)
     expect(hero).not.toContain('Pause slideshow')
+  })
+
+  it('includes the story and driver images in the desktop slideshow only', () => {
+    expect(homeHeroSlideshowMedia.desktop).toContain('/images/about/my%20story.webp')
+    expect(homeHeroSlideshowMedia.desktop).toContain('/images/about/jut%20driver.webp')
+    expect(homeHeroSlideshowMedia.mobile).not.toContain('/images/about/my%20story.webp')
+    expect(homeHeroSlideshowMedia.mobile).not.toContain('/images/about/jut%20driver.webp')
   })
 })

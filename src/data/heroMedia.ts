@@ -11,3 +11,20 @@ export const mobileHomeHeroMedia = {
   height: 1448,
   alt: 'Generated concept illustration of a black truck on a mountain highway at sunset, not actual JUT gameplay.',
 } as const
+
+export const homeHeroSlideshowMedia = {
+  desktop: [
+    '/images/homepage/slides/desktop-setup.webp',
+    '/images/homepage/slides/desktop-ets2.webp',
+    '/images/homepage/slides/desktop-breakpoint.webp',
+    '/images/homepage/slides/desktop-gta-v.webp',
+    '/images/about/my%20story.webp',
+    '/images/about/jut%20driver.webp',
+  ],
+  mobile: [
+    '/images/homepage/slides/mobile-truck.webp',
+    '/images/homepage/slides/mobile-ets2.webp',
+    '/images/homepage/slides/mobile-breakpoint.webp',
+    '/images/homepage/slides/mobile-gta-v.webp',
+  ],
+} as const

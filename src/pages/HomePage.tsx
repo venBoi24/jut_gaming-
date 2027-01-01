@@ -15,23 +15,12 @@ import { Link } from 'react-router-dom'
 import { GameCard } from '../components/games/GameCard'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { gameProfiles } from '../data/games'
-import { homeHeroMedia, mobileHomeHeroMedia } from '../data/heroMedia'
+import { homeHeroMedia, homeHeroSlideshowMedia, mobileHomeHeroMedia } from '../data/heroMedia'
 import { useReducedMotion } from '../lib/motion'
 import './home-highlights.css'
 
-const desktopHeroSlides = [
-  homeHeroMedia.src.replace(/\.png$/i, '.webp'),
-  '/images/games/ets2/ets%202%20update%201.webp',
-  '/images/games/ghost-recon/breakpoint.webp',
-  '/images/games/gta-v/gta%20v.webp',
-] as const
-
-const mobileHeroSlides = [
-  mobileHomeHeroMedia.src.replace(/\.png$/i, '.webp'),
-  '/images/games/ets2/ets%202%20update%202.webp',
-  '/images/games/ghost-recon/breakpoint%20update.webp',
-  '/images/games/gta-v/gta%20v%20update.webp',
-] as const
+const desktopHeroSlides = homeHeroSlideshowMedia.desktop
+const mobileHeroSlides = homeHeroSlideshowMedia.mobile
 
 function useHeroSlideshow(slides: readonly string[], mediaQuery: string) {
   const reduceMotion = useReducedMotion()
@@ -66,7 +55,7 @@ function useHeroSlideshow(slides: readonly string[], mediaQuery: string) {
           frame = window.requestAnimationFrame(() => {
             frame = window.requestAnimationFrame(() => setActiveSlide(index))
           })
-        }, Math.max(0, 6500 - (window.performance.now() - started)))
+        }, Math.max(0, 2000 - (window.performance.now() - started)))
       }
       image.onerror = () => {
         console.error(`Unable to load homepage slideshow image: ${slides[index]}`)
@@ -98,7 +87,11 @@ function DesktopHeroSlideshow() {
       <div className="home-hero__images" aria-hidden="true">
         {desktopHeroSlides.map((src, index) => {
           if (!visibleSlides.includes(index)) return null
-          const className = `home-hero__image${index === activeSlide ? ' is-active' : ''}`
+          const driverClass = src === '/images/about/jut%20driver.webp'
+            ? ' home-hero__image--jut-driver'
+            : ''
+          const activeClass = index === activeSlide ? ' is-active' : ''
+          const className = `home-hero__image${driverClass}${activeClass}`
           return index === 0 ? (
             <picture key={src}>
               <source media="(min-width: 1024px)" srcSet={src} type="image/webp" />
@@ -193,7 +186,7 @@ export function HomePage() {
             <source
               type="image/webp"
               media="(max-width: 767px)"
-              srcSet={mobileHomeHeroMedia.src.replace(/\.png$/i, '.webp')}
+              srcSet={mobileHeroSlides[0]}
             />
             <source media="(max-width: 767px)" srcSet={mobileHomeHeroMedia.src} />
             <img

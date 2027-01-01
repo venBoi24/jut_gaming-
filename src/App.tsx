@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AppLaunchIntro } from './components/ui/AppLaunchIntro'
-import { homeHeroMedia, mobileHomeHeroMedia } from './data/heroMedia'
+import { homeHeroMedia, homeHeroSlideshowMedia } from './data/heroMedia'
 import { SiteLayout } from './layouts/SiteLayout'
 import { checkAdminAccess } from './lib/admin'
 import { AdminAuthorizationProvider } from './lib/admin-auth'
@@ -153,8 +153,10 @@ function App() {
   useLayoutEffect(() => {
     const heroImage = location.pathname === '/'
       ? window.matchMedia('(max-width: 767px)').matches
-        ? mobileHomeHeroMedia.src
-        : homeHeroMedia.src
+        ? homeHeroSlideshowMedia.mobile[0]
+        : window.matchMedia('(max-width: 1023px)').matches
+          ? homeHeroMedia.src.replace(/\.png$/i, '.webp')
+          : homeHeroSlideshowMedia.desktop[0]
       : location.pathname === '/about'
         ? '/images/about/jut%20driver.png'
         : undefined
@@ -170,7 +172,7 @@ function App() {
     preload.as = 'image'
     preload.type = 'image/webp'
     preload.fetchPriority = 'high'
-    preload.href = heroImage.replace(/\.png$/i, '.webp')
+    preload.href = heroImage
     if (!existingPreload) {
       preload.dataset.routeImagePreload = ''
       document.head.append(preload)

@@ -229,7 +229,7 @@ a:focus-visible,
   object-fit: cover;
   object-position: center top;
   opacity: 0;
-  transition: opacity 1.2s ease-in-out;
+  transition: opacity 800ms ease-in-out;
 }
 
 .mobile-truck-hero__visual img.is-active {
@@ -282,7 +282,11 @@ a:focus-visible,
   object-fit: cover;
   object-position: center;
   opacity: 0;
-  transition: opacity 1.2s ease-in-out;
+  transition: opacity 800ms ease-in-out;
+}
+
+.home-hero__image--jut-driver {
+  object-position: center top;
 }
 
 .home-hero__image.is-active {
