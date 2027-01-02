@@ -22,6 +22,9 @@ const GameplayPage = lazy(() =>
 const MapsModsPage = lazy(() =>
   import('./pages/MapsModsPage').then((module) => ({ default: module.MapsModsPage })),
 )
+const EldoradoPage = lazy(() =>
+  import('./pages/MapsModsPage').then((module) => ({ default: module.EldoradoPage })),
+)
 const SetupPage = lazy(() => import('./pages/SetupPage').then((module) => ({ default: module.SetupPage })))
 const ContactPage = lazy(() => import('./pages/ContactPage').then((module) => ({ default: module.ContactPage })))
 const StorePage = lazy(() => import('./pages/StorePage').then((module) => ({ default: module.StorePage })))
@@ -159,7 +162,11 @@ function App() {
           : homeHeroSlideshowMedia.desktop[0]
       : location.pathname === '/about'
         ? '/images/about/jut%20driver.png'
-        : undefined
+        : location.pathname === '/maps-mods'
+          ? window.matchMedia('(max-width: 767px)').matches
+            ? '/images/maps&mods/optimized/eldorado-mobile.webp'
+            : '/images/maps&mods/optimized/eldorado-desktop.webp'
+          : undefined
     const existingPreload = document.head.querySelector<HTMLLinkElement>('link[data-route-image-preload]')
 
     if (!heroImage) {
@@ -214,6 +221,7 @@ function App() {
         <Route path="/games/:slug" element={<GameDetailPage />} />
         <Route path="/gameplay" element={<GameplayPage />} />
         <Route path="/maps-mods" element={<MapsModsPage />} />
+        <Route path="/maps-mods/eldorado" element={<EldoradoPage />} />
         <Route path="/setup" element={<SetupPage />} />
         <Route path="/store" element={<StorePage />} />
         <Route path="/store/product/:id" element={<StoreProductPage />} />

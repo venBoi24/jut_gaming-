@@ -1,271 +1,321 @@
-import { ArrowRight, Check, MapPinned, Route } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowRight, Gamepad2, Headphones, Map, MessageCircle, Monitor, Settings2, Truck, X } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { useHeroSlideshow } from '../hooks/useHeroSlideshow'
 import { usePageMetadata } from '../hooks/usePageMetadata'
+import './maps-mods.css'
 
-const mapProjects = [
+const imageRoot = '/images/maps&mods/optimized'
+const maps = [
   {
-    name: 'Eldorado',
-    region: 'Regional map project',
-    description:
-      'A map-exploration entry for routes beyond the base map. Exact coverage and current release details must be confirmed with the project maintainer.',
-    accent: 'from-[#261817] to-[#101116]',
+    id: 'eldorado',
+    name: 'Eldorado Map PRO',
+    region: 'Brazil',
+    description: 'Explore a Brazilian map project and discover roads beyond the base game.',
+    fee: 'TZS 19,684',
+    estimated: true,
   },
   {
-    name: 'EAA',
-    region: 'Regional map project',
-    description:
-      'A separate map-project entry for broader route discovery. Project scope, dependencies and current status are not verified on this site.',
-    accent: 'from-[#1b211b] to-[#101116]',
+    id: 'eaa',
+    name: 'EAA Map',
+    region: 'Brazil',
+    description: 'Discover the roads and routes of a Brazilian map project for ETS2.',
+    fee: 'TZS 5,920',
+    estimated: true,
   },
   {
-    name: 'Brazil map expansions',
-    region: 'Regional route focus',
-    description:
-      'An interest in routes and landscapes beyond the standard map. No specific Brazilian expansion, city list or installation is being claimed.',
-    accent: 'from-[#1b2025] to-[#101116]',
+    id: 'promods',
+    name: 'ProMods Europe',
+    region: 'Europe',
+    description: 'Explore a map expansion focused on the roads and regions of Europe.',
+    fee: 'TZS 5,000',
+    estimated: false,
   },
   {
-    name: 'ProMods',
-    region: 'Map expansion project',
-    description:
-      'A project name to explore for additional map routes. Supported game versions and required content are unverified here.',
-    accent: 'from-[#1b1b26] to-[#101116]',
+    id: 'rbr',
+    name: 'Mapa RBR',
+    region: 'Brazil',
+    description: 'Explore a Brazilian map project with over 10,000 km of roads, according to its creators.',
+    fee: 'TZS 23,181',
+    estimated: true,
   },
-]
+] as const
+
+type MapProject = (typeof maps)[number]
+type RegionFilter = 'All' | MapProject['region']
+
+const desktopSlides = maps.map((map) => `${imageRoot}/${map.id}-desktop.webp`)
+const mobileSlides = maps.map((map) => `${imageRoot}/${map.id}-mobile.webp`)
+
+function getWhatsAppUrl(project: MapProject) {
+  const message = encodeURIComponent(`Hello JUT GAMING, I would like to enquire about ${project.name} setup assistance.`)
+  return `https://wa.me/255715661778?text=${message}`
+}
 
 const modCategories = [
-  { title: 'Maps & regions', detail: 'Route networks and geographic expansions.' },
-  { title: 'Road environment', detail: 'Scenery, weather and visual changes.' },
-  { title: 'Traffic & sound', detail: 'Driving atmosphere and sound changes.' },
-  { title: 'Vehicles & cargo', detail: 'Truck, trailer and cargo additions.' },
+  { title: 'Trucks', detail: 'Vehicles and driving', icon: Truck },
+  { title: 'Interiors', detail: 'Cabins and accessories', icon: Settings2 },
+  { title: 'Graphics', detail: 'Visuals and atmosphere', icon: Monitor },
+  { title: 'Sounds', detail: 'Engine and environment', icon: Headphones },
 ]
 
-const verificationItems = [
-  'Check the ETS2 game version stated by the project maintainer.',
-  'Confirm required map DLC, dependencies and load order.',
-  'Use the project owner’s verified source and follow its terms.',
-  'Re-check compatibility after game or mod updates.',
-]
+function MapsHeroImages({ slides, media }: { slides: readonly string[]; media: string }) {
+  const { activeSlide, visibleSlides } = useHeroSlideshow(slides, media)
+  return (
+    <div className="maps-hero__images" aria-hidden="true">
+      {slides.map((src, index) => visibleSlides.includes(index) && (
+        <picture key={src}>
+          <source media={media} srcSet={src} type="image/webp" />
+          <img alt="" className={`maps-hero__image${index === activeSlide ? ' is-active' : ''}`} decoding="async" />
+        </picture>
+      ))}
+    </div>
+  )
+}
+
+function MapDetails({ project, onClose, trigger }: {
+  project: MapProject
+  onClose: () => void
+  trigger: HTMLButtonElement
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    const previousOverflow = document.body.style.overflow
+    dialog.showModal()
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+    return () => {
+      if (dialog.open) dialog.close()
+      document.body.style.overflow = previousOverflow
+      trigger.focus({ preventScroll: true })
+    }
+  }, [trigger])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="maps-dialog"
+      aria-labelledby="map-details-title"
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
+    >
+      <div className="maps-dialog__panel">
+        <button ref={closeRef} type="button" className="maps-dialog__close" onClick={onClose} aria-label="Close map details">
+          <X size={20} aria-hidden="true" />
+        </button>
+        <img src={`${imageRoot}/${project.id}-desktop.webp`} alt="" className="maps-dialog__image" />
+        <div className="maps-dialog__content">
+          <p className="maps-eyebrow">{project.region} / ETS2 map project</p>
+          <h2 id="map-details-title" className="display-type mt-3 text-4xl uppercase leading-none sm:text-5xl">{project.name}</h2>
+          <p className="mt-4 text-sm leading-7 text-white/65">{project.description}</p>
+          <dl className="maps-details">
+            <div><dt>Game</dt><dd>Euro Truck Simulator 2</dd></div>
+            <div><dt>Supported version</dt><dd>Confirm before installation</dd></div>
+            <div><dt>Download size</dt><dd>Confirm before download</dd></div>
+            <div><dt>Setup assistance</dt><dd>{project.estimated ? 'Approx. ' : ''}{project.fee}</dd></div>
+          </dl>
+          <p className="mt-5 text-xs leading-6 text-white/50">
+            This is a fee for assistance, not a map download. Confirm the current version, required DLC, download size and final fee with JUT GAMING.
+          </p>
+          {project.estimated && <p className="mt-2 text-xs leading-6 text-white/45">Estimate converted from BRL on 2 Jan 2027; exchange rates may change.</p>}
+          <a href={getWhatsAppUrl(project)} target="_blank" rel="noopener noreferrer" className="maps-button maps-button--primary mt-6">
+            <MessageCircle size={17} aria-hidden="true" /> Enquire on WhatsApp <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+    </dialog>
+  )
+}
 
 export function MapsModsPage() {
+  const [filter, setFilter] = useState<RegionFilter>('All')
+  const [selected, setSelected] = useState<{ project: MapProject; trigger: HTMLButtonElement } | null>(null)
+  const { hash } = useLocation()
+  const filteredMaps = maps.filter((project) => filter === 'All' || project.region === filter)
+
+  useEffect(() => {
+    if (hash !== '#featured-maps') return
+    let secondFrame = 0
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        document.getElementById('featured-maps')?.scrollIntoView({ block: 'start' })
+      })
+    })
+    return () => {
+      window.cancelAnimationFrame(firstFrame)
+      window.cancelAnimationFrame(secondFrame)
+    }
+  }, [hash])
 
   usePageMetadata(
     'ETS2 Maps & Mods | JUT GAMING',
-    'An honest guide to ETS2 map and mod interests including Eldorado, EAA, Brazil map expansions and ProMods. Compatibility is not verified.',
+    'Explore ETS2 map projects and enquire about map setup assistance with JUT GAMING.',
   )
 
   return (
-    <div className="overflow-hidden">
-      <section className="site-section hero-fallback relative isolate min-h-svh overflow-hidden border-b border-white/10 px-5 pt-24 sm:px-8 sm:pt-32 md:min-h-[680px] lg:min-h-[740px]">
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute -right-36 top-12 h-[420px] w-[420px] rounded-full border border-white/[0.05] sm:right-[8%] sm:h-[580px] sm:w-[580px]" />
-          <div className="absolute right-[5%] top-32 h-[280px] w-[280px] rounded-full border border-brand/15 sm:right-[17%] sm:h-[390px] sm:w-[390px]" />
-        </div>
-        <div className="relative mx-auto grid min-h-[600px] w-full max-w-[1720px] items-center gap-10 pb-16 pt-8 lg:min-h-[660px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
-          <div className="max-w-4xl">
-            <p
-              className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-white/55 sm:text-xs"
-            >
-              <span className="h-px w-10 bg-brand" aria-hidden="true" />
-              Euro Truck Simulator 2 / Route notes
-            </p>
-            <h1
-              className="display-type max-w-4xl text-[clamp(2.6rem,8.5vw,7.2rem)] uppercase leading-[0.86] tracking-[-0.05em]"
-            >
-              Routes beyond
-              <span className="mt-2 block text-brand">the map.</span>
+    <div className="maps-page overflow-hidden">
+      <section className="maps-hero site-section relative isolate overflow-hidden" aria-labelledby="maps-page-heading">
+        <MapsHeroImages slides={desktopSlides} media="(min-width: 768px)" />
+        <MapsHeroImages slides={mobileSlides} media="(max-width: 767px)" />
+        <div className="maps-hero__shade" aria-hidden="true" />
+        <div className="maps-hero__content relative z-10 mx-auto flex max-w-[1720px] items-center px-5 sm:px-8 lg:px-12">
+          <div className="max-w-3xl">
+            <p className="maps-eyebrow mb-5 flex items-center gap-3"><span className="h-px w-10 bg-brand" aria-hidden="true" /> Discover / ETS2</p>
+            <h1 id="maps-page-heading" className="maps-hero__title display-type uppercase leading-[0.85] tracking-[-0.045em]">
+              Maps &amp; <span className="text-brand">Mods.</span>
             </h1>
-            <p
-              className="mt-7 max-w-2xl text-base leading-7 text-white/65 sm:text-lg sm:leading-8"
-            >
-              An editorial guide to ETS2 map and mod interests. The entries below are not claims
-              of installation, endorsement or compatibility.
+            <p className="mt-6 max-w-lg text-base leading-7 text-white/75 sm:text-lg">
+              Explore new roads. Discover new worlds.<br />Upgrade your gameplay.
             </p>
-            <div className="mt-7 inline-flex items-start gap-3 rounded-xl border border-brand/25 bg-brand/[0.06] p-4 text-xs leading-6 text-white/60">
-              <MapPinned size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-              <span>
-                No verified project URLs or local map screenshots are available in this project,
-                so none are linked or presented as gameplay.
-              </span>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#featured-maps" className="maps-button maps-button--primary"><Map size={17} aria-hidden="true" /> Explore maps</a>
+              <a href="#mod-collection" className="maps-button maps-button--outline"><Settings2 size={17} aria-hidden="true" /> Browse mods</a>
             </div>
           </div>
-
-          <div className="relative mx-auto hidden aspect-[4/3] w-full max-w-[600px] items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#101116] lg:flex">
-            <div
-              className="absolute inset-0 opacity-35 [background-image:linear-gradient(rgba(255,255,255,0.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.055)_1px,transparent_1px)] [background-size:48px_48px]"
-              aria-hidden="true"
-            />
-            <svg
-              viewBox="0 0 560 390"
-              className="relative h-full w-full p-8 text-brand/75"
-              role="img"
-              aria-label="Original JUT route-line motif, not an ETS2 map screenshot"
-            >
-              <path
-                d="M75 310 C110 260 100 205 160 185 S220 220 260 170 320 90 365 130 420 205 485 70"
-                fill="none"
-                stroke="currentColor"
-                strokeDasharray="8 10"
-                strokeWidth="3"
-              />
-              <circle cx="75" cy="310" r="8" fill="currentColor" />
-              <circle cx="485" cy="70" r="8" fill="currentColor" />
-              <path d="M95 330h120m155-250h90" stroke="white" strokeOpacity=".2" />
-            </svg>
-            <p className="absolute bottom-5 left-5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
-              Branded route motif / not map data
-            </p>
-          </div>
         </div>
       </section>
 
-      <section aria-labelledby="maps-in-focus-heading" className="site-section px-5 py-20 sm:px-8 md:py-28">
-        <div className="mx-auto max-w-[1720px]">
-          <div>
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
-              01 / Map interests
-            </p>
-            <h2
-              id="maps-in-focus-heading"
-              className="display-type max-w-5xl text-4xl uppercase leading-[0.94] sm:text-6xl lg:text-7xl"
-            >
-              Map projects to explore.
-            </h2>
-            <p className="mt-6 max-w-3xl text-base leading-7 text-white/60 sm:text-lg">
-              These names are a starting index, not a mod list. Verify each project&apos;s current
-              release, author, requirements and compatibility before use.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-3 md:grid-cols-2">
-            {mapProjects.map((project) => (
-              <div key={project.name}>
-                <article
-                  className={`relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${project.accent} p-6 sm:min-h-[290px] sm:p-8`}
-                >
-                  <div
-                    className="pointer-events-none absolute -right-10 -top-14 h-52 w-52 rounded-full border border-white/[0.06]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
-                      {project.region}
-                    </p>
-                    <h3 className="display-type mt-8 text-3xl uppercase leading-tight sm:text-4xl">
-                      {project.name}
-                    </h3>
-                    <p className="mt-4 max-w-xl text-sm leading-6 text-white/55">
-                      {project.description}
-                    </p>
-                  </div>
-                  <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                    <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">
-                      <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-                      Compatibility unverified
-                    </span>
-                    <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/35">
-                      Official link not verified
-                    </span>
-                  </div>
-                </article>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="site-section border-y border-white/10 bg-[#101116] px-5 py-20 sm:px-8 md:py-28">
-        <div className="mx-auto grid max-w-[1720px] gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-          <div>
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
-              02 / Beyond map expansions
-            </p>
-            <h2 className="display-type max-w-2xl text-4xl uppercase leading-[0.94] sm:text-5xl lg:text-6xl">
-              A broader mod landscape.
-            </h2>
-            <p className="mt-6 max-w-xl text-sm leading-7 text-white/55 sm:text-base">
-              The categories below describe areas a future verified catalogue could cover. No
-              specific mod is installed, recommended or linked here.
-            </p>
-          </div>
-
-          <div className="grid gap-2 sm:grid-cols-2">
-            {modCategories.map((category, index) => (
-              <div key={category.title}>
-                <article className="h-full rounded-xl border border-white/10 bg-ink p-5 sm:p-6">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">
-                    Category / 0{index + 1}
-                  </p>
-                  <h3 className="mt-5 text-sm font-black uppercase tracking-[0.12em] text-white">
-                    {category.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-6 text-white/50">{category.detail}</p>
-                  <p className="mt-5 border-t border-white/10 pt-4 text-[10px] font-bold uppercase tracking-[0.13em] text-white/35">
-                    No verified entries yet
-                  </p>
-                </article>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="compatibility-heading" className="site-section px-5 py-20 sm:px-8 md:py-28">
-        <div className="mx-auto grid max-w-[1720px] gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-brand">
-              03 / Before installing
-            </p>
-            <h2
-              id="compatibility-heading"
-              className="display-type max-w-3xl text-[clamp(1.75rem,8vw,3rem)] uppercase leading-[0.94] sm:text-5xl lg:text-6xl"
-            >
-              Compatibility is a check, not a guess.
-            </h2>
-            <p className="mt-6 max-w-2xl text-sm leading-7 text-white/55 sm:text-base">
-              ETS2 updates and mod dependencies change. This site has not tested the projects
-              listed above against a specific game version.
-            </p>
-          </div>
-          <div>
-            <ul className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#101116] px-5 sm:px-7">
-              {verificationItems.map((item) => (
-                <li key={item} className="flex gap-4 py-5 text-sm leading-6 text-white/60">
-                  <Check size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                  {item}
-                </li>
+      <section id="featured-maps" className="site-section scroll-mt-24 px-5 py-16 sm:px-8 md:py-24" aria-labelledby="featured-maps-heading">
+        <div className="mx-auto max-w-[1500px]">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className="maps-eyebrow mb-3">01 / Explore</p>
+              <h2 id="featured-maps-heading" className="maps-section-title display-type uppercase">Featured maps</h2>
+            </div>
+            <div className="maps-filters" role="group" aria-label="Filter maps by region">
+              {(['All', 'Brazil', 'Europe'] as const).map((region) => (
+                <button key={region} type="button" aria-pressed={filter === region} onClick={() => setFilter(region)}>{region}</button>
               ))}
-            </ul>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {filteredMaps.map((project) => (
+              <article key={project.id} className="maps-card">
+                <img
+                  src={`${imageRoot}/${project.id}-card-720.webp`}
+                  srcSet={`${imageRoot}/${project.id}-card-480.webp 480w, ${imageRoot}/${project.id}-card-720.webp 720w`}
+                  sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                  width="480"
+                  height="640"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="maps-card__image"
+                />
+                <div className="flex flex-1 flex-col p-5">
+                  <p className="maps-eyebrow">{project.region} / ETS2</p>
+                  <h3 className="display-type mt-3 text-3xl uppercase leading-none">{project.name}</h3>
+                  <p className="mt-3 flex-1 text-sm leading-6 text-white/55">{project.description}</p>
+                  <p className="mt-5 border-t border-white/10 pt-4 text-xs text-white/60">Setup assistance: <strong className="text-white">{project.estimated ? 'Approx. ' : ''}{project.fee}</strong></p>
+                  {project.id === 'eldorado' ? (
+                    <Link to="/maps-mods/eldorado" className="maps-card__button mt-4">
+                      View details <ArrowRight size={16} aria-hidden="true" /><span className="sr-only"> for {project.name}</span>
+                    </Link>
+                  ) : (
+                    <button type="button" className="maps-card__button mt-4" onClick={(event) => setSelected({ project, trigger: event.currentTarget })}>
+                      View details <ArrowRight size={16} aria-hidden="true" /><span className="sr-only"> for {project.name}</span>
+                    </button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mt-5 text-xs leading-6 text-white/45">Illustrative artwork. Compatibility, download size and required DLC must be confirmed before installation.</p>
+        </div>
+      </section>
+
+      <section id="mod-collection" className="site-section scroll-mt-24 border-y border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-24" aria-labelledby="mod-collection-heading">
+        <div className="mx-auto max-w-[1500px]">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="maps-eyebrow mb-3">02 / Coming later</p>
+              <h2 id="mod-collection-heading" className="maps-section-title display-type uppercase">Mod collection</h2>
+            </div>
+            <p className="max-w-md text-sm leading-6 text-white/55">A preview of categories to explore in the future. No mods are listed yet.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {modCategories.map(({ title, detail, icon: Icon }) => (
+              <article key={title} className="maps-mod-card">
+                <Icon size={28} className="text-brand" aria-hidden="true" />
+                <h3 className="display-type mt-6 text-2xl uppercase">{title}</h3>
+                <p className="mt-1 text-xs leading-5 text-white/50">{detail}</p>
+                <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.15em] text-white/35">Coming soon</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="site-section border-t border-white/10 bg-[#101116] px-5 py-16 sm:px-8 md:py-20">
-        <div className="mx-auto flex max-w-[1720px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-brand">
-              Keep exploring
-            </p>
-            <h2 className="display-type text-3xl uppercase leading-tight sm:text-4xl">
-              Follow the routes into play.
-            </h2>
-            <p className="mt-3 text-sm text-white/50">
-              Explore the game profiles and the authentic gameplay archive.
-            </p>
+      <section className="site-section px-5 py-16 sm:px-8">
+        <div className="maps-cta mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-6">
+          <div className="flex items-center gap-5">
+            <Gamepad2 size={36} className="shrink-0 text-brand" aria-hidden="true" />
+            <div><h2 className="display-type text-3xl uppercase">Enhance your experience.</h2><p className="mt-1 text-sm text-white/55">Explore the games behind the journeys.</p></div>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to="/games"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-5 text-xs font-bold uppercase tracking-[0.12em] text-white/75 hover:border-brand hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
-            >
-              Games <Route size={15} aria-hidden="true" />
-            </Link>
-            <Link
-              to="/gameplay"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-5 text-xs font-bold uppercase tracking-[0.12em] text-white hover:bg-[#ff514a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
-            >
-              Gameplay <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+          <Link to="/games" className="maps-button maps-button--primary">Explore games <ArrowDown size={16} className="-rotate-90" aria-hidden="true" /></Link>
+        </div>
+      </section>
+      {selected && <MapDetails project={selected.project} trigger={selected.trigger} onClose={() => setSelected(null)} />}
+    </div>
+  )
+}
+
+export function EldoradoPage() {
+  const project = maps[0]
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
+  usePageMetadata(
+    'Eldorado Map PRO | JUT GAMING',
+    'Explore Eldorado Map PRO for ETS2 and enquire about version compatibility and setup assistance.',
+  )
+
+  return (
+    <div className="maps-page overflow-hidden">
+      <section className="site-section px-5 pb-16 pt-28 sm:px-8 md:pb-24 md:pt-36" aria-labelledby="eldorado-heading">
+        <div className="mx-auto max-w-[1500px]">
+          <Link to="/maps-mods#featured-maps" className="maps-back-link">
+            <ArrowRight size={16} className="rotate-180" aria-hidden="true" /> Back to featured maps
+          </Link>
+          <div className="maps-project-layout mt-8">
+            <div className="maps-project-art">
+              <picture>
+                <source media="(max-width: 767px)" srcSet={`${imageRoot}/eldorado-mobile.webp`} type="image/webp" />
+                <img src={`${imageRoot}/eldorado-desktop.webp`} alt="" className="maps-project-art__image" />
+              </picture>
+              <p>Illustrative artwork</p>
+            </div>
+            <div className="maps-project-copy">
+              <p className="maps-eyebrow">Brazil / ETS2 map project</p>
+              <h1 id="eldorado-heading" className="display-type mt-4 text-5xl uppercase leading-none sm:text-6xl">Eldorado <span className="text-brand">Map PRO.</span></h1>
+              <p className="mt-5 max-w-xl text-base leading-7 text-white/65">{project.description}</p>
+              <dl className="maps-details">
+                <div><dt>Game</dt><dd>Euro Truck Simulator 2</dd></div>
+                <div><dt>Region</dt><dd>Brazil</dd></div>
+                <div><dt>Download size</dt><dd>Confirm before download</dd></div>
+                <div><dt>Setup assistance</dt><dd>Approx. {project.fee}</dd></div>
+              </dl>
+              <div className="maps-compatibility">
+                <h2 className="display-type text-2xl uppercase">Check your ETS2 version</h2>
+                <p className="mt-2 text-sm leading-6 text-white/65">
+                  Ask us about these versions: compatibility depends on the specific Eldorado release and is not yet confirmed.
+                </p>
+                <ul className="maps-version-list" aria-label="ETS2 versions to check">
+                  {['1.60', '1.61', '1.62'].map((version) => <li key={version}>ETS2 {version}</li>)}
+                </ul>
+                <p className="mt-3 text-xs leading-6 text-white/50">Send us your ETS2 version before installation so we can confirm the matching map release and required DLC.</p>
+              </div>
+              <p className="mt-5 text-xs leading-6 text-white/50">
+                This is a fee for assistance, not a map download. Estimate converted from BRL on 2 Jan 2027; confirm the final fee with JUT GAMING.
+              </p>
+              <a href={getWhatsAppUrl(project)} target="_blank" rel="noopener noreferrer" className="maps-button maps-button--primary mt-6">
+                <MessageCircle size={17} aria-hidden="true" /> Enquire on WhatsApp <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
